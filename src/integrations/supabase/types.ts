@@ -1,0 +1,476 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "13.0.5"
+  }
+  public: {
+    Tables: {
+      blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string | null
+          event_id: string | null
+          id: string
+          reason: string | null
+        }
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string | null
+          event_id?: string | null
+          id?: string
+          reason?: string | null
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string | null
+          event_id?: string | null
+          id?: string
+          reason?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blocks_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      consent_ledger: {
+        Row: {
+          action: string
+          created_at: string | null
+          id: string
+          ip_address: string | null
+          participant_id: string
+          policy_version: string | null
+          scopes: string[] | null
+          user_agent: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string | null
+          id?: string
+          ip_address?: string | null
+          participant_id: string
+          policy_version?: string | null
+          scopes?: string[] | null
+          user_agent?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string | null
+          id?: string
+          ip_address?: string | null
+          participant_id?: string
+          policy_version?: string | null
+          scopes?: string[] | null
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consent_ledger_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "event_participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversation_starters: {
+        Row: {
+          based_on_interest: string | null
+          created_at: string | null
+          id: string
+          participant_id: string
+          starter_text: string
+        }
+        Insert: {
+          based_on_interest?: string | null
+          created_at?: string | null
+          id?: string
+          participant_id: string
+          starter_text: string
+        }
+        Update: {
+          based_on_interest?: string | null
+          created_at?: string | null
+          id?: string
+          participant_id?: string
+          starter_text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_starters_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "event_participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_participants: {
+        Row: {
+          checked_in_at: string | null
+          consent_granted_at: string | null
+          consent_revoked_at: string | null
+          created_at: string | null
+          event_id: string
+          id: string
+          is_visible: boolean | null
+          relation_to_couple:
+            | Database["public"]["Enums"]["relation_type"]
+            | null
+          role: Database["public"]["Enums"]["app_role"] | null
+          table_number: string | null
+          updated_at: string | null
+          user_id: string
+          visibility_radius:
+            | Database["public"]["Enums"]["visibility_radius"]
+            | null
+        }
+        Insert: {
+          checked_in_at?: string | null
+          consent_granted_at?: string | null
+          consent_revoked_at?: string | null
+          created_at?: string | null
+          event_id: string
+          id?: string
+          is_visible?: boolean | null
+          relation_to_couple?:
+            | Database["public"]["Enums"]["relation_type"]
+            | null
+          role?: Database["public"]["Enums"]["app_role"] | null
+          table_number?: string | null
+          updated_at?: string | null
+          user_id: string
+          visibility_radius?:
+            | Database["public"]["Enums"]["visibility_radius"]
+            | null
+        }
+        Update: {
+          checked_in_at?: string | null
+          consent_granted_at?: string | null
+          consent_revoked_at?: string | null
+          created_at?: string | null
+          event_id?: string
+          id?: string
+          is_visible?: boolean | null
+          relation_to_couple?:
+            | Database["public"]["Enums"]["relation_type"]
+            | null
+          role?: Database["public"]["Enums"]["app_role"] | null
+          table_number?: string | null
+          updated_at?: string | null
+          user_id?: string
+          visibility_radius?:
+            | Database["public"]["Enums"]["visibility_radius"]
+            | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_participants_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          created_at: string | null
+          date: string
+          host_id: string | null
+          id: string
+          is_active: boolean | null
+          name: string
+          post_event_retention_hours: number | null
+          updated_at: string | null
+          venue: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          date: string
+          host_id?: string | null
+          id?: string
+          is_active?: boolean | null
+          name: string
+          post_event_retention_hours?: number | null
+          updated_at?: string | null
+          venue?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          date?: string
+          host_id?: string | null
+          id?: string
+          is_active?: boolean | null
+          name?: string
+          post_event_retention_hours?: number | null
+          updated_at?: string | null
+          venue?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string | null
+          display_name: string
+          first_name: string | null
+          id: string
+          interests: string[] | null
+          phonetic_name: string | null
+          photo_url: string | null
+          short_bio: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          display_name: string
+          first_name?: string | null
+          id: string
+          interests?: string[] | null
+          phonetic_name?: string | null
+          photo_url?: string | null
+          short_bio?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          display_name?: string
+          first_name?: string | null
+          id?: string
+          interests?: string[] | null
+          phonetic_name?: string | null
+          photo_url?: string | null
+          short_bio?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      visibility_settings: {
+        Row: {
+          created_at: string | null
+          ghost_mode: boolean | null
+          id: string
+          participant_id: string
+          respect_mode: boolean | null
+          show_bio: boolean | null
+          show_full_name: boolean | null
+          show_interests: boolean | null
+          show_photo: boolean | null
+          show_relation: boolean | null
+          show_table: boolean | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          ghost_mode?: boolean | null
+          id?: string
+          participant_id: string
+          respect_mode?: boolean | null
+          show_bio?: boolean | null
+          show_full_name?: boolean | null
+          show_interests?: boolean | null
+          show_photo?: boolean | null
+          show_relation?: boolean | null
+          show_table?: boolean | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          ghost_mode?: boolean | null
+          id?: string
+          participant_id?: string
+          respect_mode?: boolean | null
+          show_bio?: boolean | null
+          show_full_name?: boolean | null
+          show_interests?: boolean | null
+          show_photo?: boolean | null
+          show_relation?: boolean | null
+          show_table?: boolean | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "visibility_settings_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: true
+            referencedRelation: "event_participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      app_role: "host" | "guest" | "admin"
+      relation_type:
+        | "bride_side"
+        | "groom_side"
+        | "couple_friend"
+        | "family"
+        | "colleague"
+        | "vendor"
+        | "other"
+      visibility_radius: "15ft" | "30ft"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: ["host", "guest", "admin"],
+      relation_type: [
+        "bride_side",
+        "groom_side",
+        "couple_friend",
+        "family",
+        "colleague",
+        "vendor",
+        "other",
+      ],
+      visibility_radius: ["15ft", "30ft"],
+    },
+  },
+} as const
