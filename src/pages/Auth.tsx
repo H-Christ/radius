@@ -1,21 +1,20 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { MobileLayout } from "@/components/MobileLayout";
+import { MobileButton } from "@/components/ui/MobileButton";
+import { MobileInput } from "@/components/ui/MobileInput";
+import { MobileCard } from "@/components/ui/MobileCard";
+import { ArrowLeft, Mail, Lock, User, Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
-import { Shield, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 
-const Auth = () => {
-  const [isLogin, setIsLogin] = useState(true);
+export default function Auth() {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
-  const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
-  const { toast } = useToast();
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
@@ -32,152 +31,133 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-
-        if (error) throw error;
-        
-        toast({
-          title: "Welcome back!",
-          description: "You've successfully signed in.",
-        });
-      } else {
+      if (mode === "signup") {
         const { error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            data: {
-              display_name: displayName,
-            },
-            emailRedirectTo: `${window.location.origin}/events`,
+            data: { display_name: displayName },
           },
         });
-
         if (error) throw error;
-
-        toast({
-          title: "Account created!",
-          description: "Welcome to Radius. You can now check in to events.",
+        toast.success("Account created! Welcome to Radius.");
+        navigate("/events");
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
         });
+        if (error) throw error;
+        toast.success("Welcome back!");
+        navigate("/events");
       }
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: error.message,
-      });
+      toast.error(error.message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-hero flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-primary shadow-glow mb-4">
-            <Shield className="w-8 h-8 text-primary-foreground" />
-          </div>
-          <h1 className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-            Radius
+    <MobileLayout showNav={false}>
+      <div className="min-h-screen px-5 py-6 flex flex-col max-w-lg mx-auto">
+        {/* Header */}
+        <div className="flex items-center gap-4 mb-6">
+          <button
+            onClick={() => navigate("/")}
+            className="w-11 h-11 flex items-center justify-center rounded-xl bg-muted/50 active:scale-95 transition-transform touch-target"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <h1 className="text-xl font-semibold font-display">
+            {mode === "signin" ? "Welcome Back" : "Create Account"}
           </h1>
-          <p className="text-muted-foreground">
-            Consent-first proximity networking
+        </div>
+
+        {/* Logo */}
+        <div className="text-center mb-8 animate-fade-up">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-card border border-primary/30 mb-3 animate-pulse-glow">
+            <Shield className="w-8 h-8 text-primary" />
+          </div>
+          <h2 className="text-2xl font-bold font-display text-gradient">Radius</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Consent-first networking
           </p>
         </div>
 
-        <Card className="bg-gradient-card border-border/50 shadow-card">
-          <CardHeader>
-            <CardTitle>{isLogin ? "Sign In" : "Create Account"}</CardTitle>
-            <CardDescription>
-              {isLogin
-                ? "Sign in to access your events"
-                : "Join Radius to connect at events"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleAuth} className="space-y-4">
-              {!isLogin && (
-                <div className="space-y-2">
-                  <Label htmlFor="displayName">Display Name</Label>
-                  <Input
-                    id="displayName"
-                    type="text"
-                    placeholder="How you'll appear to others"
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    required={!isLogin}
-                  />
-                </div>
-              )}
-              
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+        {/* Form */}
+        <MobileCard variant="elevated" className="flex-1 animate-fade-up stagger-1">
+          <form onSubmit={handleAuth} className="space-y-5">
+            {mode === "signup" && (
+              <div className="relative">
+                <MobileInput
+                  label="Display Name"
+                  placeholder="How should we call you?"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
                   required
                 />
+                <User className="absolute right-4 top-10 w-5 h-5 text-muted-foreground pointer-events-none" />
               </div>
+            )}
 
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  minLength={6}
-                />
-              </div>
-
-              <Button
-                type="submit"
-                className="w-full bg-gradient-primary hover:shadow-glow transition-all"
-                disabled={loading}
-              >
-                {loading ? (
-                  <span className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 animate-spin" />
-                    {isLogin ? "Signing in..." : "Creating account..."}
-                  </span>
-                ) : (
-                  isLogin ? "Sign In" : "Create Account"
-                )}
-              </Button>
-            </form>
-
-            <div className="mt-4 text-center">
-              <button
-                onClick={() => setIsLogin(!isLogin)}
-                className="text-sm text-muted-foreground hover:text-primary transition-colors"
-              >
-                {isLogin
-                  ? "Don't have an account? Sign up"
-                  : "Already have an account? Sign in"}
-              </button>
+            <div className="relative">
+              <MobileInput
+                label="Email"
+                type="email"
+                placeholder="your@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+              <Mail className="absolute right-4 top-10 w-5 h-5 text-muted-foreground pointer-events-none" />
             </div>
-          </CardContent>
-        </Card>
 
-        <div className="text-center text-xs text-muted-foreground space-y-1">
-          <p>By continuing, you agree to our privacy-first principles</p>
-          <p className="flex items-center justify-center gap-1">
+            <div className="relative">
+              <MobileInput
+                label="Password"
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+              />
+              <Lock className="absolute right-4 top-10 w-5 h-5 text-muted-foreground pointer-events-none" />
+            </div>
+
+            <MobileButton
+              type="submit"
+              variant="primary"
+              size="lg"
+              className="w-full mt-6"
+              loading={loading}
+            >
+              {mode === "signin" ? "Sign In" : "Create Account"}
+            </MobileButton>
+          </form>
+
+          <div className="mt-6 text-center">
+            <button
+              type="button"
+              onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+              className="text-primary font-medium active:opacity-70 transition-opacity touch-target"
+            >
+              {mode === "signin"
+                ? "Don't have an account? Sign up"
+                : "Already have an account? Sign in"}
+            </button>
+          </div>
+        </MobileCard>
+
+        {/* Privacy Note */}
+        <div className="mt-6 text-center animate-fade-up stagger-2">
+          <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
             <Shield className="w-3 h-3" />
-            Consent required · Data ephemeral · Event-scoped
-          </p>
+            <span>Consent required · Data ephemeral · Event-scoped</span>
+          </div>
         </div>
       </div>
-    </div>
+    </MobileLayout>
   );
-};
-
-export default Auth;
+}

@@ -1,19 +1,18 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { MobileLayout } from "@/components/MobileLayout";
+import { MobileCard } from "@/components/ui/MobileCard";
+import { Chip } from "@/components/ui/Chip";
+import { ArrowLeft, Radio, Users, Shield, Sparkles, MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { ArrowLeft, Radio, Users, Sparkles, Shield } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 
-const Nearby = () => {
+export default function Nearby() {
   const { eventId } = useParams();
   const [nearby, setNearby] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [event, setEvent] = useState<any>(null);
   const navigate = useNavigate();
-  const { toast } = useToast();
 
   useEffect(() => {
     fetchNearbyPeople();
@@ -21,30 +20,30 @@ const Nearby = () => {
 
   const fetchNearbyPeople = async () => {
     try {
-      const { data, error } = await supabase
-        .from("event_participants")
-        .select(`
-          *,
-          profiles:user_id (
-            display_name,
-            phonetic_name,
-            short_bio,
-            interests,
-            photo_url
-          ),
-          visibility_settings (*)
-        `)
-        .eq("event_id", eventId)
-        .not("checked_in_at", "is", null);
+      const [eventResult, nearbyResult] = await Promise.all([
+        supabase.from("events").select("*").eq("id", eventId).single(),
+        supabase
+          .from("event_participants")
+          .select(`
+            *,
+            profiles:user_id (
+              display_name,
+              phonetic_name,
+              short_bio,
+              interests,
+              photo_url
+            ),
+            visibility_settings (*)
+          `)
+          .eq("event_id", eventId)
+          .not("checked_in_at", "is", null)
+      ]);
 
-      if (error) throw error;
-      setNearby(data || []);
+      if (eventResult.data) setEvent(eventResult.data);
+      if (nearbyResult.error) throw nearbyResult.error;
+      setNearby(nearbyResult.data || []);
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: error.message,
-      });
+      toast.error(error.message);
     } finally {
       setLoading(false);
     }
@@ -59,106 +58,162 @@ const Nearby = () => {
       .slice(0, 2);
   };
 
+  const getConversationStarter = (interests: string[]) => {
+    if (!interests || interests.length === 0) return null;
+    const starters = [
+      `Ask about their favorite ${interests[0].toLowerCase()} experience`,
+      `They love ${interests[0]} - what a great topic!`,
+      `${interests[0]} enthusiast - share your thoughts!`,
+    ];
+    return starters[Math.floor(Math.random() * starters.length)];
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-hero">
-      <div className="container mx-auto p-4 max-w-4xl">
-        <Button variant="ghost" onClick={() => navigate("/events")} className="mb-4 mt-4">
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Events
-        </Button>
-
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold flex items-center gap-3">
-                <Radio className="w-8 h-8 text-primary animate-pulse" />
-                Nearby Attendees
-              </h1>
-              <p className="text-muted-foreground mt-2">
-                {nearby.length} {nearby.length === 1 ? "person" : "people"} within your radius
-              </p>
+    <MobileLayout>
+      <div className="px-5 py-6 space-y-5 max-w-lg mx-auto">
+        {/* Header */}
+        <div className="flex items-start gap-4">
+          <button
+            onClick={() => navigate("/events")}
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-muted/50 active:scale-95 transition-transform touch-target flex-shrink-0"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <Radio className="w-5 h-5 text-primary animate-pulse" />
+              <h1 className="text-xl font-bold font-display">Nearby</h1>
             </div>
-            <div className="flex items-center gap-2 text-success text-sm">
-              <Shield className="w-4 h-4" />
-              <span>Protected</span>
-            </div>
+            <p className="text-sm text-muted-foreground mt-0.5 truncate">
+              {event?.name || "Discovering attendees..."}
+            </p>
           </div>
-
-          {loading ? (
-            <div className="text-center py-12">
-              <div className="inline-block w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-            </div>
-          ) : nearby.length === 0 ? (
-            <Card className="bg-gradient-card border-border/50">
-              <CardContent className="p-12 text-center">
-                <Users className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                <h3 className="text-xl font-semibold mb-2">No One Nearby Yet</h3>
-                <p className="text-muted-foreground">
-                  As people check in, they'll appear here
-                </p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid gap-4">
-              {nearby.map((person) => {
-                const profile = person.profiles;
-                const settings = person.visibility_settings?.[0];
-                
-                return (
-                  <Card key={person.id} className="bg-gradient-card border-border/50 hover:shadow-card transition-all">
-                    <CardHeader>
-                      <div className="flex items-start gap-4">
-                        <Avatar className="w-16 h-16 border-2 border-primary/20">
-                          <AvatarFallback className="bg-gradient-primary text-primary-foreground text-lg">
-                            {getInitials(profile?.display_name || "?")}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                          <CardTitle className="text-xl mb-1">
-                            {settings?.show_full_name ? profile?.display_name : profile?.display_name?.split(" ")[0]}
-                          </CardTitle>
-                          {profile?.phonetic_name && (
-                            <p className="text-sm text-muted-foreground italic mb-2">
-                              {profile.phonetic_name}
-                            </p>
-                          )}
-                          {settings?.show_bio && profile?.short_bio && (
-                            <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-                              {profile.short_bio}
-                            </p>
-                          )}
-                          {settings?.show_interests && profile?.interests && profile.interests.length > 0 && (
-                            <div className="flex flex-wrap gap-2 mb-3">
-                              {profile.interests.map((interest: string) => (
-                                <Badge key={interest} variant="outline" className="text-xs">
-                                  {interest}
-                                </Badge>
-                              ))}
-                            </div>
-                          )}
-                          <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                            {settings?.show_relation && person.relation_to_couple && (
-                              <span className="flex items-center gap-1">
-                                <Users className="w-3 h-3" />
-                                {person.relation_to_couple.replace(/_/g, " ")}
-                              </span>
-                            )}
-                            {settings?.show_table && person.table_number && (
-                              <span>Table {person.table_number}</span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </CardHeader>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
+          <div className="flex items-center gap-1.5 text-success text-xs font-medium">
+            <Shield className="w-4 h-4" />
+            <span>Protected</span>
+          </div>
         </div>
-      </div>
-    </div>
-  );
-};
 
-export default Nearby;
+        {/* Stats Bar */}
+        <MobileCard variant="glass" className="flex items-center justify-between py-3">
+          <div className="flex items-center gap-2">
+            <Users className="w-4 h-4 text-primary" />
+            <span className="text-sm">
+              <span className="font-semibold text-foreground">{nearby.length}</span>
+              <span className="text-muted-foreground"> nearby</span>
+            </span>
+          </div>
+          <Chip variant="success" size="sm">
+            <span className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+              Live
+            </span>
+          </Chip>
+        </MobileCard>
+
+        {/* People List */}
+        {loading ? (
+          <div className="flex justify-center py-16">
+            <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : nearby.length === 0 ? (
+          <MobileCard variant="elevated" className="text-center py-12">
+            <Users className="w-14 h-14 mx-auto mb-4 text-muted-foreground" />
+            <h3 className="font-semibold text-lg mb-2">No One Nearby Yet</h3>
+            <p className="text-sm text-muted-foreground px-4">
+              As people check in, they'll appear here
+            </p>
+          </MobileCard>
+        ) : (
+          <div className="space-y-3">
+            {nearby.map((person) => {
+              const profile = person.profiles;
+              const settings = person.visibility_settings?.[0];
+              const starter = getConversationStarter(profile?.interests);
+
+              return (
+                <MobileCard
+                  key={person.id}
+                  variant="elevated"
+                  className="space-y-3"
+                >
+                  <div className="flex items-start gap-3">
+                    {/* Avatar */}
+                    <div className="w-14 h-14 rounded-xl bg-gradient-card border border-primary/20 flex items-center justify-center flex-shrink-0">
+                      <span className="text-lg font-bold text-primary">
+                        {getInitials(profile?.display_name || "?")}
+                      </span>
+                    </div>
+
+                    {/* Info */}
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-lg truncate">
+                        {settings?.show_full_name
+                          ? profile?.display_name
+                          : profile?.display_name?.split(" ")[0]}
+                      </h3>
+
+                      {profile?.phonetic_name && (
+                        <p className="text-xs text-muted-foreground italic">
+                          {profile.phonetic_name}
+                        </p>
+                      )}
+
+                      {settings?.show_bio && profile?.short_bio && (
+                        <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                          {profile.short_bio}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Interests */}
+                  {settings?.show_interests && profile?.interests?.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {profile.interests.slice(0, 4).map((interest: string) => (
+                        <Chip key={interest} variant="muted" size="sm">
+                          {interest}
+                        </Chip>
+                      ))}
+                      {profile.interests.length > 4 && (
+                        <Chip variant="muted" size="sm">
+                          +{profile.interests.length - 4}
+                        </Chip>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Metadata Row */}
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                    {settings?.show_relation && person.relation_to_couple && (
+                      <span className="flex items-center gap-1">
+                        <Users className="w-3 h-3" />
+                        {person.relation_to_couple.replace(/_/g, " ")}
+                      </span>
+                    )}
+                    {settings?.show_table && person.table_number && (
+                      <span>Table {person.table_number}</span>
+                    )}
+                  </div>
+
+                  {/* Conversation Starter */}
+                  {starter && settings?.show_interests && (
+                    <div className="flex items-start gap-2 p-3 rounded-xl bg-accent/10 border border-accent/20">
+                      <Sparkles className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                      <div>
+                        <p className="text-xs font-medium text-accent mb-0.5">
+                          Conversation Starter
+                        </p>
+                        <p className="text-sm text-foreground">{starter}</p>
+                      </div>
+                    </div>
+                  )}
+                </MobileCard>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </MobileLayout>
+  );
+}

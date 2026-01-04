@@ -1,47 +1,56 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { MobileLayout } from "@/components/MobileLayout";
+import { MobileButton } from "@/components/ui/MobileButton";
+import { MobileInput } from "@/components/ui/MobileInput";
+import { MobileCard } from "@/components/ui/MobileCard";
+import { MobileToggle } from "@/components/ui/MobileToggle";
+import { Chip } from "@/components/ui/Chip";
+import { ArrowLeft, ArrowRight, Shield, Check, Camera, Volume2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { useToast } from "@/hooks/use-toast";
-import { Shield, ArrowLeft, Check, Radio } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
 
-const CheckIn = () => {
-  const { eventId } = useParams();
-  const [event, setEvent] = useState<any>(null);
-  const [profile, setProfile] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+type Step = "profile" | "privacy" | "consent";
+
+const relationOptions = [
+  { value: "bride_side", label: "Bride's Side" },
+  { value: "groom_side", label: "Groom's Side" },
+  { value: "family", label: "Family" },
+  { value: "couple_friend", label: "Mutual Friend" },
+  { value: "colleague", label: "Colleague" },
+  { value: "vendor", label: "Vendor" },
+];
+
+const interestOptions = [
+  "Travel", "Photography", "Cooking", "Sports", "Music",
+  "Reading", "Gaming", "Art", "Tech", "Nature", "Fitness", "Movies"
+];
+
+export default function CheckIn() {
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const { eventId } = useParams();
+  const [step, setStep] = useState<Step>("profile");
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [event, setEvent] = useState<any>(null);
 
-  const [formData, setFormData] = useState({
-    displayName: "",
-    phoneticName: "",
-    shortBio: "",
-    interests: [] as string[],
-    relationToCouple: "",
-    visibilityRadius: "30ft" as "15ft" | "30ft",
-    showFullName: true,
-    showBio: true,
-    showInterests: true,
-    showTable: true,
-    showRelation: true,
-    tableNumber: "",
-    consentGranted: false,
-  });
+  // Profile state
+  const [displayName, setDisplayName] = useState("");
+  const [phoneticName, setPhoneticName] = useState("");
+  const [shortBio, setShortBio] = useState("");
+  const [relation, setRelation] = useState("");
+  const [tableNumber, setTableNumber] = useState("");
+  const [interests, setInterests] = useState<string[]>([]);
 
-  const interestOptions = [
-    "Travel", "Photography", "Music", "Sports", "Food & Wine",
-    "Technology", "Books", "Art", "Fitness", "Gaming",
-    "Cooking", "Dancing", "Hiking", "Yoga", "Movies"
-  ];
+  // Privacy state
+  const [showFullName, setShowFullName] = useState(true);
+  const [showPhoto, setShowPhoto] = useState(true);
+  const [showBio, setShowBio] = useState(true);
+  const [showTable, setShowTable] = useState(true);
+  const [showInterests, setShowInterests] = useState(true);
+  const [showRelation, setShowRelation] = useState(true);
+  const [visibilityRadius, setVisibilityRadius] = useState<"15ft" | "30ft">("30ft");
+  const [ghostMode, setGhostMode] = useState(false);
 
   useEffect(() => {
     fetchEventAndProfile();
@@ -61,46 +70,32 @@ const CheckIn = () => {
       ]);
 
       if (eventResult.error) throw eventResult.error;
-      if (profileResult.error && profileResult.error.code !== "PGRST116") {
-        throw profileResult.error;
-      }
 
       setEvent(eventResult.data);
-      setProfile(profileResult.data);
-      
+
       if (profileResult.data) {
-        setFormData((prev) => ({
-          ...prev,
-          displayName: profileResult.data.display_name || "",
-          phoneticName: profileResult.data.phonetic_name || "",
-          shortBio: profileResult.data.short_bio || "",
-          interests: profileResult.data.interests || [],
-        }));
+        setDisplayName(profileResult.data.display_name || "");
+        setPhoneticName(profileResult.data.phonetic_name || "");
+        setShortBio(profileResult.data.short_bio || "");
+        setInterests(profileResult.data.interests || []);
       }
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: error.message,
-      });
+      toast.error(error.message);
     } finally {
-      setLoading(false);
+      setInitialLoading(false);
     }
   };
 
-  const handleCheckIn = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!formData.consentGranted) {
-      toast({
-        variant: "destructive",
-        title: "Consent Required",
-        description: "Please grant consent to check in to the event.",
-      });
-      return;
-    }
+  const toggleInterest = (interest: string) => {
+    setInterests((prev) =>
+      prev.includes(interest)
+        ? prev.filter((i) => i !== interest)
+        : prev.length < 5 ? [...prev, interest] : prev
+    );
+  };
 
-    setSubmitting(true);
+  const handleComplete = async () => {
+    setLoading(true);
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -111,10 +106,10 @@ const CheckIn = () => {
         .from("profiles")
         .upsert({
           id: user.id,
-          display_name: formData.displayName,
-          phonetic_name: formData.phoneticName,
-          short_bio: formData.shortBio,
-          interests: formData.interests,
+          display_name: displayName,
+          phonetic_name: phoneticName,
+          short_bio: shortBio,
+          interests: interests,
           updated_at: new Date().toISOString(),
         });
 
@@ -126,11 +121,12 @@ const CheckIn = () => {
         .insert([{
           event_id: eventId,
           user_id: user.id,
-          relation_to_couple: formData.relationToCouple as any,
-          table_number: formData.tableNumber || null,
+          relation_to_couple: relation as any,
+          table_number: tableNumber || null,
           checked_in_at: new Date().toISOString(),
           consent_granted_at: new Date().toISOString(),
-          visibility_radius: formData.visibilityRadius as any,
+          visibility_radius: visibilityRadius,
+          is_visible: !ghostMode,
         }])
         .select()
         .single();
@@ -142,11 +138,13 @@ const CheckIn = () => {
         .from("visibility_settings")
         .insert({
           participant_id: participant.id,
-          show_full_name: formData.showFullName,
-          show_bio: formData.showBio,
-          show_interests: formData.showInterests,
-          show_table: formData.showTable,
-          show_relation: formData.showRelation,
+          show_full_name: showFullName,
+          show_photo: showPhoto,
+          show_bio: showBio,
+          show_interests: showInterests,
+          show_table: showTable,
+          show_relation: showRelation,
+          ghost_mode: ghostMode,
         });
 
       if (visibilityError) throw visibilityError;
@@ -159,268 +157,322 @@ const CheckIn = () => {
         policy_version: "1.0",
       });
 
-      toast({
-        title: "Check-in Complete!",
-        description: "You're now visible to nearby attendees.",
-      });
-
+      toast.success("Check-in complete! You're now discoverable.");
       navigate(`/event/${eventId}/nearby`);
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: error.message,
-      });
+      toast.error(error.message);
     } finally {
-      setSubmitting(false);
+      setLoading(false);
     }
   };
 
-  const toggleInterest = (interest: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      interests: prev.interests.includes(interest)
-        ? prev.interests.filter((i) => i !== interest)
-        : [...prev.interests, interest],
-    }));
-  };
-
-  if (loading) {
+  if (initialLoading) {
     return (
-      <div className="min-h-screen bg-gradient-hero flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-      </div>
+      <MobileLayout showNav={false}>
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+        </div>
+      </MobileLayout>
     );
   }
 
-  return (
-    <div className="min-h-screen bg-gradient-hero">
-      <div className="container mx-auto p-4 max-w-2xl">
-        <Button
-          variant="ghost"
-          onClick={() => navigate("/events")}
-          className="mb-4 mt-4"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Events
-        </Button>
-
-        <div className="space-y-6">
-          <div className="text-center space-y-2">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-primary shadow-glow mb-4">
-              <Shield className="w-8 h-8 text-primary-foreground" />
+  const renderStep = () => {
+    switch (step) {
+      case "profile":
+        return (
+          <div className="space-y-5 animate-fade-up">
+            <div className="text-center mb-4">
+              <h2 className="text-xl font-semibold font-display">Your Profile</h2>
+              <p className="text-muted-foreground text-sm mt-1">
+                Tell others a bit about yourself
+              </p>
             </div>
-            <h1 className="text-3xl font-bold">Check In to {event?.name}</h1>
-            <p className="text-muted-foreground">
-              Complete your profile to discover nearby attendees
+
+            {/* Photo placeholder */}
+            <div className="flex justify-center">
+              <button className="w-24 h-24 rounded-full bg-muted/50 border-2 border-dashed border-border flex items-center justify-center active:scale-95 transition-transform touch-target">
+                <Camera className="w-8 h-8 text-muted-foreground" />
+              </button>
+            </div>
+
+            <MobileInput
+              label="Display Name"
+              placeholder="What should people call you?"
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+            />
+
+            <div className="relative">
+              <MobileInput
+                label="Phonetic Pronunciation"
+                placeholder="e.g., joh-n smith"
+                value={phoneticName}
+                onChange={(e) => setPhoneticName(e.target.value)}
+              />
+              <Volume2 className="absolute right-4 top-10 w-5 h-5 text-muted-foreground pointer-events-none" />
+            </div>
+
+            <MobileInput
+              label="Short Bio"
+              placeholder="A few words about you..."
+              value={shortBio}
+              onChange={(e) => setShortBio(e.target.value)}
+            />
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium">Relation to Couple</label>
+              <div className="grid grid-cols-2 gap-2">
+                {relationOptions.map((opt) => (
+                  <button
+                    key={opt.value}
+                    onClick={() => setRelation(opt.value)}
+                    className={`p-3 rounded-xl border text-sm font-medium transition-all active:scale-[0.98] touch-target ${
+                      relation === opt.value
+                        ? "bg-primary/15 border-primary text-primary"
+                        : "bg-muted/30 border-border text-foreground"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <MobileInput
+              label="Table Number (Optional)"
+              placeholder="e.g., Table 5"
+              value={tableNumber}
+              onChange={(e) => setTableNumber(e.target.value)}
+            />
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium">
+                Interests <span className="text-muted-foreground font-normal">(up to 5)</span>
+              </label>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {interestOptions.map((interest) => (
+                  <Chip
+                    key={interest}
+                    variant={interests.includes(interest) ? "primary" : "muted"}
+                    onClick={() => toggleInterest(interest)}
+                  >
+                    {interest}
+                  </Chip>
+                ))}
+              </div>
+            </div>
+          </div>
+        );
+
+      case "privacy":
+        return (
+          <div className="space-y-4 animate-fade-up">
+            <div className="text-center mb-4">
+              <h2 className="text-xl font-semibold font-display">Privacy Controls</h2>
+              <p className="text-muted-foreground text-sm mt-1">
+                Choose what others can see about you
+              </p>
+            </div>
+
+            <MobileCard variant="glass" className="p-3">
+              <div className="flex items-center gap-3 text-sm">
+                <Shield className="w-5 h-5 text-success flex-shrink-0" />
+                <span className="text-muted-foreground">
+                  All settings can be changed anytime
+                </span>
+              </div>
+            </MobileCard>
+
+            <div className="space-y-3">
+              <MobileToggle
+                checked={showFullName}
+                onChange={setShowFullName}
+                label="Show Full Name"
+                description="Display your complete name"
+              />
+              <MobileToggle
+                checked={showPhoto}
+                onChange={setShowPhoto}
+                label="Show Photo"
+                description="Let others see your picture"
+              />
+              <MobileToggle
+                checked={showBio}
+                onChange={setShowBio}
+                label="Show Bio"
+                description="Share your short bio"
+              />
+              <MobileToggle
+                checked={showTable}
+                onChange={setShowTable}
+                label="Show Table Number"
+                description="Help people find you"
+              />
+              <MobileToggle
+                checked={showInterests}
+                onChange={setShowInterests}
+                label="Show Interests"
+                description="Enable conversation starters"
+              />
+            </div>
+
+            <div className="space-y-2 pt-4">
+              <label className="block text-sm font-medium">Discovery Radius</label>
+              <div className="grid grid-cols-2 gap-3">
+                {(["15ft", "30ft"] as const).map((radius) => (
+                  <button
+                    key={radius}
+                    onClick={() => setVisibilityRadius(radius)}
+                    className={`p-4 rounded-xl border text-center transition-all active:scale-[0.98] touch-target ${
+                      visibilityRadius === radius
+                        ? "bg-primary/15 border-primary"
+                        : "bg-muted/30 border-border"
+                    }`}
+                  >
+                    <div className={`text-2xl font-bold ${visibilityRadius === radius ? "text-primary" : "text-foreground"}`}>
+                      {radius}
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-1">
+                      {radius === "15ft" ? "Intimate" : "Social"}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <MobileToggle
+              checked={ghostMode}
+              onChange={setGhostMode}
+              label="Ghost Mode"
+              description="Browse without being visible"
+            />
+          </div>
+        );
+
+      case "consent":
+        return (
+          <div className="space-y-5 animate-fade-up">
+            <div className="text-center mb-4">
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-success/15 mb-4">
+                <Shield className="w-8 h-8 text-success" />
+              </div>
+              <h2 className="text-xl font-semibold font-display">Consent & Privacy</h2>
+              <p className="text-muted-foreground text-sm mt-1">
+                Review and confirm your participation
+              </p>
+            </div>
+
+            <MobileCard variant="elevated" className="space-y-4">
+              <h3 className="font-semibold">By checking in, you agree to:</h3>
+              <ul className="space-y-3">
+                {[
+                  "Share your selected profile info with nearby guests",
+                  "Receive proximity-based discovery within your radius",
+                  "Your data is encrypted and event-scoped",
+                  "You can revoke consent anytime from settings",
+                  "Profile data auto-deletes 24 hours after the event",
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-3 text-sm">
+                    <Check className="w-5 h-5 text-success flex-shrink-0 mt-0.5" />
+                    <span className="text-muted-foreground">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </MobileCard>
+
+            <MobileCard variant="glass" className="text-center">
+              <p className="text-xs text-muted-foreground">
+                We never share your data outside this event. Read our{" "}
+                <a href="#" className="text-primary underline">
+                  Privacy Policy
+                </a>{" "}
+                for details.
+              </p>
+            </MobileCard>
+          </div>
+        );
+    }
+  };
+
+  const canProceed = () => {
+    if (step === "profile") return displayName.trim().length > 0;
+    return true;
+  };
+
+  const handleNext = () => {
+    if (step === "profile") setStep("privacy");
+    else if (step === "privacy") setStep("consent");
+    else handleComplete();
+  };
+
+  const handleBack = () => {
+    if (step === "privacy") setStep("profile");
+    else if (step === "consent") setStep("privacy");
+    else navigate("/events");
+  };
+
+  return (
+    <MobileLayout showNav={false}>
+      <div className="min-h-screen flex flex-col max-w-lg mx-auto">
+        {/* Header */}
+        <div className="px-5 py-4 flex items-center gap-4 border-b border-border/50">
+          <button
+            onClick={handleBack}
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-muted/50 active:scale-95 transition-transform touch-target"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <div className="flex-1 min-w-0">
+            <h1 className="font-semibold font-display truncate">
+              {event?.name || "Check In"}
+            </h1>
+            <p className="text-xs text-muted-foreground">
+              Step {step === "profile" ? 1 : step === "privacy" ? 2 : 3} of 3
             </p>
           </div>
+        </div>
 
-          <Card className="bg-gradient-card border-border/50 shadow-card">
-            <CardHeader>
-              <CardTitle>Your Profile</CardTitle>
-              <CardDescription>
-                This information will be visible to other attendees based on your privacy settings
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleCheckIn} className="space-y-6">
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="displayName">Display Name *</Label>
-                    <Input
-                      id="displayName"
-                      value={formData.displayName}
-                      onChange={(e) => setFormData({ ...formData, displayName: e.target.value })}
-                      required
-                      placeholder="How you'll appear to others"
-                    />
-                  </div>
+        {/* Progress Bar */}
+        <div className="px-5 py-3">
+          <div className="h-1.5 bg-muted/50 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-primary transition-all duration-300 rounded-full"
+              style={{
+                width: step === "profile" ? "33%" : step === "privacy" ? "66%" : "100%",
+              }}
+            />
+          </div>
+        </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="phoneticName">Phonetic Pronunciation</Label>
-                    <Input
-                      id="phoneticName"
-                      value={formData.phoneticName}
-                      onChange={(e) => setFormData({ ...formData, phoneticName: e.target.value })}
-                      placeholder="e.g., joh-n smith"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Help others pronounce your name correctly
-                    </p>
-                  </div>
+        {/* Content */}
+        <div className="flex-1 px-5 py-4 overflow-y-auto scroll-container">
+          {renderStep()}
+        </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="shortBio">Short Bio</Label>
-                    <Textarea
-                      id="shortBio"
-                      value={formData.shortBio}
-                      onChange={(e) => setFormData({ ...formData, shortBio: e.target.value })}
-                      placeholder="A few words about yourself..."
-                      maxLength={200}
-                      rows={3}
-                    />
-                    <p className="text-xs text-muted-foreground text-right">
-                      {formData.shortBio.length}/200
-                    </p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>Interests (select up to 5)</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {interestOptions.map((interest) => (
-                        <Badge
-                          key={interest}
-                          variant={formData.interests.includes(interest) ? "default" : "outline"}
-                          className={`cursor-pointer transition-all ${
-                            formData.interests.includes(interest)
-                              ? "bg-gradient-primary"
-                              : "hover:bg-secondary"
-                          }`}
-                          onClick={() => {
-                            if (formData.interests.length < 5 || formData.interests.includes(interest)) {
-                              toggleInterest(interest);
-                            }
-                          }}
-                        >
-                          {interest}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="relationToCouple">Relation to Couple *</Label>
-                    <Select
-                      value={formData.relationToCouple}
-                      onValueChange={(value) => setFormData({ ...formData, relationToCouple: value })}
-                      required
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select your relation" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="bride_side">Bride's Side</SelectItem>
-                        <SelectItem value="groom_side">Groom's Side</SelectItem>
-                        <SelectItem value="couple_friend">Friend of Both</SelectItem>
-                        <SelectItem value="family">Family</SelectItem>
-                        <SelectItem value="colleague">Colleague</SelectItem>
-                        <SelectItem value="vendor">Vendor</SelectItem>
-                        <SelectItem value="other">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="tableNumber">Table Number (optional)</Label>
-                    <Input
-                      id="tableNumber"
-                      value={formData.tableNumber}
-                      onChange={(e) => setFormData({ ...formData, tableNumber: e.target.value })}
-                      placeholder="e.g., Table 5"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-4 pt-4 border-t border-border/50">
-                  <div>
-                    <Label className="text-base">Visibility Radius</Label>
-                    <p className="text-sm text-muted-foreground mb-3">
-                      Choose how close someone needs to be to see your profile
-                    </p>
-                    <div className="grid grid-cols-2 gap-3">
-                      <Button
-                        type="button"
-                        variant={formData.visibilityRadius === "15ft" ? "default" : "outline"}
-                        className={formData.visibilityRadius === "15ft" ? "bg-gradient-primary" : ""}
-                        onClick={() => setFormData({ ...formData, visibilityRadius: "15ft" })}
-                      >
-                        <Radio className="w-4 h-4 mr-2" />
-                        15 feet
-                      </Button>
-                      <Button
-                        type="button"
-                        variant={formData.visibilityRadius === "30ft" ? "default" : "outline"}
-                        className={formData.visibilityRadius === "30ft" ? "bg-gradient-primary" : ""}
-                        onClick={() => setFormData({ ...formData, visibilityRadius: "30ft" })}
-                      >
-                        <Radio className="w-4 h-4 mr-2" />
-                        30 feet
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <Label className="text-base mb-3 block">Profile Visibility</Label>
-                    <div className="space-y-3">
-                      {[
-                        { key: "showFullName", label: "Show full name" },
-                        { key: "showBio", label: "Show bio" },
-                        { key: "showInterests", label: "Show interests" },
-                        { key: "showTable", label: "Show table number" },
-                        { key: "showRelation", label: "Show relation to couple" },
-                      ].map(({ key, label }) => (
-                        <div key={key} className="flex items-center space-x-2">
-                          <Checkbox
-                            id={key}
-                            checked={formData[key as keyof typeof formData] as boolean}
-                            onCheckedChange={(checked) =>
-                              setFormData({ ...formData, [key]: checked })
-                            }
-                          />
-                          <Label htmlFor={key} className="text-sm font-normal cursor-pointer">
-                            {label}
-                          </Label>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-4 pt-4 border-t border-border/50">
-                  <div className="flex items-start space-x-2">
-                    <Checkbox
-                      id="consent"
-                      checked={formData.consentGranted}
-                      onCheckedChange={(checked) =>
-                        setFormData({ ...formData, consentGranted: checked as boolean })
-                      }
-                    />
-                    <div className="space-y-1">
-                      <Label htmlFor="consent" className="text-sm cursor-pointer leading-relaxed">
-                        I consent to share my profile information with nearby attendees at this event
-                      </Label>
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        Your data is event-scoped, ephemeral, and will be automatically deleted 24 hours after the event ends. You can revoke consent and leave at any time.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <Button
-                  type="submit"
-                  className="w-full bg-gradient-primary hover:shadow-glow transition-all"
-                  disabled={submitting || !formData.consentGranted}
-                >
-                  {submitting ? (
-                    <span className="flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin"></div>
-                      Checking in...
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-2">
-                      <Check className="w-4 h-4" />
-                      Complete Check-In
-                    </span>
-                  )}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+        {/* Footer */}
+        <div className="px-5 py-4 border-t border-border/50">
+          <MobileButton
+            variant="primary"
+            size="lg"
+            className="w-full"
+            onClick={handleNext}
+            disabled={!canProceed()}
+            loading={loading}
+          >
+            {step === "consent" ? (
+              <>
+                <Check className="w-5 h-5" />
+                Confirm & Enter
+              </>
+            ) : (
+              <>
+                Continue
+                <ArrowRight className="w-5 h-5" />
+              </>
+            )}
+          </MobileButton>
         </div>
       </div>
-    </div>
+    </MobileLayout>
   );
-};
-
-export default CheckIn;
+}

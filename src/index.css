@@ -2,67 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
-
 @layer base {
   :root {
-    --background: 240 10% 3.9%;
+    --background: 240 15% 5%;
     --foreground: 0 0% 98%;
 
-    --card: 240 10% 6%;
+    --card: 240 12% 8%;
     --card-foreground: 0 0% 98%;
 
-    --popover: 240 10% 6%;
+    --popover: 240 12% 8%;
     --popover-foreground: 0 0% 98%;
 
     --primary: 263 70% 60%;
     --primary-foreground: 0 0% 100%;
-    
     --primary-glow: 263 70% 70%;
     --primary-dark: 263 70% 45%;
 
-    --secondary: 240 4.8% 15%;
+    --secondary: 240 8% 14%;
     --secondary-foreground: 0 0% 98%;
 
-    --accent: 16 90% 65%;
+    --accent: 16 90% 60%;
     --accent-foreground: 0 0% 100%;
-    
-    --accent-glow: 16 90% 75%;
+    --accent-glow: 16 90% 70%;
 
-    --muted: 240 5% 15%;
-    --muted-foreground: 240 5% 65%;
+    --muted: 240 8% 18%;
+    --muted-foreground: 240 5% 60%;
 
-    --success: 142 76% 45%;
+    --success: 142 70% 45%;
     --success-foreground: 0 0% 100%;
 
-    --destructive: 0 84.2% 60.2%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 240 5% 20%;
-    --input: 240 5% 20%;
+    --border: 240 8% 18%;
+    --input: 240 8% 18%;
     --ring: 263 70% 60%;
 
-    --radius: 0.75rem;
+    --radius: 1rem;
 
     /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(263 70% 60%), hsl(263 70% 70%));
-    --gradient-accent: linear-gradient(135deg, hsl(16 90% 65%), hsl(16 90% 75%));
-    --gradient-hero: linear-gradient(180deg, hsl(240 10% 3.9%), hsl(263 40% 8%));
-    --gradient-card: linear-gradient(135deg, hsl(240 10% 6%) 0%, hsl(263 20% 10%) 100%);
-    
-    /* Shadows */
-    --shadow-glow: 0 0 40px hsl(263 70% 60% / 0.3);
-    --shadow-accent-glow: 0 0 40px hsl(16 90% 65% / 0.3);
-    --shadow-card: 0 10px 30px -10px hsl(263 70% 20% / 0.4);
-    
-    /* Transitions */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
+    --gradient-primary: linear-gradient(135deg, hsl(263 70% 55%), hsl(263 70% 70%));
+    --gradient-accent: linear-gradient(135deg, hsl(16 90% 55%), hsl(16 90% 70%));
+    --gradient-hero: linear-gradient(180deg, hsl(240 15% 5%), hsl(263 30% 10%));
+    --gradient-card: linear-gradient(145deg, hsl(240 12% 10%) 0%, hsl(263 20% 12%) 100%);
+    --gradient-glass: linear-gradient(135deg, hsl(240 12% 12% / 0.8), hsl(240 12% 8% / 0.9));
 
-  .dark {
-    /* Same for dark mode since we're dark by default */
+    /* Shadows */
+    --shadow-glow: 0 0 60px hsl(263 70% 50% / 0.25);
+    --shadow-accent-glow: 0 0 40px hsl(16 90% 60% / 0.25);
+    --shadow-card: 0 8px 32px -8px hsl(0 0% 0% / 0.5);
+    --shadow-elevated: 0 20px 40px -12px hsl(0 0% 0% / 0.6);
+
+    /* Mobile-specific */
+    --safe-area-inset-top: env(safe-area-inset-top, 0px);
+    --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+    --nav-height: 5rem;
   }
 }
 
@@ -71,7 +68,118 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    min-height: 100dvh;
+    overscroll-behavior: none;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
   }
 }
+
+@layer utilities {
+  .touch-target {
+    @apply min-h-[44px] min-w-[44px];
+  }
+
+  .safe-top {
+    padding-top: var(--safe-area-inset-top);
+  }
+
+  .safe-bottom {
+    padding-bottom: calc(var(--safe-area-inset-bottom) + var(--nav-height));
+  }
+
+  .glass {
+    @apply bg-card/80 backdrop-blur-xl border border-border/50;
+  }
+
+  .glow-primary {
+    box-shadow: var(--shadow-glow);
+  }
+
+  .glow-accent {
+    box-shadow: var(--shadow-accent-glow);
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-primary);
+  }
+
+  .bg-gradient-hero {
+    background: var(--gradient-hero);
+  }
+
+  .bg-gradient-card {
+    background: var(--gradient-card);
+  }
+}
+
+/* Smooth scrolling with momentum */
+.scroll-container {
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+/* Bottom nav blur effect */
+.nav-blur {
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+/* Animation classes */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px hsl(263 70% 60% / 0.3);
+  }
+  50% {
+    box-shadow: 0 0 40px hsl(263 70% 60% / 0.5);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.5s ease-out forwards;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out forwards;
+}
+
+/* Stagger animation delays */
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.4s; }
