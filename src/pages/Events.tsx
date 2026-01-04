@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { MobileLayout } from "@/components/MobileLayout";
+import { MobileButton } from "@/components/ui/MobileButton";
+import { MobileInput } from "@/components/ui/MobileInput";
+import { MobileCard } from "@/components/ui/MobileCard";
+import { Chip } from "@/components/ui/Chip";
+import { QrCode, Calendar, MapPin, Users, Search, Plus, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Calendar, MapPin, Users, LogOut, Plus } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { format } from "date-fns";
 
 type Event = {
@@ -20,13 +23,15 @@ type Participant = {
   event_id: string;
 };
 
-const Events = () => {
+export default function Events() {
+  const navigate = useNavigate();
   const [events, setEvents] = useState<Event[]>([]);
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
-  const navigate = useNavigate();
-  const { toast } = useToast();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showJoinCode, setShowJoinCode] = useState(false);
+  const [joinCode, setJoinCode] = useState("");
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
@@ -72,11 +77,7 @@ const Events = () => {
       setEvents(eventsData || []);
       setParticipants(participantsData || []);
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: error.message,
-      });
+      toast.error(error.message);
     } finally {
       setLoading(false);
     }
@@ -91,90 +92,172 @@ const Events = () => {
     return participants.some((p) => p.event_id === eventId && p.checked_in_at);
   };
 
+  const filteredEvents = events.filter((event) =>
+    event.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const handleJoinEvent = () => {
+    if (joinCode.trim()) {
+      navigate(`/event/${joinCode}/checkin`);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-hero">
-      <div className="container mx-auto p-4 max-w-4xl">
-        <div className="flex items-center justify-between mb-8 pt-8">
+    <MobileLayout>
+      <div className="px-5 py-6 space-y-5 max-w-lg mx-auto">
+        {/* Header */}
+        <div className="flex items-start justify-between">
           <div>
-            <h1 className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent">
-              Your Events
-            </h1>
-            <p className="text-muted-foreground mt-2">
+            <h1 className="text-2xl font-bold font-display">Events</h1>
+            <p className="text-sm text-muted-foreground mt-1">
               Check in to discover nearby attendees
             </p>
           </div>
-          <Button
-            variant="outline"
-            size="icon"
+          <button
             onClick={handleSignOut}
-            className="border-border/50"
+            className="w-10 h-10 flex items-center justify-center rounded-xl bg-muted/50 active:scale-95 transition-transform touch-target"
           >
-            <LogOut className="w-4 h-4" />
-          </Button>
+            <LogOut className="w-5 h-5 text-muted-foreground" />
+          </button>
         </div>
 
-        {loading ? (
-          <div className="text-center py-12">
-            <div className="inline-block w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+        {/* Join with Code */}
+        <MobileCard variant="elevated" className="space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-accent/15 flex items-center justify-center flex-shrink-0">
+              <QrCode className="w-6 h-6 text-accent" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold">Join with Code</h3>
+              <p className="text-sm text-muted-foreground">
+                Enter event code or scan QR
+              </p>
+            </div>
           </div>
-        ) : events.length === 0 ? (
-          <Card className="bg-gradient-card border-border/50">
-            <CardContent className="p-12 text-center">
-              <Calendar className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-              <h3 className="text-xl font-semibold mb-2">No Events Yet</h3>
-              <p className="text-muted-foreground mb-4">
+
+          {showJoinCode ? (
+            <div className="space-y-3">
+              <MobileInput
+                placeholder="Enter 6-digit code"
+                value={joinCode}
+                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                className="text-center text-lg tracking-widest font-mono"
+                maxLength={6}
+              />
+              <div className="flex gap-3">
+                <MobileButton
+                  variant="ghost"
+                  size="md"
+                  className="flex-1"
+                  onClick={() => setShowJoinCode(false)}
+                >
+                  Cancel
+                </MobileButton>
+                <MobileButton
+                  variant="accent"
+                  size="md"
+                  className="flex-1"
+                  onClick={handleJoinEvent}
+                >
+                  Join
+                </MobileButton>
+              </div>
+            </div>
+          ) : (
+            <MobileButton
+              variant="accent"
+              size="md"
+              className="w-full"
+              onClick={() => setShowJoinCode(true)}
+            >
+              <Plus className="w-5 h-5" />
+              Enter Code
+            </MobileButton>
+          )}
+        </MobileCard>
+
+        {/* Search */}
+        <div className="relative">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+          <input
+            type="text"
+            placeholder="Search events..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full h-12 pl-12 pr-4 bg-muted/50 border border-border rounded-xl text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all touch-target"
+          />
+        </div>
+
+        {/* Events List */}
+        <div className="space-y-3">
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+            Your Events
+          </h2>
+
+          {loading ? (
+            <div className="flex justify-center py-12">
+              <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+            </div>
+          ) : filteredEvents.length === 0 ? (
+            <MobileCard variant="glass" className="text-center py-10">
+              <Calendar className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
+              <h3 className="font-semibold mb-1">No Events Yet</h3>
+              <p className="text-sm text-muted-foreground">
                 Events will appear here when you're invited
               </p>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-4">
-            {events.map((event) => {
+            </MobileCard>
+          ) : (
+            filteredEvents.map((event) => {
               const checkedIn = isCheckedIn(event.id);
               return (
-                <Card
+                <MobileCard
                   key={event.id}
-                  className="bg-gradient-card border-border/50 hover:shadow-card transition-all cursor-pointer"
-                  onClick={() => navigate(checkedIn ? `/event/${event.id}/nearby` : `/event/${event.id}/checkin`)}
+                  variant="elevated"
+                  onClick={() =>
+                    navigate(
+                      checkedIn
+                        ? `/event/${event.id}/nearby`
+                        : `/event/${event.id}/checkin`
+                    )
+                  }
+                  className="space-y-3"
                 >
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <CardTitle className="text-2xl mb-2">{event.name}</CardTitle>
-                        <CardDescription className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <Calendar className="w-4 h-4" />
-                            {format(new Date(event.date), "PPP")}
-                          </div>
-                          {event.venue && (
-                            <div className="flex items-center gap-2">
-                              <MapPin className="w-4 h-4" />
-                              {event.venue}
-                            </div>
-                          )}
-                        </CardDescription>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-lg truncate">
+                        {event.name}
+                      </h3>
+                      <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
+                        <span className="flex items-center gap-1.5">
+                          <Calendar className="w-4 h-4 flex-shrink-0" />
+                          {format(new Date(event.date), "MMM d")}
+                        </span>
                       </div>
-                      {checkedIn ? (
-                        <div className="flex items-center gap-2 text-success text-sm font-medium">
-                          <div className="w-2 h-2 rounded-full bg-success animate-pulse"></div>
-                          Checked In
-                        </div>
-                      ) : (
-                        <Button size="sm" className="bg-gradient-primary">
-                          <Plus className="w-4 h-4 mr-1" />
-                          Check In
-                        </Button>
-                      )}
                     </div>
-                  </CardHeader>
-                </Card>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
+                    {checkedIn ? (
+                      <Chip variant="success" size="sm">
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+                          Live
+                        </span>
+                      </Chip>
+                    ) : (
+                      <Chip variant="primary" size="sm">Check In</Chip>
+                    )}
+                  </div>
 
-export default Events;
+                  {event.venue && (
+                    <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                      <MapPin className="w-4 h-4 flex-shrink-0" />
+                      <span className="truncate">{event.venue}</span>
+                    </div>
+                  )}
+                </MobileCard>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </MobileLayout>
+  );
+}
