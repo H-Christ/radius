@@ -8,6 +8,7 @@ import Auth from "./pages/Auth";
 import Events from "./pages/Events";
 import CheckIn from "./pages/CheckIn";
 import Nearby from "./pages/Nearby";
+import NearbyStandalone from "./pages/NearbyStandalone";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,6 +25,7 @@ const App = () => (
           <Route path="/events" element={<Events />} />
           <Route path="/event/:eventId/checkin" element={<CheckIn />} />
           <Route path="/event/:eventId/nearby" element={<Nearby />} />
+          <Route path="/nearby" element={<NearbyStandalone />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
