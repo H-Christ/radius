@@ -122,40 +122,37 @@ export default function Auth() {
     }
   };
 
+  const [showEmailForm, setShowEmailForm] = useState(false);
+
   return (
     <MobileLayout showNav={false}>
-      <div className="min-h-screen px-5 py-6 flex flex-col max-w-lg mx-auto">
-        {/* Header */}
-        <div className="flex items-center gap-4 mb-6">
-          <button
-            onClick={() => navigate("/")}
-            className="w-11 h-11 flex items-center justify-center rounded-xl bg-muted/50 active:scale-95 transition-transform touch-target"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <h1 className="text-xl font-semibold font-display">
-            {mode === "signin" ? "Welcome Back" : "Create Account"}
-          </h1>
-        </div>
+      <div className="min-h-screen px-5 py-6 flex flex-col justify-center max-w-lg mx-auto">
+        {/* Back button */}
+        <button
+          onClick={() => navigate("/")}
+          className="absolute top-6 left-5 w-11 h-11 flex items-center justify-center rounded-xl bg-muted/50 active:scale-95 transition-transform touch-target"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
 
-        {/* Logo */}
-        <div className="text-center mb-6 animate-fade-up">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-card border border-primary/30 mb-3 animate-pulse-glow">
-            <Shield className="w-8 h-8 text-primary" />
+        {/* Logo & Tagline */}
+        <div className="text-center mb-10 animate-fade-up">
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-card border border-primary/30 mb-4 animate-pulse-glow">
+            <Shield className="w-10 h-10 text-primary" />
           </div>
-          <h2 className="text-2xl font-bold font-display text-gradient">Radius</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Consent-first networking
+          <h1 className="text-3xl font-bold font-display text-gradient mb-2">Radius</h1>
+          <p className="text-muted-foreground">
+            Connect instantly at your next event
           </p>
         </div>
 
-        {/* Google Sign In */}
-        <div className="mb-6 animate-fade-up stagger-1">
+        {/* Primary: Google Sign In */}
+        <div className="animate-fade-up stagger-1">
           <MobileButton
             type="button"
-            variant="secondary"
+            variant="primary"
             size="lg"
-            className="w-full flex items-center justify-center gap-3"
+            className="w-full flex items-center justify-center gap-3 py-4 text-base"
             onClick={handleGoogleSignIn}
             loading={googleLoading}
           >
@@ -181,93 +178,97 @@ export default function Auth() {
           </MobileButton>
         </div>
 
-        {/* Divider */}
-        <div className="relative mb-6 animate-fade-up stagger-1">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-border" />
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-3 text-muted-foreground">or</span>
-          </div>
-        </div>
-
-        {/* Email/Password Form */}
-        <MobileCard variant="elevated" className="flex-1 animate-fade-up stagger-2">
-          <form onSubmit={handleAuth} className="space-y-5">
-            {mode === "signup" && (
-              <div className="relative">
-                <MobileInput
-                  label="Display Name"
-                  placeholder="How should we call you?"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  required
-                />
-                <User className="absolute right-4 top-10 w-5 h-5 text-muted-foreground pointer-events-none" />
-              </div>
-            )}
-
-            <div className="relative">
-              <MobileInput
-                label="Email"
-                type="email"
-                placeholder="your@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-              <Mail className="absolute right-4 top-10 w-5 h-5 text-muted-foreground pointer-events-none" />
-            </div>
-
-            <div className="relative">
-              <MobileInput
-                label="Password"
-                type={showPassword ? "text" : "password"}
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                minLength={6}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-10 w-5 h-5 text-muted-foreground hover:text-foreground transition-colors"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-              </button>
-            </div>
-
-            <MobileButton
-              type="submit"
-              variant="primary"
-              size="lg"
-              className="w-full mt-6"
-              loading={loading}
-            >
-              {mode === "signin" ? "Sign In" : "Create Account"}
-            </MobileButton>
-          </form>
-
-          <div className="mt-6 text-center">
+        {/* Secondary: Email option */}
+        {!showEmailForm ? (
+          <div className="mt-6 text-center animate-fade-up stagger-2">
             <button
               type="button"
-              onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-              className="text-primary font-medium active:opacity-70 transition-opacity touch-target"
+              onClick={() => setShowEmailForm(true)}
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
-              {mode === "signin"
-                ? "Don't have an account? Sign up"
-                : "Already have an account? Sign in"}
+              Or use email instead
             </button>
           </div>
-        </MobileCard>
+        ) : (
+          <div className="mt-8 animate-fade-up">
+            <MobileCard variant="elevated">
+              <form onSubmit={handleAuth} className="space-y-4">
+                {mode === "signup" && (
+                  <div className="relative">
+                    <MobileInput
+                      label="Display Name"
+                      placeholder="How should we call you?"
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      required
+                    />
+                    <User className="absolute right-4 top-10 w-5 h-5 text-muted-foreground pointer-events-none" />
+                  </div>
+                )}
+
+                <div className="relative">
+                  <MobileInput
+                    label="Email"
+                    type="email"
+                    placeholder="your@email.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                  <Mail className="absolute right-4 top-10 w-5 h-5 text-muted-foreground pointer-events-none" />
+                </div>
+
+                <div className="relative">
+                  <MobileInput
+                    label="Password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    minLength={6}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-10 w-5 h-5 text-muted-foreground hover:text-foreground transition-colors"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+
+                <MobileButton
+                  type="submit"
+                  variant="secondary"
+                  size="lg"
+                  className="w-full"
+                  loading={loading}
+                >
+                  {mode === "signin" ? "Sign In" : "Create Account"}
+                </MobileButton>
+              </form>
+
+              <div className="mt-4 text-center">
+                <button
+                  type="button"
+                  onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+                  className="text-sm text-primary font-medium active:opacity-70 transition-opacity"
+                >
+                  {mode === "signin"
+                    ? "Need an account? Sign up"
+                    : "Have an account? Sign in"}
+                </button>
+              </div>
+            </MobileCard>
+          </div>
+        )}
 
         {/* Privacy Note */}
-        <div className="mt-6 text-center animate-fade-up stagger-3">
+        <div className="mt-auto pt-8 text-center animate-fade-up stagger-3">
           <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
             <Shield className="w-3 h-3" />
-            <span>Consent required · Data ephemeral · Event-scoped</span>
+            <span>Consent-first · Data ephemeral · Event-scoped</span>
           </div>
         </div>
       </div>
