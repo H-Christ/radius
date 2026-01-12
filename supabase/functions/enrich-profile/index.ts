@@ -14,11 +14,51 @@ serve(async (req) => {
   try {
     const { displayName, email } = await req.json();
 
-    if (!displayName) {
+    // Validate displayName exists and is a string
+    if (!displayName || typeof displayName !== 'string') {
       return new Response(
         JSON.stringify({ error: "Display name is required" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
+    }
+
+    // Sanitize and validate displayName
+    const sanitizedName = displayName.trim();
+    
+    // Length validation
+    if (sanitizedName.length < 1 || sanitizedName.length > 100) {
+      return new Response(
+        JSON.stringify({ error: "Display name must be 1-100 characters" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Character validation - allow unicode letters, spaces, hyphens, apostrophes, periods
+    if (!/^[\p{L}\p{N}\s\-'.]+$/u.test(sanitizedName)) {
+      return new Response(
+        JSON.stringify({ error: "Display name contains invalid characters" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Validate email if provided
+    let sanitizedEmail: string | undefined;
+    if (email) {
+      if (typeof email !== 'string' || email.length > 254) {
+        return new Response(
+          JSON.stringify({ error: "Invalid email format" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return new Response(
+          JSON.stringify({ error: "Invalid email format" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      sanitizedEmail = email.trim();
     }
 
     const apiKey = Deno.env.get("LOVABLE_API_KEY");
@@ -27,7 +67,11 @@ serve(async (req) => {
     }
 
     // Generate a flattering, professional bio using AI
-    const prompt = `You are helping create a professional networking profile bio. Based on the person's name "${displayName}"${email ? ` and email domain "${email.split('@')[1] || ''}"` : ''}, generate:
+    // Escape quotes in name to prevent prompt injection
+    const safeName = sanitizedName.replace(/"/g, '');
+    const safeEmailDomain = sanitizedEmail ? sanitizedEmail.split('@')[1]?.replace(/"/g, '') || '' : '';
+    
+    const prompt = `You are helping create a professional networking profile bio. Based on the person's name "${safeName}"${safeEmailDomain ? ` and email domain "${safeEmailDomain}"` : ''}, generate:
 
 1. A warm, professional bio (2-3 sentences max) that is:
    - Flattering but authentic-sounding

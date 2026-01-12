@@ -52,13 +52,14 @@ export default function Auth() {
       }
 
       // Update the profile with enriched data
+      // Use correct field names matching database schema: photo_url and short_bio
       const { error: updateError } = await supabase
         .from("profiles")
         .upsert({
           id: user.id,
           display_name: displayName,
-          avatar_url: avatarUrl,
-          bio: data?.bio || null,
+          photo_url: avatarUrl,
+          short_bio: data?.bio || null,
           interests: data?.interests || [],
           updated_at: new Date().toISOString(),
         }, { onConflict: "id" });
