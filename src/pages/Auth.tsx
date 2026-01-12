@@ -4,7 +4,7 @@ import { MobileLayout } from "@/components/MobileLayout";
 import { MobileButton } from "@/components/ui/MobileButton";
 import { MobileInput } from "@/components/ui/MobileInput";
 import { MobileCard } from "@/components/ui/MobileCard";
-import { ArrowLeft, Mail, Lock, User, Shield } from "lucide-react";
+import { ArrowLeft, Mail, Eye, EyeOff, User, Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -14,6 +14,7 @@ export default function Auth() {
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [displayName, setDisplayName] = useState("");
 
   useEffect(() => {
@@ -116,14 +117,21 @@ export default function Auth() {
             <div className="relative">
               <MobileInput
                 label="Password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 minLength={6}
               />
-              <Lock className="absolute right-4 top-10 w-5 h-5 text-muted-foreground pointer-events-none" />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-10 w-5 h-5 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              </button>
             </div>
 
             <MobileButton
