@@ -75,10 +75,9 @@ const connectorVariants: Variants = {
 export function HowItWorks() {
   return (
     <motion.section
-      className="relative py-8"
+      className="relative"
       initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "-50px" }}
+      animate="visible"
       variants={containerVariants}
     >
       {/* Floating card container */}
