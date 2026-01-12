@@ -9,6 +9,7 @@ import { QrCode, Calendar, MapPin, Users, Search, Plus, LogOut } from "lucide-re
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { getUserFriendlyError } from "@/lib/errorHandler";
 
 type Event = {
   id: string;
@@ -32,6 +33,7 @@ export default function Events() {
   const [searchQuery, setSearchQuery] = useState("");
   const [showJoinCode, setShowJoinCode] = useState(false);
   const [joinCode, setJoinCode] = useState("");
+  const [joiningEvent, setJoiningEvent] = useState(false);
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
@@ -76,8 +78,8 @@ export default function Events() {
 
       setEvents(eventsData || []);
       setParticipants(participantsData || []);
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(getUserFriendlyError(error));
     } finally {
       setLoading(false);
     }
@@ -96,9 +98,53 @@ export default function Events() {
     event.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleJoinEvent = () => {
-    if (joinCode.trim()) {
-      navigate(`/event/${joinCode}/checkin`);
+  // Validate event code format (alphanumeric, up to 36 chars for UUID or 6 for short codes)
+  const isValidEventCode = (code: string): boolean => {
+    // Accept 6-char alphanumeric codes or UUIDs
+    const shortCodeRegex = /^[A-Z0-9]{6}$/;
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    return shortCodeRegex.test(code) || uuidRegex.test(code);
+  };
+
+  const handleJoinEvent = async () => {
+    const trimmedCode = joinCode.trim().toUpperCase();
+    
+    if (!trimmedCode) {
+      toast.error("Please enter an event code");
+      return;
+    }
+    
+    if (!isValidEventCode(trimmedCode)) {
+      toast.error("Please enter a valid event code");
+      return;
+    }
+    
+    setJoiningEvent(true);
+    
+    try {
+      // Check if it's a UUID (direct event ID) or short code
+      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmedCode);
+      
+      // Verify event exists before navigating
+      const { data: event, error } = await supabase
+        .from("events")
+        .select("id")
+        .eq(isUUID ? "id" : "id", isUUID ? trimmedCode : trimmedCode) // For now, treat as ID
+        .eq("is_active", true)
+        .maybeSingle();
+      
+      if (error) throw error;
+      
+      if (!event) {
+        toast.error("Event not found or is no longer active");
+        return;
+      }
+      
+      navigate(`/event/${event.id}/checkin`);
+    } catch (error) {
+      toast.error(getUserFriendlyError(error));
+    } finally {
+      setJoiningEvent(false);
     }
   };
 
@@ -149,7 +195,10 @@ export default function Events() {
                   variant="ghost"
                   size="md"
                   className="flex-1"
-                  onClick={() => setShowJoinCode(false)}
+                  onClick={() => {
+                    setShowJoinCode(false);
+                    setJoinCode("");
+                  }}
                 >
                   Cancel
                 </MobileButton>
@@ -158,6 +207,7 @@ export default function Events() {
                   size="md"
                   className="flex-1"
                   onClick={handleJoinEvent}
+                  loading={joiningEvent}
                 >
                   Join
                 </MobileButton>

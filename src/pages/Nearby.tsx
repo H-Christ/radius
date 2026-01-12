@@ -6,22 +6,67 @@ import { Chip } from "@/components/ui/Chip";
 import { ArrowLeft, Radio, Users, Shield, Sparkles, MessageCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { getUserFriendlyError } from "@/lib/errorHandler";
 
 export default function Nearby() {
   const { eventId } = useParams();
   const [nearby, setNearby] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [event, setEvent] = useState<any>(null);
+  const [authorized, setAuthorized] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetchNearbyPeople();
+    if (eventId) {
+      checkAuthorizationAndFetch();
+    } else {
+      navigate('/events');
+    }
   }, [eventId]);
+
+  const checkAuthorizationAndFetch = async () => {
+    try {
+      // First verify current user is authenticated
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        navigate('/auth');
+        return;
+      }
+
+      // Check if user is a checked-in participant
+      const { data: participation, error: participationError } = await supabase
+        .from('event_participants')
+        .select('id, checked_in_at')
+        .eq('event_id', eventId)
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (participationError) throw participationError;
+
+      if (!participation) {
+        toast.error('You must check in to this event first');
+        navigate('/events');
+        return;
+      }
+
+      if (!participation.checked_in_at) {
+        toast.error('Please complete check-in to view nearby attendees');
+        navigate(`/event/${eventId}/checkin`);
+        return;
+      }
+
+      setAuthorized(true);
+      await fetchNearbyPeople();
+    } catch (error) {
+      toast.error(getUserFriendlyError(error));
+      navigate('/events');
+    }
+  };
 
   const fetchNearbyPeople = async () => {
     try {
       const [eventResult, nearbyResult] = await Promise.all([
-        supabase.from("events").select("*").eq("id", eventId).single(),
+        supabase.from("events").select("*").eq("id", eventId).maybeSingle(),
         supabase
           .from("event_participants")
           .select(`
@@ -42,8 +87,8 @@ export default function Nearby() {
       if (eventResult.data) setEvent(eventResult.data);
       if (nearbyResult.error) throw nearbyResult.error;
       setNearby(nearbyResult.data || []);
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(getUserFriendlyError(error));
     } finally {
       setLoading(false);
     }
