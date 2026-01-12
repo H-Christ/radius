@@ -128,12 +128,14 @@ export default function Index() {
           <p className="text-sm text-muted-foreground mb-4 px-4">
             Join Radius and experience event networking that respects your privacy.
           </p>
-          <MobileButton
-            variant="accent"
-            onClick={() => navigate("/auth")}
-          >
-            Get Started Free
-          </MobileButton>
+          <div className="flex justify-center">
+            <MobileButton
+              variant="accent"
+              onClick={() => navigate("/auth")}
+            >
+              Get Started Free
+            </MobileButton>
+          </div>
         </MobileCard>
       </div>
     </MobileLayout>
