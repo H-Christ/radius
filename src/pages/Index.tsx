@@ -3,6 +3,7 @@ import { MobileLayout } from "@/components/MobileLayout";
 import { MobileButton } from "@/components/ui/MobileButton";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { BentoValueGrid } from "@/components/landing/BentoValueGrid";
+import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Shield, Sparkles, ChevronRight } from "lucide-react";
 
 export default function Index() {
@@ -43,6 +44,10 @@ export default function Index() {
 
         {/* Bento Value Grid Section */}
         <BentoValueGrid />
+
+        {/* How It Works Section */}
+        <HowItWorks />
+
         <div className="space-y-3 animate-fade-up stagger-2">
           <MobileButton
             variant="primary"
