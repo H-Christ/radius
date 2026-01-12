@@ -7,6 +7,7 @@ import { MobileCard } from "@/components/ui/MobileCard";
 import { ArrowLeft, Mail, Eye, EyeOff, User, Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { getUserFriendlyError } from "@/lib/errorHandler";
 
 export default function Auth() {
   const navigate = useNavigate();
@@ -82,8 +83,8 @@ export default function Auth() {
         },
       });
       if (error) throw error;
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(getUserFriendlyError(error));
       setGoogleLoading(false);
     }
   };
@@ -114,8 +115,8 @@ export default function Auth() {
         toast.success("Welcome back!");
         navigate("/events");
       }
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(getUserFriendlyError(error));
     } finally {
       setLoading(false);
     }

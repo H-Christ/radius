@@ -9,6 +9,7 @@ import { Chip } from "@/components/ui/Chip";
 import { ArrowLeft, ArrowRight, Shield, Check, Camera, Volume2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { getUserFriendlyError } from "@/lib/errorHandler";
 
 type Step = "profile" | "privacy" | "consent";
 
@@ -65,12 +66,16 @@ export default function CheckIn() {
       }
 
       const [eventResult, profileResult] = await Promise.all([
-        supabase.from("events").select("*").eq("id", eventId).single(),
-        supabase.from("profiles").select("*").eq("id", user.id).single()
+        supabase.from("events").select("*").eq("id", eventId).maybeSingle(),
+        supabase.from("profiles").select("*").eq("id", user.id).maybeSingle()
       ]);
 
       if (eventResult.error) throw eventResult.error;
-
+      if (!eventResult.data) {
+        toast.error("Event not found");
+        navigate("/events");
+        return;
+      }
       setEvent(eventResult.data);
 
       if (profileResult.data) {
@@ -79,8 +84,8 @@ export default function CheckIn() {
         setShortBio(profileResult.data.short_bio || "");
         setInterests(profileResult.data.interests || []);
       }
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(getUserFriendlyError(error));
     } finally {
       setInitialLoading(false);
     }
@@ -159,8 +164,8 @@ export default function CheckIn() {
 
       toast.success("Check-in complete! You're now discoverable.");
       navigate(`/event/${eventId}/nearby`);
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(getUserFriendlyError(error));
     } finally {
       setLoading(false);
     }
