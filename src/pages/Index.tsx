@@ -2,43 +2,12 @@ import { useNavigate } from "react-router-dom";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileButton } from "@/components/ui/MobileButton";
 import { MobileCard } from "@/components/ui/MobileCard";
-import { Shield, Users, Sparkles, ChevronRight, Radio, Eye, Lock, Zap } from "lucide-react";
+import { BentoValueGrid } from "@/components/landing/BentoValueGrid";
+import { Shield, Sparkles, ChevronRight } from "lucide-react";
 
 export default function Index() {
   const navigate = useNavigate();
 
-  const features = [
-    {
-      icon: Shield,
-      title: "Consent First",
-      description: "Explicit opt-in at check-in. No surprise tracking.",
-    },
-    {
-      icon: Radio,
-      title: "Proximity Discovery",
-      description: "See people within 15-30 feet. Real connections.",
-    },
-    {
-      icon: Eye,
-      title: "Privacy Controls",
-      description: "Show what you want, hide what you don't.",
-    },
-    {
-      icon: Zap,
-      title: "Ephemeral Data",
-      description: "Auto-delete 24 hours after. No permanent traces.",
-    },
-    {
-      icon: Users,
-      title: "Conversation Starters",
-      description: "Smart icebreakers based on shared interests.",
-    },
-    {
-      icon: Lock,
-      title: "Safety First",
-      description: "Block, ghost, respect mode. Multiple protections.",
-    },
-  ];
 
   return (
     <MobileLayout>
@@ -72,7 +41,8 @@ export default function Index() {
           </div>
         </div>
 
-        {/* CTA Buttons */}
+        {/* Bento Value Grid Section */}
+        <BentoValueGrid />
         <div className="space-y-3 animate-fade-up stagger-2">
           <MobileButton
             variant="primary"
@@ -93,33 +63,6 @@ export default function Index() {
           </MobileButton>
         </div>
 
-        {/* Features Grid */}
-        <div className="space-y-3">
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider px-1">
-            Why Radius
-          </h2>
-          <div className="grid grid-cols-1 gap-3">
-            {features.map((feature) => (
-              <MobileCard
-                key={feature.title}
-                variant="elevated"
-                className="animate-fade-up"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="flex-shrink-0 w-11 h-11 rounded-xl bg-primary/15 flex items-center justify-center">
-                    <feature.icon className="w-5 h-5 text-primary" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-foreground">{feature.title}</h3>
-                    <p className="text-sm text-muted-foreground mt-0.5">
-                      {feature.description}
-                    </p>
-                  </div>
-                </div>
-              </MobileCard>
-            ))}
-          </div>
-        </div>
 
         {/* Bottom CTA */}
         <MobileCard variant="glass" className="text-center py-6">
