@@ -3,10 +3,11 @@ import { useNavigate, useParams } from "react-router-dom";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { Chip } from "@/components/ui/Chip";
-import { ArrowLeft, Radio, Users, Shield, Sparkles, MessageCircle } from "lucide-react";
+import { ArrowLeft, Radio, Users, Shield, Sparkles, Timer } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getUserFriendlyError } from "@/lib/errorHandler";
+import { useProximity } from "@/hooks/use-proximity";
 
 export default function Nearby() {
   const { eventId } = useParams();
@@ -14,7 +15,11 @@ export default function Nearby() {
   const [loading, setLoading] = useState(true);
   const [event, setEvent] = useState<any>(null);
   const [authorized, setAuthorized] = useState(false);
+  const [currentParticipantId, setCurrentParticipantId] = useState<string | undefined>();
   const navigate = useNavigate();
+  
+  // Maintain proximity status - pings every 30s while on this page
+  useProximity(eventId, currentParticipantId);
 
   useEffect(() => {
     if (eventId) {
@@ -55,6 +60,7 @@ export default function Nearby() {
         return;
       }
 
+      setCurrentParticipantId(participation.id);
       setAuthorized(true);
       await fetchNearbyPeople();
     } catch (error) {
@@ -148,12 +154,20 @@ export default function Nearby() {
               <span className="text-muted-foreground"> nearby</span>
             </span>
           </div>
-          <Chip variant="success" size="sm">
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-              Live
-            </span>
-          </Chip>
+          <div className="flex items-center gap-3">
+            <Chip variant="muted" size="sm">
+              <span className="flex items-center gap-1.5">
+                <Timer className="w-3 h-3" />
+                2m visibility
+              </span>
+            </Chip>
+            <Chip variant="success" size="sm">
+              <span className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+                Live
+              </span>
+            </Chip>
+          </div>
         </MobileCard>
 
         {/* People List */}
