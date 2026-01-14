@@ -131,6 +131,7 @@ export type Database = {
           event_id: string
           id: string
           is_visible: boolean | null
+          last_proximity_at: string | null
           relation_to_couple:
             | Database["public"]["Enums"]["relation_type"]
             | null
@@ -150,6 +151,7 @@ export type Database = {
           event_id: string
           id?: string
           is_visible?: boolean | null
+          last_proximity_at?: string | null
           relation_to_couple?:
             | Database["public"]["Enums"]["relation_type"]
             | null
@@ -169,6 +171,7 @@ export type Database = {
           event_id?: string
           id?: string
           is_visible?: boolean | null
+          last_proximity_at?: string | null
           relation_to_couple?:
             | Database["public"]["Enums"]["relation_type"]
             | null
@@ -320,7 +323,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_view_profile_in_proximity: {
+        Args: { target_user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "host" | "guest" | "admin"
