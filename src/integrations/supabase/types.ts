@@ -327,6 +327,10 @@ export type Database = {
         Args: { target_user_id: string }
         Returns: boolean
       }
+      is_event_participant: {
+        Args: { check_event_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "host" | "guest" | "admin"
