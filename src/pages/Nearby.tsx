@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getUserFriendlyError } from "@/lib/errorHandler";
 import { useProximity } from "@/hooks/use-proximity";
+import { ProximityTimer } from "@/components/ProximityTimer";
 
 export default function Nearby() {
   const { eventId } = useParams();
@@ -206,11 +207,17 @@ export default function Nearby() {
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-lg truncate">
-                        {settings?.show_full_name
-                          ? profile?.display_name
-                          : profile?.display_name?.split(" ")[0]}
-                      </h3>
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-semibold text-lg truncate">
+                          {settings?.show_full_name
+                            ? profile?.display_name
+                            : profile?.display_name?.split(" ")[0]}
+                        </h3>
+                        <ProximityTimer 
+                          lastProximityAt={person.last_proximity_at} 
+                          className="flex-shrink-0"
+                        />
+                      </div>
 
                       {profile?.phonetic_name && (
                         <p className="text-xs text-muted-foreground italic">
