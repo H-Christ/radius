@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Timer, Sparkles, Radio } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Timer, Radio } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ProximityTimerProps {
@@ -28,10 +28,13 @@ export function ProximityTimer({
 }: ProximityTimerProps) {
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null);
   const [messageIndex, setMessageIndex] = useState(0);
+  const [showRipple, setShowRipple] = useState(false);
+  const wasActivelyNearbyRef = useRef(false);
 
   useEffect(() => {
     if (!lastProximityAt) {
       setRemainingSeconds(null);
+      wasActivelyNearbyRef.current = false;
       return;
     }
 
@@ -60,31 +63,54 @@ export function ProximityTimer({
     return () => clearInterval(messageInterval);
   }, [remainingSeconds]);
 
+  // Trigger ripple animation when transitioning to "actively nearby"
+  useEffect(() => {
+    const isActivelyNearby = remainingSeconds !== null && remainingSeconds > 90;
+    
+    if (isActivelyNearby && !wasActivelyNearbyRef.current) {
+      // Just became actively nearby - trigger ripple
+      setShowRipple(true);
+      const timeout = setTimeout(() => setShowRipple(false), 1500);
+      return () => clearTimeout(timeout);
+    }
+    
+    wasActivelyNearbyRef.current = isActivelyNearby;
+  }, [remainingSeconds]);
+
   if (remainingSeconds === null) return null;
 
   const minutes = Math.floor(remainingSeconds / 60);
   const seconds = remainingSeconds % 60;
   const isLow = remainingSeconds <= 30;
   const isCritical = remainingSeconds <= 10;
-  const isActivelyNearby = remainingSeconds > 90; // More than 1.5 minutes = actively nearby
+  const isActivelyNearby = remainingSeconds > 90;
 
-  // Calculate progress percentage (inverse - fills up as time runs out)
   const progress = ((gracePeriodMs / 1000 - remainingSeconds) / (gracePeriodMs / 1000)) * 100;
 
   // Show friendly "nearby" indicator when actively present
   if (isActivelyNearby) {
     return (
-      <div 
-        className={cn(
-          "flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium",
-          "bg-primary/15 text-primary",
-          className
+      <div className={cn("relative", className)}>
+        {/* Ripple animation layers */}
+        {showRipple && (
+          <>
+            <div className="absolute inset-0 rounded-lg bg-primary/30 animate-[ripple_1.5s_ease-out]" />
+            <div className="absolute inset-0 rounded-lg bg-primary/20 animate-[ripple_1.5s_ease-out_0.2s]" />
+            <div className="absolute inset-0 rounded-lg bg-primary/10 animate-[ripple_1.5s_ease-out_0.4s]" />
+          </>
         )}
-      >
-        <Radio className="w-3 h-3 animate-pulse" />
-        <span className="transition-opacity duration-300">
-          {NEARBY_MESSAGES[messageIndex]}
-        </span>
+        
+        <div 
+          className={cn(
+            "relative flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium",
+            "bg-primary/15 text-primary"
+          )}
+        >
+          <Radio className="w-3 h-3 animate-pulse" />
+          <span className="transition-opacity duration-300">
+            {NEARBY_MESSAGES[messageIndex]}
+          </span>
+        </div>
       </div>
     );
   }
@@ -110,7 +136,6 @@ export function ProximityTimer({
         {minutes}:{seconds.toString().padStart(2, '0')}
       </span>
       
-      {/* Progress bar */}
       <div className="w-8 h-1 bg-muted/30 rounded-full overflow-hidden">
         <div 
           className={cn(
