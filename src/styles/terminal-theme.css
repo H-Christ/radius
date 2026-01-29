@@ -1,0 +1,309 @@
+/* ============================================
+   RETRO-TECH TERMINAL THEME
+   CRT scanline effects, green/amber phosphor glow
+   ============================================ */
+
+/* Terminal theme CSS variables */
+:root {
+  /* Terminal phosphor colors */
+  --terminal-green: 120 100% 50%;
+  --terminal-green-dim: 120 80% 35%;
+  --terminal-green-glow: 120 100% 60%;
+  --terminal-amber: 38 100% 50%;
+  --terminal-amber-dim: 38 80% 35%;
+  --terminal-amber-glow: 38 100% 60%;
+  --terminal-red: 0 100% 50%;
+  --terminal-cyan: 180 100% 50%;
+  /* Terminal backgrounds */
+  --terminal-bg: 0 0% 2%;
+  --terminal-bg-elevated: 0 0% 5%;
+  --terminal-border: 120 60% 20%;
+  
+  /* Scanline opacity */
+  --scanline-opacity: 0.08;
+  
+  /* CRT curve effect */
+  --crt-curve: 2px;
+}
+
+/* Terminal container base */
+.terminal-container {
+  @apply relative overflow-hidden;
+  background: hsl(var(--terminal-bg));
+  font-family: 'IBM Plex Mono', 'Fira Code', 'Consolas', monospace;
+}
+
+/* CRT Scanline overlay */
+.terminal-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    hsl(0 0% 0% / var(--scanline-opacity)) 2px,
+    hsl(0 0% 0% / var(--scanline-opacity)) 4px
+  );
+}
+
+/* CRT flicker effect */
+.terminal-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99;
+  background: linear-gradient(
+    180deg,
+    hsl(120 100% 50% / 0.02) 0%,
+    transparent 50%,
+    hsl(120 100% 50% / 0.02) 100%
+  );
+  animation: crt-flicker 0.15s infinite;
+}
+
+@keyframes crt-flicker {
+  0%, 100% { opacity: 0.98; }
+  50% { opacity: 1; }
+}
+
+/* Terminal text styles */
+.terminal-text {
+  color: hsl(var(--terminal-green));
+  text-shadow: 
+    0 0 5px hsl(var(--terminal-green-glow) / 0.5),
+    0 0 10px hsl(var(--terminal-green-glow) / 0.3),
+    0 0 20px hsl(var(--terminal-green-glow) / 0.2);
+}
+
+.terminal-text-amber {
+  color: hsl(var(--terminal-amber));
+  text-shadow: 
+    0 0 5px hsl(var(--terminal-amber-glow) / 0.5),
+    0 0 10px hsl(var(--terminal-amber-glow) / 0.3),
+    0 0 20px hsl(var(--terminal-amber-glow) / 0.2);
+}
+
+.terminal-text-dim {
+  color: hsl(var(--terminal-green-dim));
+  text-shadow: 0 0 3px hsl(var(--terminal-green) / 0.3);
+}
+
+.terminal-text-red {
+  color: hsl(var(--terminal-red));
+  text-shadow: 
+    0 0 5px hsl(var(--terminal-red) / 0.5),
+    0 0 10px hsl(var(--terminal-red) / 0.3);
+}
+
+.terminal-text-cyan {
+  color: hsl(var(--terminal-cyan));
+  text-shadow: 
+    0 0 5px hsl(var(--terminal-cyan) / 0.5),
+    0 0 10px hsl(var(--terminal-cyan) / 0.3);
+}
+
+/* Terminal card/panel */
+.terminal-card {
+  @apply relative;
+  background: hsl(var(--terminal-bg-elevated));
+  border: 1px solid hsl(var(--terminal-border));
+  box-shadow: 
+    inset 0 0 30px hsl(var(--terminal-green) / 0.03),
+    0 0 10px hsl(var(--terminal-green) / 0.1);
+}
+
+/* Terminal input */
+.terminal-input {
+  @apply w-full px-4 py-3 rounded-none border bg-transparent;
+  background: hsl(var(--terminal-bg));
+  border-color: hsl(var(--terminal-border));
+  color: hsl(var(--terminal-green));
+  font-family: 'IBM Plex Mono', monospace;
+  caret-color: hsl(var(--terminal-green));
+}
+
+.terminal-input::placeholder {
+  color: hsl(var(--terminal-green-dim));
+}
+
+.terminal-input:focus {
+  outline: none;
+  border-color: hsl(var(--terminal-green));
+  box-shadow: 
+    0 0 5px hsl(var(--terminal-green) / 0.3),
+    inset 0 0 10px hsl(var(--terminal-green) / 0.05);
+}
+
+/* Terminal button */
+.terminal-button {
+  @apply px-6 py-3 font-mono uppercase tracking-wider text-sm;
+  background: transparent;
+  border: 1px solid hsl(var(--terminal-green));
+  color: hsl(var(--terminal-green));
+  text-shadow: 0 0 5px hsl(var(--terminal-green) / 0.5);
+  transition: all 0.2s ease;
+}
+
+.terminal-button:hover {
+  background: hsl(var(--terminal-green) / 0.1);
+  box-shadow: 
+    0 0 10px hsl(var(--terminal-green) / 0.3),
+    inset 0 0 20px hsl(var(--terminal-green) / 0.1);
+}
+
+.terminal-button:active {
+  background: hsl(var(--terminal-green) / 0.2);
+}
+
+.terminal-button-amber {
+  border-color: hsl(var(--terminal-amber));
+  color: hsl(var(--terminal-amber));
+  text-shadow: 0 0 5px hsl(var(--terminal-amber) / 0.5);
+}
+
+.terminal-button-amber:hover {
+  background: hsl(var(--terminal-amber) / 0.1);
+  box-shadow: 
+    0 0 10px hsl(var(--terminal-amber) / 0.3),
+    inset 0 0 20px hsl(var(--terminal-amber) / 0.1);
+}
+
+/* Command prompt prefix */
+.terminal-prompt::before {
+  content: '> ';
+  color: hsl(var(--terminal-green));
+  font-weight: bold;
+}
+
+/* Blinking cursor */
+.terminal-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.2em;
+  background: hsl(var(--terminal-green));
+  animation: blink 1s step-end infinite;
+  vertical-align: text-bottom;
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+/* Radar-specific styles */
+.radar-ring {
+  stroke: hsl(var(--terminal-green));
+  fill: none;
+  opacity: 0.3;
+}
+
+.radar-sweep {
+  fill: url(#radarGradient);
+  transform-origin: center;
+  animation: sweep 4s linear infinite;
+}
+
+@keyframes sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.radar-blip {
+  fill: hsl(var(--terminal-green));
+  filter: drop-shadow(0 0 4px hsl(var(--terminal-green)));
+  animation: blip-pulse 2s ease-in-out infinite;
+}
+
+.radar-blip-warning {
+  fill: hsl(var(--terminal-amber));
+  filter: drop-shadow(0 0 4px hsl(var(--terminal-amber)));
+}
+
+.radar-blip-critical {
+  fill: hsl(var(--terminal-red));
+  filter: drop-shadow(0 0 4px hsl(var(--terminal-red)));
+}
+
+@keyframes blip-pulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Status indicators */
+.status-online {
+  color: hsl(var(--terminal-green));
+}
+
+.status-warning {
+  color: hsl(var(--terminal-amber));
+}
+
+.status-offline {
+  color: hsl(var(--terminal-red));
+}
+
+/* ASCII box drawing */
+.terminal-box {
+  border: 1px solid hsl(var(--terminal-green-dim));
+  position: relative;
+}
+
+.terminal-box::before {
+  content: '┌';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  color: hsl(var(--terminal-green));
+}
+
+.terminal-box::after {
+  content: '┐';
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  color: hsl(var(--terminal-green));
+}
+
+/* Loading animation */
+.terminal-loading {
+  @apply inline-flex gap-1;
+}
+
+.terminal-loading span {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  background: hsl(var(--terminal-green));
+  animation: loading-dot 1.4s ease-in-out infinite;
+}
+
+.terminal-loading span:nth-child(1) { animation-delay: 0s; }
+.terminal-loading span:nth-child(2) { animation-delay: 0.2s; }
+.terminal-loading span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes loading-dot {
+  0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+/* Journey status indicator */
+.journey-step {
+  @apply flex items-center gap-3 py-2;
+}
+
+.journey-step-complete {
+  @apply terminal-text;
+}
+
+.journey-step-active {
+  @apply terminal-text-amber;
+}
+
+.journey-step-pending {
+  @apply terminal-text-dim;
+}
