@@ -10,11 +10,11 @@ interface ChipProps {
 
 export function Chip({ children, variant = "default", size = "md", onClick, selected }: ChipProps) {
   const variants = {
-    default: "bg-muted/50 text-foreground border-border/50",
-    primary: "bg-primary/15 text-primary border-primary/30",
-    accent: "bg-accent/15 text-accent border-accent/30",
-    success: "bg-success/15 text-success border-success/30",
-    muted: "bg-muted/30 text-muted-foreground border-border/30",
+    default: "bg-muted text-foreground border-border",
+    primary: "bg-primary/10 text-primary border-primary/20",
+    accent: "bg-primary/10 text-primary border-primary/20",
+    success: "bg-success/10 text-success border-success/20",
+    muted: "bg-muted text-muted-foreground border-border",
   };
 
   const sizes = {

@@ -10,11 +10,11 @@ interface MobileButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export const MobileButton = forwardRef<HTMLButtonElement, MobileButtonProps>(
   ({ className, variant = "primary", size = "md", loading, children, disabled, ...props }, ref) => {
     const variants = {
-      primary: "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary-dark glow-primary",
+      primary: "bg-primary text-primary-foreground hover:bg-primary-dark active:bg-primary-dark shadow-sm",
       secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 active:bg-secondary/70",
-      ghost: "bg-transparent hover:bg-muted/50 active:bg-muted text-foreground",
-      accent: "bg-accent text-accent-foreground hover:bg-accent/90 active:bg-accent/80 glow-accent",
-      outline: "bg-transparent border-2 border-primary text-primary hover:bg-primary/10 active:bg-primary/20",
+      ghost: "bg-transparent hover:bg-muted active:bg-muted text-foreground",
+      accent: "bg-primary text-primary-foreground hover:bg-primary-dark active:bg-primary-dark shadow-sm",
+      outline: "bg-card border border-border text-foreground hover:bg-muted active:bg-muted",
     };
 
     const sizes = {

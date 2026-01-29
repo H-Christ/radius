@@ -36,11 +36,10 @@ export function BentoValueGrid() {
         {/* Row 1: Core Identity + Why Use It (spans 2 rows) */}
         <motion.div
           variants={cellVariants}
-          className="group relative overflow-hidden rounded-2xl bg-gradient-card border border-border/50 p-4"
+          className="group relative overflow-hidden rounded-lg bg-card border border-border p-4 shadow-card"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
           <div className="relative z-10">
-            <div className="flex items-center gap-2 text-primary/80 mb-2">
+            <div className="flex items-center gap-2 text-primary mb-2">
               <Target className="w-3.5 h-3.5" />
               <span className="text-[10px] font-medium uppercase tracking-wider">What It Is</span>
             </div>
@@ -52,23 +51,17 @@ export function BentoValueGrid() {
 
         <motion.div
           variants={cellVariants}
-          className="row-span-2 group relative overflow-hidden rounded-2xl border border-primary/30 p-4"
-          style={{
-            background: "linear-gradient(145deg, hsl(var(--primary) / 0.15), hsl(var(--primary) / 0.05))",
-          }}
+          className="row-span-2 group relative overflow-hidden rounded-lg border border-primary/20 p-4 bg-primary/5 shadow-card"
         >
-          <div className="absolute inset-0 bg-gradient-to-t from-primary/10 via-transparent to-transparent" />
-          <div className="absolute -right-8 -top-8 w-24 h-24 rounded-full bg-primary/10 blur-3xl group-hover:bg-primary/20 transition-colors duration-700" />
-          
           <div className="relative z-10 h-full flex flex-col">
             <div className="flex items-center gap-2 text-primary mb-2">
               <Sparkles className="w-3.5 h-3.5" />
               <span className="text-[10px] font-semibold uppercase tracking-wider">Why Use It</span>
             </div>
             
-            <h3 className="text-base font-bold text-foreground mb-1 leading-tight">
+            <h3 className="text-base font-semibold text-foreground mb-1 leading-tight">
               Meet the right people,
-              <span className="text-gradient block">without the awkward.</span>
+              <span className="text-primary block">without the awkward.</span>
             </h3>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               No more wandering rooms hoping for conversation. See who's nearby and break the ice naturally.
@@ -79,14 +72,13 @@ export function BentoValueGrid() {
         {/* Row 2: Weddings (left column, Why Use It continues on right) */}
         <motion.div
           variants={cellVariants}
-          whileHover={{ scale: 1.02 }}
+          whileHover={{ scale: 1.01 }}
           transition={{ type: "spring", stiffness: 400, damping: 25 }}
-          className="group relative overflow-hidden rounded-2xl bg-card border border-border/50 p-4"
+          className="group relative overflow-hidden rounded-lg bg-card border border-border p-4 shadow-card"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-accent/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
           <div className="relative z-10 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-accent/15 flex items-center justify-center flex-shrink-0 group-hover:bg-accent/25 transition-colors duration-300">
-              <Heart className="w-4 h-4 text-accent" />
+            <div className="w-8 h-8 rounded-lg bg-destructive/10 flex items-center justify-center flex-shrink-0">
+              <Heart className="w-4 h-4 text-destructive" />
             </div>
             <div className="min-w-0">
               <h4 className="text-sm font-semibold text-foreground">Weddings</h4>
@@ -98,13 +90,12 @@ export function BentoValueGrid() {
         {/* Row 3: Conferences + Reunions */}
         <motion.div
           variants={cellVariants}
-          whileHover={{ scale: 1.02 }}
+          whileHover={{ scale: 1.01 }}
           transition={{ type: "spring", stiffness: 400, damping: 25 }}
-          className="group relative overflow-hidden rounded-2xl bg-card border border-border/50 p-4"
+          className="group relative overflow-hidden rounded-lg bg-card border border-border p-4 shadow-card"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
           <div className="relative z-10 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-primary/15 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/25 transition-colors duration-300">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
               <Briefcase className="w-4 h-4 text-primary" />
             </div>
             <div className="min-w-0">
@@ -116,13 +107,12 @@ export function BentoValueGrid() {
 
         <motion.div
           variants={cellVariants}
-          whileHover={{ scale: 1.02 }}
+          whileHover={{ scale: 1.01 }}
           transition={{ type: "spring", stiffness: 400, damping: 25 }}
-          className="group relative overflow-hidden rounded-2xl bg-card border border-border/50 p-4"
+          className="group relative overflow-hidden rounded-lg bg-card border border-border p-4 shadow-card"
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-success/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
           <div className="relative z-10 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-success/15 flex items-center justify-center flex-shrink-0 group-hover:bg-success/25 transition-colors duration-300">
+            <div className="w-8 h-8 rounded-lg bg-success/10 flex items-center justify-center flex-shrink-0">
               <PartyPopper className="w-4 h-4 text-success" />
             </div>
             <div className="min-w-0 flex-1">
