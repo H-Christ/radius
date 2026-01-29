@@ -125,11 +125,11 @@ export default function Events() {
       // Check if it's a UUID (direct event ID) or short code
       const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmedCode);
       
-      // Verify event exists before navigating
+      // Verify event exists before navigating - search by ID or event_code
       const { data: event, error } = await supabase
         .from("events")
         .select("id")
-        .eq(isUUID ? "id" : "id", isUUID ? trimmedCode : trimmedCode) // For now, treat as ID
+        .eq(isUUID ? "id" : "event_code", trimmedCode)
         .eq("is_active", true)
         .maybeSingle();
       
