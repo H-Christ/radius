@@ -3,12 +3,13 @@ import { useNavigate, useParams } from "react-router-dom";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { Chip } from "@/components/ui/Chip";
-import { ArrowLeft, Radio, Users, Shield, Sparkles, Timer } from "lucide-react";
+import { ArrowLeft, Radio, Users, Shield, Sparkles, Timer, FlaskConical } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getUserFriendlyError } from "@/lib/errorHandler";
 import { useProximity } from "@/hooks/use-proximity";
 import { ProximityTimer } from "@/components/ProximityTimer";
+import { getSimulatedNearbyParticipants, TEST_EVENT } from "@/data/simulatedNearby";
 
 export default function Nearby() {
   const { eventId } = useParams();
@@ -17,6 +18,7 @@ export default function Nearby() {
   const [event, setEvent] = useState<any>(null);
   const [authorized, setAuthorized] = useState(false);
   const [currentParticipantId, setCurrentParticipantId] = useState<string | undefined>();
+  const [isSimulatedData, setIsSimulatedData] = useState(false);
   const navigate = useNavigate();
   
   // Maintain proximity status - pings every 30s while on this page
@@ -93,7 +95,18 @@ export default function Nearby() {
 
       if (eventResult.data) setEvent(eventResult.data);
       if (nearbyResult.error) throw nearbyResult.error;
-      setNearby(nearbyResult.data || []);
+      
+      // If this is the test event and we have 1 or fewer real participants,
+      // use simulated data for testing purposes
+      const realParticipants = nearbyResult.data || [];
+      if (eventId === TEST_EVENT.id && realParticipants.length <= 1) {
+        const simulatedData = getSimulatedNearbyParticipants();
+        setNearby(simulatedData);
+        setIsSimulatedData(true);
+      } else {
+        setNearby(realParticipants);
+        setIsSimulatedData(false);
+      }
     } catch (error) {
       toast.error(getUserFriendlyError(error));
     } finally {
@@ -144,6 +157,12 @@ export default function Nearby() {
             <Shield className="w-4 h-4" />
             <span>Protected</span>
           </div>
+          {isSimulatedData && (
+            <div className="flex items-center gap-1.5 text-warning text-xs font-medium">
+              <FlaskConical className="w-4 h-4" />
+              <span>Test Data</span>
+            </div>
+          )}
         </div>
 
         {/* Stats Bar */}
