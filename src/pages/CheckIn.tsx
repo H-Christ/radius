@@ -6,6 +6,7 @@ import { MobileInput } from "@/components/ui/MobileInput";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { MobileToggle } from "@/components/ui/MobileToggle";
 import { Chip } from "@/components/ui/Chip";
+import { ProfileImportButtons } from "@/components/checkin/ProfileImportButtons";
 import { ArrowLeft, ArrowRight, Shield, Check, Camera, Volume2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -217,12 +218,26 @@ export default function CheckIn() {
               <Volume2 className="absolute right-4 top-10 w-5 h-5 text-muted-foreground pointer-events-none" />
             </div>
 
-            <MobileInput
-              label="Short Bio"
-              placeholder="A few words about you..."
-              value={shortBio}
-              onChange={(e) => setShortBio(e.target.value)}
-            />
+            <div className="space-y-2">
+              <label className="block text-sm font-medium">Short Bio</label>
+              <p className="text-xs text-muted-foreground mb-2">
+                Import from your social profile or write your own
+              </p>
+              <ProfileImportButtons 
+                displayName={displayName}
+                onImport={(data) => {
+                  setShortBio(data.bio);
+                  if (data.interests && data.interests.length > 0) {
+                    setInterests(data.interests.slice(0, 5));
+                  }
+                }}
+              />
+              <MobileInput
+                placeholder="A few words about you..."
+                value={shortBio}
+                onChange={(e) => setShortBio(e.target.value)}
+              />
+            </div>
 
             <div className="space-y-2">
               <label className="block text-sm font-medium">Relation to Couple</label>
