@@ -6,19 +6,19 @@ const steps = [
     icon: MapPin,
     title: "Check-in",
     description: "Scan your event QR code",
-    gradient: "from-primary to-primary/60",
+    color: "bg-primary text-primary-foreground",
   },
   {
     icon: Users,
     title: "Discover",
     description: "See who's nearby",
-    gradient: "from-accent to-accent/60",
+    color: "bg-primary text-primary-foreground",
   },
   {
     icon: MessageCircle,
     title: "Connect",
     description: "Start a conversation",
-    gradient: "from-success to-success/60",
+    color: "bg-success text-success-foreground",
   },
 ];
 
@@ -54,14 +54,6 @@ const iconVariants: Variants = {
   },
 };
 
-const pulseVariants: Variants = {
-  idle: { scale: 1, opacity: 0.3 },
-  hover: { 
-    scale: 1.5, 
-    opacity: 0,
-    transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }
-  },
-};
 
 const connectorVariants: Variants = {
   hidden: { scaleX: 0, opacity: 0 },
@@ -82,8 +74,8 @@ export function HowItWorks() {
     >
       {/* Floating card container */}
       <motion.div 
-        className="relative bg-gradient-to-br from-card/80 to-card/40 backdrop-blur-xl border border-border/50 rounded-3xl p-6 shadow-lg"
-        whileHover={{ y: -2 }}
+        className="relative bg-card border border-border rounded-lg p-6 shadow-card"
+        whileHover={{ y: -1 }}
         transition={{ duration: 0.3 }}
       >
         {/* Section header */}
@@ -107,23 +99,17 @@ export function HowItWorks() {
               >
                 {/* Animated icon container */}
                 <div className="relative mb-3">
-                  {/* Pulse ring */}
-                  <motion.div
-                    className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${step.gradient}`}
-                    variants={pulseVariants}
-                  />
-                  
                   {/* Icon background */}
                   <motion.div
-                    className={`relative w-14 h-14 rounded-2xl bg-gradient-to-br ${step.gradient} flex items-center justify-center shadow-md`}
+                    className={`relative w-12 h-12 rounded-full ${step.color} flex items-center justify-center shadow-sm`}
                     variants={iconVariants}
                   >
-                    <step.icon className="w-6 h-6 text-primary-foreground" />
+                    <step.icon className="w-5 h-5" />
                   </motion.div>
 
                   {/* Step number badge */}
-                  <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-background border border-border flex items-center justify-center">
-                    <span className="text-xs font-bold text-foreground">{index + 1}</span>
+                  <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-card border border-border flex items-center justify-center shadow-sm">
+                    <span className="text-xs font-semibold text-foreground">{index + 1}</span>
                   </div>
                 </div>
 
@@ -143,12 +129,12 @@ export function HowItWorks() {
                   variants={connectorVariants}
                 >
                   <div className="flex items-center">
-                    <div className="w-4 h-px bg-gradient-to-r from-border to-muted-foreground/50" />
+                    <div className="w-4 h-px bg-border" />
                     <svg 
                       width="8" 
                       height="8" 
                       viewBox="0 0 8 8" 
-                      className="text-muted-foreground/50"
+                      className="text-muted-foreground"
                     >
                       <path 
                         d="M1 1L4 4L1 7" 
@@ -165,24 +151,6 @@ export function HowItWorks() {
             </div>
           ))}
         </div>
-
-        {/* Subtle floating particles */}
-        <motion.div
-          className="absolute top-4 right-8 w-1.5 h-1.5 rounded-full bg-primary/30"
-          animate={{ 
-            y: [0, -8, 0],
-            opacity: [0.3, 0.6, 0.3]
-          }}
-          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute bottom-6 left-6 w-1 h-1 rounded-full bg-accent/40"
-          animate={{ 
-            y: [0, -6, 0],
-            opacity: [0.4, 0.7, 0.4]
-          }}
-          transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-        />
       </motion.div>
     </motion.section>
   );

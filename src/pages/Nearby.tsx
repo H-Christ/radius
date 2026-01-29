@@ -167,33 +167,33 @@ export default function Nearby() {
         <div className="flex items-start gap-4">
           <button
             onClick={() => navigate("/events")}
-            className="w-10 h-10 flex items-center justify-center rounded-xl bg-muted/50 active:scale-95 transition-transform touch-target flex-shrink-0"
+            className="w-10 h-10 flex items-center justify-center rounded-lg bg-muted active:scale-95 transition-transform touch-target flex-shrink-0"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-5 h-5 text-foreground" />
           </button>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <Radio className="w-5 h-5 text-primary animate-pulse" />
-              <h1 className="text-xl font-bold font-display">Nearby</h1>
+              <Radio className="w-5 h-5 text-primary" />
+              <h1 className="text-xl font-semibold text-foreground">Nearby</h1>
             </div>
             <p className="text-sm text-muted-foreground mt-0.5 truncate">
               {event?.name || "Discovering attendees..."}
             </p>
           </div>
-          <div className="flex items-center gap-1.5 text-success text-xs font-medium">
-            <Shield className="w-4 h-4" />
+          <div className="flex items-center gap-1.5 text-success text-xs font-medium bg-success/10 px-2 py-1 rounded-full">
+            <Shield className="w-3 h-3" />
             <span>Protected</span>
           </div>
           {isSimulatedData && (
-            <div className="flex items-center gap-1.5 text-warning text-xs font-medium">
-              <FlaskConical className="w-4 h-4" />
-              <span>Test Data</span>
+            <div className="flex items-center gap-1.5 text-warning text-xs font-medium bg-warning/10 px-2 py-1 rounded-full">
+              <FlaskConical className="w-3 h-3" />
+              <span>Test</span>
             </div>
           )}
         </div>
 
         {/* Stats Bar */}
-        <MobileCard variant="glass" className="flex items-center justify-between py-3">
+        <MobileCard variant="default" className="flex items-center justify-between py-3">
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-primary" />
             <span className="text-sm">
@@ -210,7 +210,7 @@ export default function Nearby() {
             </Chip>
             <Chip variant="success" size="sm">
               <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-success" />
                 Live
               </span>
             </Chip>
@@ -228,9 +228,9 @@ export default function Nearby() {
             <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           </div>
         ) : nearby.length === 0 ? (
-          <MobileCard variant="elevated" className="text-center py-12">
-            <Users className="w-14 h-14 mx-auto mb-4 text-muted-foreground" />
-            <h3 className="font-semibold text-lg mb-2">No One Nearby Yet</h3>
+          <MobileCard variant="default" className="text-center py-12">
+            <Users className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+            <h3 className="font-semibold text-lg mb-2 text-foreground">No One Nearby Yet</h3>
             <p className="text-sm text-muted-foreground px-4">
               As people check in, they'll appear here
             </p>
@@ -247,13 +247,13 @@ export default function Nearby() {
               return (
                 <MobileCard
                   key={person.id}
-                  variant="elevated"
+                  variant="default"
                   className="space-y-3"
                 >
                   <div className="flex items-start gap-3">
                     {/* Avatar */}
-                    <div className="w-14 h-14 rounded-xl bg-gradient-card border border-primary/20 flex items-center justify-center flex-shrink-0">
-                      <span className="text-lg font-bold text-primary">
+                    <div className="w-14 h-14 rounded-full bg-primary/10 border border-border flex items-center justify-center flex-shrink-0">
+                      <span className="text-lg font-semibold text-primary">
                         {getInitials(profile?.display_name || "?")}
                       </span>
                     </div>
@@ -320,10 +320,10 @@ export default function Nearby() {
 
                   {/* Conversation Starter */}
                   {starter && settings?.show_interests && (
-                    <div className="flex items-start gap-2 p-3 rounded-xl bg-accent/10 border border-accent/20">
-                      <Sparkles className="w-4 h-4 text-accent flex-shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-2 p-3 rounded-lg bg-primary/5 border border-primary/10">
+                      <Sparkles className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-xs font-medium text-accent mb-0.5">
+                        <p className="text-xs font-medium text-primary mb-0.5">
                           Conversation Starter
                         </p>
                         <p className="text-sm text-foreground">{starter}</p>
