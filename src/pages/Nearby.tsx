@@ -10,6 +10,8 @@ import { getUserFriendlyError } from "@/lib/errorHandler";
 import { useProximity } from "@/hooks/use-proximity";
 import { ProximityTimer } from "@/components/ProximityTimer";
 import { getSimulatedNearbyParticipants, TEST_EVENT } from "@/data/simulatedNearby";
+import { NearbyRadar } from "@/components/nearby/NearbyRadar";
+import { ViewToggle } from "@/components/nearby/ViewToggle";
 
 export default function Nearby() {
   const { eventId } = useParams();
@@ -19,6 +21,7 @@ export default function Nearby() {
   const [authorized, setAuthorized] = useState(false);
   const [currentParticipantId, setCurrentParticipantId] = useState<string | undefined>();
   const [isSimulatedData, setIsSimulatedData] = useState(false);
+  const [viewMode, setViewMode] = useState<"list" | "radar">("list");
   const navigate = useNavigate();
   
   // Maintain proximity status - pings every 30s while on this page
@@ -213,6 +216,11 @@ export default function Nearby() {
           </div>
         </MobileCard>
 
+        {/* View Toggle */}
+        <div className="flex justify-center">
+          <ViewToggle view={viewMode} onViewChange={setViewMode} />
+        </div>
+
         {/* People List */}
         {loading ? (
           <div className="flex justify-center py-16">
@@ -226,6 +234,8 @@ export default function Nearby() {
               As people check in, they'll appear here
             </p>
           </MobileCard>
+        ) : viewMode === "radar" ? (
+          <NearbyRadar participants={nearby} className="mt-4" />
         ) : (
           <div className="space-y-3">
             {nearby.map((person) => {
