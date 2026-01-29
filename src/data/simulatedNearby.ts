@@ -32,6 +32,7 @@ export const SIMULATED_PROFILES: Record<string, {
   interests: string[];
   relation: string;
   tableNumber?: string;
+  socialLinks?: { platform: "linkedin" | "instagram"; url: string }[];
 }> = {
   "user-1": {
     displayName: "Sarah Chen",
@@ -40,6 +41,10 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Travel", "Photography", "Cooking"],
     relation: "Bride's Side",
     tableNumber: "3",
+    socialLinks: [
+      { platform: "linkedin", url: "https://linkedin.com/in/sarahchen" },
+      { platform: "instagram", url: "https://instagram.com/sarahchen" },
+    ],
   },
   "user-2": {
     displayName: "Marcus Johnson",
@@ -47,6 +52,9 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Tech", "Music", "Cooking"],
     relation: "Groom's Side",
     tableNumber: "5",
+    socialLinks: [
+      { platform: "linkedin", url: "https://linkedin.com/in/marcusjohnson" },
+    ],
   },
   "user-3": {
     displayName: "Emily Rodriguez",
@@ -55,6 +63,9 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Art", "Nature", "Reading"],
     relation: "Mutual Friend",
     tableNumber: "3",
+    socialLinks: [
+      { platform: "instagram", url: "https://instagram.com/emilydesigns" },
+    ],
   },
   "user-4": {
     displayName: "David Kim",
@@ -62,6 +73,10 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Tech", "Fitness", "Gaming"],
     relation: "Colleague",
     tableNumber: "7",
+    socialLinks: [
+      { platform: "linkedin", url: "https://linkedin.com/in/davidkim" },
+      { platform: "instagram", url: "https://instagram.com/davidclimbs" },
+    ],
   },
   "user-5": {
     displayName: "Priya Patel",
@@ -70,6 +85,9 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Reading", "Fitness", "Travel"],
     relation: "Bride's Side",
     tableNumber: "2",
+    socialLinks: [
+      { platform: "instagram", url: "https://instagram.com/priyapatel" },
+    ],
   },
   "user-6": {
     displayName: "James Wilson",
@@ -77,6 +95,9 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Music", "Sports", "Movies"],
     relation: "Groom's Side",
     tableNumber: "6",
+    socialLinks: [
+      { platform: "linkedin", url: "https://linkedin.com/in/jameswilson" },
+    ],
   },
   "user-7": {
     displayName: "Aisha Mohammed",
@@ -85,6 +106,10 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Movies", "Photography", "Art"],
     relation: "Mutual Friend",
     tableNumber: "4",
+    socialLinks: [
+      { platform: "linkedin", url: "https://linkedin.com/in/aishamohammed" },
+      { platform: "instagram", url: "https://instagram.com/aishafilms" },
+    ],
   },
   "user-8": {
     displayName: "Michael Torres",
@@ -92,6 +117,9 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Cooking", "Travel", "Photography"],
     relation: "Groom's Side",
     tableNumber: "8",
+    socialLinks: [
+      { platform: "instagram", url: "https://instagram.com/cheftorres" },
+    ],
   },
   "user-9": {
     displayName: "Jessica Liu",
@@ -99,6 +127,10 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Art", "Gaming", "Nature"],
     relation: "Bride's Side",
     tableNumber: "3",
+    socialLinks: [
+      { platform: "linkedin", url: "https://linkedin.com/in/jessicaliu" },
+      { platform: "instagram", url: "https://instagram.com/jessbuilds" },
+    ],
   },
   "user-10": {
     displayName: "Robert Anderson",
@@ -107,6 +139,7 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Nature", "Reading", "Cooking"],
     relation: "Family",
     tableNumber: "1",
+    // No social links - part of the 20% without
   },
   "user-11": {
     displayName: "Sofia Martinez",
@@ -115,6 +148,9 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Music", "Fitness", "Art"],
     relation: "Vendor",
     tableNumber: "10",
+    socialLinks: [
+      { platform: "instagram", url: "https://instagram.com/sofiadances" },
+    ],
   },
   "user-12": {
     displayName: "William Brown",
@@ -122,6 +158,9 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Travel", "Sports", "Movies"],
     relation: "Colleague",
     tableNumber: "7",
+    socialLinks: [
+      { platform: "linkedin", url: "https://linkedin.com/in/williambrown" },
+    ],
   },
   "user-13": {
     displayName: "Olivia Taylor",
@@ -129,6 +168,9 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Reading", "Cooking", "Nature"],
     relation: "Bride's Side",
     tableNumber: "2",
+    socialLinks: [
+      { platform: "instagram", url: "https://instagram.com/oliviataylor" },
+    ],
   },
   "user-14": {
     displayName: "Daniel Lee",
@@ -136,6 +178,10 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Tech", "Photography", "Travel"],
     relation: "Groom's Side",
     tableNumber: "5",
+    socialLinks: [
+      { platform: "linkedin", url: "https://linkedin.com/in/daniellee" },
+      { platform: "instagram", url: "https://instagram.com/danielstars" },
+    ],
   },
   "user-15": {
     displayName: "Emma White",
@@ -143,6 +189,9 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Art", "Music", "Movies"],
     relation: "Mutual Friend",
     tableNumber: "4",
+    socialLinks: [
+      { platform: "instagram", url: "https://instagram.com/emmawhite" },
+    ],
   },
   "user-16": {
     displayName: "Christopher Davis",
@@ -150,6 +199,9 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Sports", "Fitness", "Gaming"],
     relation: "Groom's Side",
     tableNumber: "6",
+    socialLinks: [
+      { platform: "linkedin", url: "https://linkedin.com/in/christopherdavis" },
+    ],
   },
   "user-17": {
     displayName: "Ava Thompson",
@@ -158,6 +210,10 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Nature", "Travel", "Photography"],
     relation: "Bride's Side",
     tableNumber: "2",
+    socialLinks: [
+      { platform: "linkedin", url: "https://linkedin.com/in/avathompson" },
+      { platform: "instagram", url: "https://instagram.com/avareefs" },
+    ],
   },
   "user-18": {
     displayName: "Benjamin Garcia",
@@ -165,6 +221,7 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Music", "Tech", "Art"],
     relation: "Mutual Friend",
     tableNumber: "9",
+    // No social links - part of the 20% without
   },
   "user-19": {
     displayName: "Mia Jackson",
@@ -172,6 +229,9 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Reading", "Movies", "Cooking"],
     relation: "Bride's Side",
     tableNumber: "3",
+    socialLinks: [
+      { platform: "instagram", url: "https://instagram.com/miareads" },
+    ],
   },
   "user-20": {
     displayName: "Alexander Wright",
@@ -179,6 +239,7 @@ export const SIMULATED_PROFILES: Record<string, {
     interests: ["Travel", "Photography", "Sports"],
     relation: "Family",
     tableNumber: "1",
+    // No social links - part of the 20% without
   },
 };
 
@@ -228,6 +289,7 @@ export function getSimulatedNearbyParticipants() {
         short_bio: profile?.shortBio || null,
         interests: profile?.interests || [],
         photo_url: null,
+        social_links: profile?.socialLinks || null,
       },
       visibility_settings: [{
         show_full_name: true,
