@@ -74,41 +74,64 @@ export default function Nearby() {
 
   const fetchNearbyPeople = async () => {
     try {
-      const [eventResult, nearbyResult] = await Promise.all([
-        supabase.from("events").select("*").eq("id", eventId).maybeSingle(),
-        supabase
-          .from("event_participants")
-          .select(`
-            *,
-            profiles:user_id (
-              display_name,
-              phonetic_name,
-              short_bio,
-              interests,
-              photo_url
-            ),
-            visibility_settings (*)
-          `)
-          .eq("event_id", eventId)
-          .not("checked_in_at", "is", null)
-      ]);
+      // Fetch event info
+      const eventResult = await supabase
+        .from("events")
+        .select("*")
+        .eq("id", eventId)
+        .maybeSingle();
 
       if (eventResult.data) setEvent(eventResult.data);
-      if (nearbyResult.error) throw nearbyResult.error;
-      
-      // If this is the test event and we have 1 or fewer real participants,
-      // use simulated data for testing purposes
-      const realParticipants = nearbyResult.data || [];
-      if (eventId === TEST_EVENT.id && realParticipants.length <= 1) {
+
+      // For test event, always use simulated data
+      if (eventId === TEST_EVENT.id) {
+        const simulatedData = getSimulatedNearbyParticipants();
+        setNearby(simulatedData);
+        setIsSimulatedData(true);
+        setLoading(false);
+        return;
+      }
+
+      // For real events, fetch participants with separate profile query
+      const participantsResult = await supabase
+        .from("event_participants")
+        .select(`
+          *,
+          visibility_settings (*)
+        `)
+        .eq("event_id", eventId)
+        .not("checked_in_at", "is", null);
+
+      if (participantsResult.error) throw participantsResult.error;
+
+      // Fetch profiles separately for each participant
+      const participants = participantsResult.data || [];
+      const participantsWithProfiles = await Promise.all(
+        participants.map(async (participant) => {
+          const { data: profile } = await supabase
+            .from("profiles")
+            .select("display_name, phonetic_name, short_bio, interests, photo_url")
+            .eq("id", participant.user_id)
+            .maybeSingle();
+          
+          return {
+            ...participant,
+            profiles: profile,
+          };
+        })
+      );
+
+      setNearby(participantsWithProfiles);
+      setIsSimulatedData(false);
+    } catch (error) {
+      // If there's an error and this is the test event, fall back to simulated data
+      if (eventId === TEST_EVENT.id) {
         const simulatedData = getSimulatedNearbyParticipants();
         setNearby(simulatedData);
         setIsSimulatedData(true);
       } else {
-        setNearby(realParticipants);
-        setIsSimulatedData(false);
+        toast.error(getUserFriendlyError(error));
       }
-    } catch (error) {
-      toast.error(getUserFriendlyError(error));
     } finally {
       setLoading(false);
     }
