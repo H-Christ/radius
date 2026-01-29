@@ -7,6 +7,7 @@ import { MobileCard } from "@/components/ui/MobileCard";
 import { MobileToggle } from "@/components/ui/MobileToggle";
 import { Chip } from "@/components/ui/Chip";
 import { ProfileImportButtons } from "@/components/checkin/ProfileImportButtons";
+import { SocialLinksToggle } from "@/components/checkin/SocialLinksToggle";
 import { ArrowLeft, ArrowRight, Shield, Check, Camera, Volume2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -51,6 +52,7 @@ export default function CheckIn() {
   const [showTable, setShowTable] = useState(true);
   const [showInterests, setShowInterests] = useState(true);
   const [showRelation, setShowRelation] = useState(true);
+  const [showSocialLinks, setShowSocialLinks] = useState(true);
   const [visibilityRadius, setVisibilityRadius] = useState<"15ft" | "30ft">("30ft");
   const [ghostMode, setGhostMode] = useState(false);
 
@@ -333,6 +335,11 @@ export default function CheckIn() {
                 onChange={setShowInterests}
                 label="Show Interests"
                 description="Enable conversation starters"
+              />
+              
+              <SocialLinksToggle
+                checked={showSocialLinks}
+                onChange={setShowSocialLinks}
               />
             </div>
 
