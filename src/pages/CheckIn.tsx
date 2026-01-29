@@ -129,7 +129,7 @@ export default function CheckIn() {
         .insert([{
           event_id: eventId,
           user_id: user.id,
-          relation_to_couple: relation as any,
+          relation_to_couple: relation ? (relation as any) : null,
           table_number: tableNumber || null,
           checked_in_at: new Date().toISOString(),
           consent_granted_at: new Date().toISOString(),
