@@ -12,6 +12,7 @@ import { ProximityTimer } from "@/components/ProximityTimer";
 import { getSimulatedNearbyParticipants, TEST_EVENT } from "@/data/simulatedNearby";
 import { NearbyRadar } from "@/components/nearby/NearbyRadar";
 import { ViewToggle } from "@/components/nearby/ViewToggle";
+import { SocialIcons } from "@/components/nearby/SocialIcons";
 
 export default function Nearby() {
   const { eventId } = useParams();
@@ -260,11 +261,14 @@ export default function Nearby() {
                     {/* Info */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-semibold text-lg truncate">
-                          {settings?.show_full_name
-                            ? profile?.display_name
-                            : profile?.display_name?.split(" ")[0]}
-                        </h3>
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold text-lg truncate">
+                            {settings?.show_full_name
+                              ? profile?.display_name
+                              : profile?.display_name?.split(" ")[0]}
+                          </h3>
+                          <SocialIcons links={profile?.social_links} />
+                        </div>
                         <ProximityTimer 
                           lastProximityAt={person.last_proximity_at} 
                           className="flex-shrink-0"

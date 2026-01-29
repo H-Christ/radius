@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { SocialIcons } from "./SocialIcons";
 
 type BlipStatus = "normal" | "warning" | "critical";
 
@@ -11,6 +12,7 @@ type RadarBlip = {
   distance: number;
   status: BlipStatus;
   timeRemaining?: number;
+  socialLinks?: { platform: "linkedin" | "instagram"; url: string }[];
 };
 
 interface NearbyRadarProps {
@@ -65,6 +67,7 @@ export function NearbyRadar({ participants, onBlipClick, className = "" }: Nearb
         status: getStatus(timeRemaining),
         timeRemaining,
         participant: p,
+        socialLinks: profile?.social_links || null,
       };
     });
   }, [participants]);
@@ -304,8 +307,11 @@ export function NearbyRadar({ participants, onBlipClick, className = "" }: Nearb
               <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
                 <span className="text-lg font-bold text-primary">{selectedBlip.initials}</span>
               </div>
-              <div>
-                <h4 className="font-semibold">{selectedBlip.name}</h4>
+              <div className="flex-1">
+                <div className="flex items-center gap-2">
+                  <h4 className="font-semibold">{selectedBlip.name}</h4>
+                  <SocialIcons links={selectedBlip.socialLinks} />
+                </div>
                 <p className="text-xs text-muted-foreground">
                   {Math.floor(selectedBlip.timeRemaining! / 60)}:{String(Math.floor(selectedBlip.timeRemaining! % 60)).padStart(2, '0')} remaining
                 </p>
