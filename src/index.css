@@ -20,6 +20,10 @@
     --primary-glow: 201 89% 50%;
     --primary-dark: 201 89% 35%;
 
+    /* Navy Blue for branding */
+    --brand: 220 60% 20%;
+    --brand-foreground: 0 0% 100%;
+
     --secondary: 210 15% 93%;
     --secondary-foreground: 210 20% 25%;
 
