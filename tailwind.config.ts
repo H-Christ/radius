@@ -65,7 +65,7 @@ export default {
       fontFamily: {
         sans: ['"Inter Variable"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
         display: ['"Inter Variable"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-        serif: ['"Playfair Display"', 'Georgia', 'Cambria', 'serif'],
+        serif: ['"Instrument Serif"', 'Georgia', 'Cambria', 'serif'],
         mono: ['"IBM Plex Mono"', 'Fira Code', 'Consolas', 'monospace'],
       },
       fontSize: {
