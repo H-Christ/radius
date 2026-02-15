@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { Chip } from "@/components/ui/Chip";
-import { ArrowLeft, Radio, Users, Shield, Sparkles, Timer, FlaskConical } from "lucide-react";
+import { ArrowLeft, Radio, Users, Shield, Sparkles, Timer, FlaskConical, ChevronDown, ChevronUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getUserFriendlyError } from "@/lib/errorHandler";
@@ -23,7 +23,17 @@ export default function Nearby() {
   const [currentParticipantId, setCurrentParticipantId] = useState<string | undefined>();
   const [isSimulatedData, setIsSimulatedData] = useState(false);
   const [viewMode, setViewMode] = useState<"list" | "radar">("list");
+  const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
+
+  const toggleExpand = (id: string) => {
+    setExpandedCards(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
   
   // Maintain proximity status - pings every 30s while on this page
   useProximity(eventId, currentParticipantId);
@@ -243,6 +253,7 @@ export default function Nearby() {
               const profile = person.profiles;
               const settings = person.visibility_settings?.[0];
               const starter = getConversationStarter(profile?.interests);
+              const isExpanded = expandedCards.has(person.id);
 
               return (
                 <MobileCard
@@ -318,6 +329,13 @@ export default function Nearby() {
                     )}
                   </div>
 
+                  {/* Expanded Bio */}
+                  {isExpanded && profile?.expanded_bio && (
+                    <div className="p-3 rounded-lg bg-muted/50 border border-border text-sm text-foreground leading-relaxed">
+                      {profile.expanded_bio}
+                    </div>
+                  )}
+
                   {/* Conversation Starter */}
                   {starter && settings?.show_interests && (
                     <div className="flex items-start gap-2 p-3 rounded-lg bg-primary/5 border border-primary/10">
@@ -329,6 +347,26 @@ export default function Nearby() {
                         <p className="text-sm text-foreground">{starter}</p>
                       </div>
                     </div>
+                  )}
+
+                  {/* Expand/Collapse Button */}
+                  {profile?.expanded_bio && (
+                    <button
+                      onClick={() => toggleExpand(person.id)}
+                      className="w-full flex items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors pt-1"
+                    >
+                      {isExpanded ? (
+                        <>
+                          <ChevronUp className="w-3.5 h-3.5" />
+                          <span>Show less</span>
+                        </>
+                      ) : (
+                        <>
+                          <ChevronDown className="w-3.5 h-3.5" />
+                          <span>Learn more</span>
+                        </>
+                      )}
+                    </button>
                   )}
                 </MobileCard>
               );
