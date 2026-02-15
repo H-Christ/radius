@@ -15,6 +15,7 @@ import { ViewToggle } from "@/components/nearby/ViewToggle";
 import { SocialIcons } from "@/components/nearby/SocialIcons";
 import { ExpandedProfileCard } from "@/components/nearby/ExpandedProfileCard";
 import { RadarFilters, RADAR_FILTERS } from "@/components/nearby/RadarFilters";
+import { useConnectionScores } from "@/hooks/use-connection-scores";
 
 export default function Nearby() {
   const { eventId } = useParams();
@@ -61,6 +62,9 @@ export default function Nearby() {
   
   // Maintain proximity status - pings every 30s while on this page
   useProximity(eventId, currentParticipantId);
+
+  // Background connection scoring
+  const connectionScores = useConnectionScores(filteredNearby);
 
   useEffect(() => {
     if (eventId) {
@@ -273,7 +277,7 @@ export default function Nearby() {
             </p>
           </MobileCard>
         ) : viewMode === "radar" ? (
-          <NearbyRadar participants={filteredNearby} className="mt-4" />
+          <NearbyRadar participants={filteredNearby} connectionScores={connectionScores} className="mt-4" />
         ) : (
           <div className="space-y-3">
             {filteredNearby.map((person) => {

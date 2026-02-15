@@ -1,6 +1,8 @@
 import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SocialIcons } from "./SocialIcons";
+import { ConnectivityScale } from "./ConnectivityScale";
+import { ConnectionScore } from "@/hooks/use-connection-scores";
 
 type BlipStatus = "normal" | "warning" | "critical";
 
@@ -17,6 +19,7 @@ type RadarBlip = {
 
 interface NearbyRadarProps {
   participants: any[];
+  connectionScores?: Map<string, ConnectionScore>;
   onBlipClick?: (participant: any) => void;
   className?: string;
 }
@@ -44,7 +47,7 @@ function getInitials(name: string): string {
     .slice(0, 2);
 }
 
-export function NearbyRadar({ participants, onBlipClick, className = "" }: NearbyRadarProps) {
+export function NearbyRadar({ participants, connectionScores, onBlipClick, className = "" }: NearbyRadarProps) {
   const [sweepAngle, setSweepAngle] = useState(0);
   const [highlightedBlips, setHighlightedBlips] = useState<Set<string>>(new Set());
   const [selectedBlip, setSelectedBlip] = useState<RadarBlip | null>(null);
@@ -102,15 +105,10 @@ export function NearbyRadar({ participants, onBlipClick, className = "" }: Nearb
     });
   }, [blips]);
 
-  const getBlipColor = (status: BlipStatus) => {
-    switch (status) {
-      case "warning":
-        return "hsl(var(--warning))";
-      case "critical":
-        return "hsl(var(--destructive))";
-      default:
-        return "hsl(var(--primary))";
-    }
+  const getBlipColor = (blipId: string) => {
+    const cs = connectionScores?.get(blipId);
+    if (cs) return cs.color;
+    return "hsl(var(--primary))";
   };
 
   const handleBlipClick = (blip: any) => {
@@ -119,9 +117,9 @@ export function NearbyRadar({ participants, onBlipClick, className = "" }: Nearb
   };
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={`relative flex items-start gap-2 ${className}`}>
       {/* Radar Container */}
-      <div className="relative aspect-square w-full max-w-[400px] mx-auto">
+      <div className="relative aspect-square w-full max-w-[400px] mx-auto flex-1">
         <svg
           viewBox="0 0 100 100"
           className="w-full h-full"
@@ -217,7 +215,7 @@ export function NearbyRadar({ participants, onBlipClick, className = "" }: Nearb
                   cy={blip.y}
                   r={highlightedBlips.has(blip.id) ? 4 : 3}
                   fill="none"
-                  stroke={getBlipColor(blip.status)}
+                  stroke={getBlipColor(blip.id)}
                   strokeWidth="0.4"
                   animate={{
                     r: highlightedBlips.has(blip.id) ? [3, 6, 3] : [3, 4, 3],
@@ -231,7 +229,7 @@ export function NearbyRadar({ participants, onBlipClick, className = "" }: Nearb
                   cx={blip.x}
                   cy={blip.y}
                   r="2"
-                  fill={getBlipColor(blip.status)}
+                  fill={getBlipColor(blip.id)}
                   filter="url(#modernGlow)"
                   animate={{
                     scale: highlightedBlips.has(blip.id) ? [1, 1.3, 1] : 1,
@@ -246,7 +244,7 @@ export function NearbyRadar({ participants, onBlipClick, className = "" }: Nearb
                   textAnchor="middle"
                   fontSize="2.5"
                   fontWeight="600"
-                  fill={getBlipColor(blip.status)}
+                  fill={getBlipColor(blip.id)}
                   className="select-none"
                   style={{
                     fontFamily: "system-ui, sans-serif",
@@ -261,6 +259,9 @@ export function NearbyRadar({ participants, onBlipClick, className = "" }: Nearb
 
       </div>
 
+      {/* Connectivity Scale Legend - right side */}
+      <ConnectivityScale />
+
       {/* Selected Profile Popup */}
       <AnimatePresence>
         {selectedBlip && (
@@ -268,7 +269,7 @@ export function NearbyRadar({ participants, onBlipClick, className = "" }: Nearb
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="absolute bottom-20 left-4 right-4 bg-card border border-border rounded-xl p-4 shadow-lg"
+            className="absolute bottom-4 left-4 right-4 bg-card border border-border rounded-xl p-4 shadow-lg z-10"
           >
             <button
               onClick={() => setSelectedBlip(null)}
