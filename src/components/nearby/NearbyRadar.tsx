@@ -119,7 +119,7 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
   return (
     <div className={`relative flex items-start gap-2 ${className}`}>
       {/* Radar Container */}
-      <div className="relative aspect-square w-full max-w-[400px] mx-auto flex-1">
+      <div className="relative aspect-square w-full max-w-[400px] mx-auto flex-1 rounded-2xl bg-black/30 backdrop-blur-sm border border-white/5 p-3">
         <svg
           viewBox="0 0 100 100"
           className="w-full h-full"
