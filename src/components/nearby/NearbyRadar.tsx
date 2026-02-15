@@ -143,9 +143,25 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
 
             {/* Radial gradient for background */}
             <radialGradient id="radarBg" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="hsl(var(--primary) / 0.05)" />
-              <stop offset="100%" stopColor="hsl(var(--background))" />
+              <stop offset="0%" stopColor="hsl(var(--primary) / 0.12)" />
+              <stop offset="100%" stopColor="hsl(var(--foreground) / 0.04)" />
             </radialGradient>
+
+            {/* Center icon gradient */}
+            <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="hsl(var(--primary))" />
+              <stop offset="100%" stopColor="hsl(var(--primary) / 0.6)" />
+            </radialGradient>
+
+            {/* Strong glow for center */}
+            <filter id="centerGlowFilter">
+              <feGaussianBlur stdDeviation="1.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
           </defs>
 
           {/* Background */}
@@ -159,15 +175,15 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
               cy="50"
               r={45 * scale}
               fill="none"
-              stroke="hsl(var(--primary) / 0.2)"
-              strokeWidth="0.3"
-              strokeDasharray={i === 3 ? "none" : "2 2"}
+              stroke="hsl(var(--primary) / 0.4)"
+              strokeWidth={i === 3 ? "0.6" : "0.4"}
+              strokeDasharray={i === 3 ? "none" : "3 3"}
             />
           ))}
 
           {/* Cross lines */}
-          <line x1="50" y1="5" x2="50" y2="95" stroke="hsl(var(--primary) / 0.15)" strokeWidth="0.3" />
-          <line x1="5" y1="50" x2="95" y2="50" stroke="hsl(var(--primary) / 0.15)" strokeWidth="0.3" />
+          <line x1="50" y1="5" x2="50" y2="95" stroke="hsl(var(--primary) / 0.25)" strokeWidth="0.3" />
+          <line x1="5" y1="50" x2="95" y2="50" stroke="hsl(var(--primary) / 0.25)" strokeWidth="0.3" />
 
           {/* Sweep */}
           <g transform={`rotate(${sweepAngle} 50 50)`}>
@@ -187,16 +203,29 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
             />
           </g>
 
-        {/* Center dot (you) */}
+        {/* Center glow ring */}
+        <motion.circle
+          cx="50"
+          cy="50"
+          r="5.5"
+          fill="none"
+          stroke="hsl(var(--primary) / 0.3)"
+          strokeWidth="0.5"
+          animate={{ r: [5.5, 7, 5.5], opacity: [0.4, 0.15, 0.4] }}
+          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+        />
+        {/* Center filled circle */}
         <circle
           cx="50"
           cy="50"
-          r="3"
-          fill="hsl(var(--foreground))"
+          r="4.5"
+          fill="url(#centerGlow)"
+          filter="url(#centerGlowFilter)"
         />
-        {/* Person icon */}
-        <circle cx="50" cy="48.5" r="1.2" fill="hsl(var(--background))" />
-        <path d="M 47.8 52.5 Q 47.8 50.5 50 50.5 Q 52.2 50.5 52.2 52.5" fill="hsl(var(--background))" />
+        {/* Person silhouette – head */}
+        <circle cx="50" cy="48.2" r="1.4" fill="hsl(var(--primary-foreground))" />
+        {/* Person silhouette – body */}
+        <path d="M 47.2 53.2 Q 47.2 50.6 50 50.6 Q 52.8 50.6 52.8 53.2" fill="hsl(var(--primary-foreground))" />
 
           {/* Blips */}
           <AnimatePresence>
