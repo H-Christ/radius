@@ -4,7 +4,7 @@ import { MobileButton } from "@/components/ui/MobileButton";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { BentoValueGrid } from "@/components/landing/BentoValueGrid";
 import { HowItWorks } from "@/components/landing/HowItWorks";
-import { Shield, Sparkles, ChevronRight } from "lucide-react";
+import { Shield, Sparkles, ChevronRight, Radio, Crown } from "lucide-react";
 
 export default function Index() {
   const navigate = useNavigate();
@@ -55,7 +55,18 @@ export default function Index() {
             className="w-full"
             onClick={() => navigate("/events")}
           >
-            Find Your Event
+            <Radio className="w-5 h-5" />
+            See Your Radius
+            <ChevronRight className="w-5 h-5" />
+          </MobileButton>
+          <MobileButton
+            variant="outline"
+            size="lg"
+            className="w-full"
+            onClick={() => navigate("/events")}
+          >
+            <Crown className="w-5 h-5" />
+            I'm Hosting
             <ChevronRight className="w-5 h-5" />
           </MobileButton>
           <MobileButton
