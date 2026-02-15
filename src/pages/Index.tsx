@@ -53,20 +53,20 @@ export default function Index() {
             <MobileButton
               variant="primary"
               size="lg"
-              className="w-full"
+              className="w-full flex-col gap-1 h-auto py-4"
               onClick={() => navigate("/events")}
             >
-              <Radio className="w-5 h-5" />
-              See Your Radius
+              <Radio className="w-6 h-6" />
+              <span className="text-sm font-semibold">See Your Radius</span>
             </MobileButton>
             <MobileButton
               variant="outline"
               size="lg"
-              className="w-full"
+              className="w-full flex-col gap-1 h-auto py-4"
               onClick={() => navigate("/events")}
             >
-              <Crown className="w-5 h-5" />
-              I'm Hosting
+              <Crown className="w-6 h-6" />
+              <span className="text-sm font-semibold">I'm Hosting</span>
             </MobileButton>
           </div>
           <MobileButton
