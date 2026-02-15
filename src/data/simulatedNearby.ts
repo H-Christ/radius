@@ -1,5 +1,12 @@
 import { RadarBlip, BlipStatus } from "@/components/terminal/RadarVisualization";
 
+// Structured bio section type
+export interface ProfileSection {
+  label: string;
+  value: string;
+  icon?: "briefcase" | "link" | "star" | "message" | "zap";
+}
+
 // 20 simulated nearby users for testing the WED026 event
 export const SIMULATED_NEARBY_USERS: RadarBlip[] = [
   { id: "user-1", name: "Sarah Chen", initials: "SC", angle: 45, distance: 0.4, status: "normal", timeRemaining: 98 },
@@ -30,6 +37,7 @@ export const SIMULATED_PROFILES: Record<string, {
   phoneticName?: string;
   shortBio: string;
   expandedBio: string;
+  bioSections: ProfileSection[];
   interests: string[];
   relation: string;
   tableNumber?: string;
@@ -39,7 +47,13 @@ export const SIMULATED_PROFILES: Record<string, {
     displayName: "Sarah Chen",
     phoneticName: "SAH-rah CHEN",
     shortBio: "Wedding planner & travel enthusiast. Love finding hidden gems!",
-    expandedBio: "Sarah runs a boutique wedding planning studio in San Francisco, specializing in multicultural ceremonies. She's planned over 200 weddings across 15 countries and has a knack for pairing the right vendors with each couple's unique style. When she's not coordinating seating charts, she's diving into street food markets in Southeast Asia. She met the bride during a destination wedding in Bali and they've been close friends since. Ask her about her favorite hole-in-the-wall restaurant in any major city — she has a running list of over 500.",
+    expandedBio: "Sarah runs a boutique wedding planning studio in San Francisco, specializing in multicultural ceremonies.",
+    bioSections: [
+      { label: "What they do", value: "Runs a boutique wedding planning studio in SF — 200+ weddings across 15 countries, specializing in multicultural ceremonies.", icon: "briefcase" },
+      { label: "Connection to couple", value: "Met the bride during a destination wedding in Bali. They've been close friends ever since.", icon: "link" },
+      { label: "Notable", value: "Maintains a running list of 500+ hidden restaurant gems worldwide. Street food market aficionado across Southeast Asia.", icon: "star" },
+      { label: "Good opener", value: "\"What's the best hole-in-the-wall restaurant you've ever found?\"", icon: "message" },
+    ],
     interests: ["Travel", "Photography", "Cooking", "Wine Tasting", "Hiking"],
     relation: "Bride's Side",
     tableNumber: "3",
@@ -51,7 +65,13 @@ export const SIMULATED_PROFILES: Record<string, {
   "user-2": {
     displayName: "Marcus Johnson",
     shortBio: "Tech entrepreneur, jazz lover, amateur chef",
-    expandedBio: "Marcus co-founded a fintech startup that helps small businesses manage cash flow. He went to college with the groom and they were roommates freshman year — a fact the groom still brings up whenever Marcus's cooking experiments set off smoke alarms. Outside of work, Marcus plays tenor saxophone in a local jazz quartet that performs at wine bars around the city. He's also an avid home cook who's been perfecting his smoked brisket recipe for three years running. Great person to talk to about startups, barbecue techniques, or Miles Davis deep cuts.",
+    expandedBio: "Marcus co-founded a fintech startup that helps small businesses manage cash flow.",
+    bioSections: [
+      { label: "What they do", value: "Co-founded a fintech startup for small business cash flow. Also plays tenor sax in a local jazz quartet.", icon: "briefcase" },
+      { label: "Connection to couple", value: "College roommate of the groom freshman year — still gets roasted for setting off smoke alarms while cooking.", icon: "link" },
+      { label: "Notable", value: "3-year quest to perfect his smoked brisket recipe. Performs jazz at wine bars around the city.", icon: "star" },
+      { label: "Good opener", value: "\"What's the secret to great brisket?\" or ask about his favorite Miles Davis record.", icon: "message" },
+    ],
     interests: ["Tech", "Music", "Cooking", "Jazz", "Entrepreneurship"],
     relation: "Groom's Side",
     tableNumber: "5",
@@ -63,7 +83,13 @@ export const SIMULATED_PROFILES: Record<string, {
     displayName: "Emily Rodriguez",
     phoneticName: "EM-uh-lee",
     shortBio: "Interior designer with a passion for sustainable living",
-    expandedBio: "Emily runs a sustainable interior design practice that focuses on reclaimed materials and biophilic design. She's been featured in Dwell and Architectural Digest for her work converting a 1920s warehouse into affordable artist studios. She knows both the bride and groom through a community garden project they all volunteered at. Emily is the kind of person who can tell you the species of every plant in the room and the story behind each piece of furniture. If you're thinking about redecorating or just want to geek out about mid-century modern design, she's your person.",
+    expandedBio: "Emily runs a sustainable interior design practice that focuses on reclaimed materials and biophilic design.",
+    bioSections: [
+      { label: "What they do", value: "Sustainable interior designer. Featured in Dwell & Architectural Digest for converting a 1920s warehouse into artist studios.", icon: "briefcase" },
+      { label: "Connection to couple", value: "Knows both through a community garden project they all volunteered at together.", icon: "link" },
+      { label: "Notable", value: "Can identify every plant species in a room and tell the history behind any piece of furniture. Mid-century modern expert.", icon: "star" },
+      { label: "Good opener", value: "\"I love this venue's design — what stands out to you as a designer?\"", icon: "message" },
+    ],
     interests: ["Art", "Nature", "Reading", "Sustainability", "Design"],
     relation: "Mutual Friend",
     tableNumber: "3",
@@ -74,7 +100,13 @@ export const SIMULATED_PROFILES: Record<string, {
   "user-4": {
     displayName: "David Kim",
     shortBio: "Software engineer by day, rock climber by weekend",
-    expandedBio: "David is a senior engineer at a well-known robotics company where he works on computer vision systems. He and the groom bonded over their shared obsession with bouldering at the local climbing gym, where they've been weekend regulars for five years. David has climbed in Yosemite, Joshua Tree, and Fontainebleau, and he's training for a multi-pitch route in Patagonia next year. He also builds custom mechanical keyboards as a hobby and can talk at length about switch types and keycap profiles. If you're into outdoor adventures, tech, or tactile hobbies, David is a great conversation partner.",
+    expandedBio: "David is a senior engineer at a well-known robotics company where he works on computer vision systems.",
+    bioSections: [
+      { label: "What they do", value: "Senior engineer at a robotics company — computer vision systems. Builds custom mechanical keyboards as a hobby.", icon: "briefcase" },
+      { label: "Connection to couple", value: "Weekend bouldering buddy with the groom for five years at the local climbing gym.", icon: "link" },
+      { label: "Notable", value: "Has climbed in Yosemite, Joshua Tree, and Fontainebleau. Training for a multi-pitch route in Patagonia next year.", icon: "star" },
+      { label: "Good opener", value: "\"What's the most challenging climb you've done?\" or ask about his keyboard builds.", icon: "message" },
+    ],
     interests: ["Tech", "Fitness", "Gaming", "Rock Climbing", "Keyboards"],
     relation: "Colleague",
     tableNumber: "7",
@@ -87,7 +119,13 @@ export const SIMULATED_PROFILES: Record<string, {
     displayName: "Priya Patel",
     phoneticName: "PREE-yah puh-TEL",
     shortBio: "Medical resident, yoga instructor, bookworm",
-    expandedBio: "Priya is in her final year of residency in pediatrics and moonlights as a certified yoga instructor on her rare days off. She and the bride were college roommates and have traveled together to twelve countries. Priya reads about 60 books a year — mostly literary fiction and medical memoirs — and runs a small book club with friends from med school. She's also deeply involved in a nonprofit that provides free health screenings in underserved communities. Ask her for a book recommendation or her take on work-life balance — she has thoughtful answers to both.",
+    expandedBio: "Priya is in her final year of residency in pediatrics and moonlights as a certified yoga instructor.",
+    bioSections: [
+      { label: "What they do", value: "Final-year pediatrics resident and certified yoga instructor. Reads ~60 books/year — literary fiction and medical memoirs.", icon: "briefcase" },
+      { label: "Connection to couple", value: "College roommate of the bride. They've traveled together to 12 countries.", icon: "link" },
+      { label: "Notable", value: "Runs a book club with med school friends. Deeply involved in a nonprofit providing free health screenings.", icon: "star" },
+      { label: "Good opener", value: "\"What are you reading right now?\" — she always has a thoughtful recommendation ready.", icon: "message" },
+    ],
     interests: ["Reading", "Fitness", "Travel", "Yoga", "Medicine"],
     relation: "Bride's Side",
     tableNumber: "2",
@@ -98,7 +136,13 @@ export const SIMULATED_PROFILES: Record<string, {
   "user-6": {
     displayName: "James Wilson",
     shortBio: "Financial analyst with a secret love for karaoke",
-    expandedBio: "James works in private equity and is the kind of numbers person who genuinely enjoys building spreadsheet models on weekends. But his real passion is karaoke — he's competed in amateur competitions and his go-to song is 'Don't Stop Believin'.' He's been friends with the groom since high school, and they still play in the same fantasy football league they started at 16. James is also a devoted sports fan who has visited 22 MLB stadiums and counting. If you want to talk markets, fantasy sports, or need a karaoke duet partner later tonight, James is your guy.",
+    expandedBio: "James works in private equity and genuinely enjoys building spreadsheet models on weekends.",
+    bioSections: [
+      { label: "What they do", value: "Private equity analyst. Competitive amateur karaoke singer — go-to song is 'Don't Stop Believin'.'", icon: "briefcase" },
+      { label: "Connection to couple", value: "Friends with the groom since high school. They still run the same fantasy football league from age 16.", icon: "link" },
+      { label: "Notable", value: "Has visited 22 MLB stadiums and counting. Devoted sports fan with encyclopedic stats knowledge.", icon: "star" },
+      { label: "Good opener", value: "\"Who's your fantasy football pick this year?\" or challenge him to a karaoke duet later.", icon: "message" },
+    ],
     interests: ["Music", "Sports", "Movies", "Finance", "Karaoke"],
     relation: "Groom's Side",
     tableNumber: "6",
@@ -110,7 +154,13 @@ export const SIMULATED_PROFILES: Record<string, {
     displayName: "Aisha Mohammed",
     phoneticName: "eye-EE-sha",
     shortBio: "Documentary filmmaker exploring human connections",
-    expandedBio: "Aisha is an independent documentary filmmaker whose work focuses on diaspora communities and the stories that bind them. Her most recent short film screened at Tribeca and SXSW. She met the couple through a mutual friend at a film screening and has since become part of their close circle. Aisha has a gift for asking the kind of questions that make people open up — she says it's her filmmaker instinct. She's also a talented portrait photographer and often shoots candid moments at gatherings like this. If you're curious about storytelling, filmmaking, or just want a genuinely engaging conversation, find Aisha.",
+    expandedBio: "Aisha is an independent documentary filmmaker whose work focuses on diaspora communities.",
+    bioSections: [
+      { label: "What they do", value: "Independent documentary filmmaker focused on diaspora stories. Recent short screened at Tribeca and SXSW.", icon: "briefcase" },
+      { label: "Connection to couple", value: "Met the couple through a mutual friend at a film screening and became part of their close circle.", icon: "link" },
+      { label: "Notable", value: "Talented portrait photographer — she often shoots candid moments at gatherings. Has a gift for asking great questions.", icon: "star" },
+      { label: "Good opener", value: "\"What story are you working on right now?\" — she loves sharing what inspires her.", icon: "message" },
+    ],
     interests: ["Movies", "Photography", "Art", "Storytelling", "Culture"],
     relation: "Mutual Friend",
     tableNumber: "4",
@@ -122,7 +172,13 @@ export const SIMULATED_PROFILES: Record<string, {
   "user-8": {
     displayName: "Michael Torres",
     shortBio: "Chef and food blogger, always hunting for the best tacos",
-    expandedBio: "Michael is a sous chef at a Michelin-starred restaurant and runs a popular food blog documenting his quest to find the perfect taco in every city he visits. He grew up cooking alongside his grandmother in Mexico City and credits her with his obsession with fresh masa. He's the groom's cousin and has been tasked with judging the dessert table tonight (a role he takes very seriously). Michael recently completed a fermentation workshop in Copenhagen and is now experimenting with miso-aged meats. Talk to him about food, travel, or the science of flavor — he lights up about all three.",
+    expandedBio: "Michael is a sous chef at a Michelin-starred restaurant and runs a popular food blog.",
+    bioSections: [
+      { label: "What they do", value: "Sous chef at a Michelin-starred restaurant. Runs a food blog documenting his quest for the perfect taco.", icon: "briefcase" },
+      { label: "Connection to couple", value: "The groom's cousin — tasked with judging the dessert table tonight (he takes this very seriously).", icon: "link" },
+      { label: "Notable", value: "Grew up cooking with his grandmother in Mexico City. Recently did a fermentation workshop in Copenhagen — now experimenting with miso-aged meats.", icon: "star" },
+      { label: "Good opener", value: "\"What's the best taco you've ever had?\" — he has very strong and very detailed opinions.", icon: "message" },
+    ],
     interests: ["Cooking", "Travel", "Photography", "Fermentation", "Food Science"],
     relation: "Groom's Side",
     tableNumber: "8",
@@ -133,7 +189,13 @@ export const SIMULATED_PROFILES: Record<string, {
   "user-9": {
     displayName: "Jessica Liu",
     shortBio: "Architect who loves building LEGO in spare time",
-    expandedBio: "Jessica is a licensed architect at a firm known for sustainable urban housing. She's currently leading a project to design affordable micro-apartments that feel spacious through clever use of light and storage. In her downtime, she builds elaborate LEGO sets — her apartment features a 6,000-piece Hogwarts Castle and a custom model of the Sydney Opera House. She's been friends with the bride since architecture school and they bonded over shared all-nighters in the design studio. If you appreciate thoughtful design, clever spatial solutions, or have ever debated whether LEGO counts as art, Jessica is a must-meet.",
+    expandedBio: "Jessica is a licensed architect at a firm known for sustainable urban housing.",
+    bioSections: [
+      { label: "What they do", value: "Licensed architect specializing in sustainable urban housing. Leading a project on affordable micro-apartments.", icon: "briefcase" },
+      { label: "Connection to couple", value: "Friends with the bride since architecture school — bonded over shared all-nighters in the design studio.", icon: "link" },
+      { label: "Notable", value: "Apartment features a 6,000-piece LEGO Hogwarts Castle and a custom Sydney Opera House model. Debates whether LEGO counts as art.", icon: "star" },
+      { label: "Good opener", value: "\"What's the most impressive thing you've built — in LEGO or in real life?\"", icon: "message" },
+    ],
     interests: ["Art", "Gaming", "Nature", "Architecture", "LEGO"],
     relation: "Bride's Side",
     tableNumber: "3",
@@ -146,7 +208,13 @@ export const SIMULATED_PROFILES: Record<string, {
     displayName: "Robert Anderson",
     phoneticName: "ROB-ert",
     shortBio: "Retired teacher, now full-time gardener and grandpa",
-    expandedBio: "Robert taught high school history for 35 years before retiring and discovering that his true calling was growing heirloom tomatoes. He's the bride's uncle and has known her since she was born — he's the one who taught her to ride a bike and helped her with college essays. Robert maintains a quarter-acre garden that supplies vegetables to three families in the neighborhood and has won the county fair's tomato competition twice. He's also a Civil War history buff with a personal library of over 2,000 books. Don't let the quiet demeanor fool you — get him talking about Gettysburg or composting and he won't stop.",
+    expandedBio: "Robert taught high school history for 35 years before retiring to grow heirloom tomatoes.",
+    bioSections: [
+      { label: "What they do", value: "Retired high school history teacher (35 yrs). Now full-time gardener — supplies vegetables to three neighborhood families.", icon: "briefcase" },
+      { label: "Connection to couple", value: "The bride's uncle. Taught her to ride a bike and helped with college essays. Known her since birth.", icon: "link" },
+      { label: "Notable", value: "Two-time county fair tomato competition winner. Civil War history buff with a personal library of 2,000+ books.", icon: "star" },
+      { label: "Good opener", value: "\"What's the secret to growing great tomatoes?\" — he'll talk for hours and you won't mind.", icon: "message" },
+    ],
     interests: ["Nature", "Reading", "Cooking", "History", "Gardening"],
     relation: "Family",
     tableNumber: "1",
@@ -155,7 +223,13 @@ export const SIMULATED_PROFILES: Record<string, {
     displayName: "Sofia Martinez",
     phoneticName: "so-FEE-ah",
     shortBio: "Dance instructor and event coordinator extraordinaire",
-    expandedBio: "Sofia teaches Latin dance — salsa, bachata, and merengue — at a studio downtown and coordinates events on the side. She's choreographed flash mobs for three marriage proposals and organized cultural festivals for the city. Tonight she might be the one who gets the dance floor going. She met the couple when she taught them their first dance, and they clicked immediately. Sofia is also training for her first half-marathon and is passionate about mental health awareness through movement. If you want to learn a quick dance step or hear about the connection between rhythm and wellbeing, Sofia is incredibly warm and welcoming.",
+    expandedBio: "Sofia teaches Latin dance — salsa, bachata, and merengue — at a studio downtown.",
+    bioSections: [
+      { label: "What they do", value: "Latin dance instructor (salsa, bachata, merengue) and event coordinator. Choreographed flash mobs for 3 proposals.", icon: "briefcase" },
+      { label: "Connection to couple", value: "Taught the couple their first dance — they clicked immediately and she became a friend.", icon: "link" },
+      { label: "Notable", value: "Training for her first half-marathon. Passionate about mental health awareness through movement.", icon: "star" },
+      { label: "Good opener", value: "\"Could you teach me a quick dance move?\" — she's warm and will absolutely say yes.", icon: "message" },
+    ],
     interests: ["Music", "Fitness", "Art", "Dance", "Event Planning"],
     relation: "Vendor",
     tableNumber: "10",
@@ -166,7 +240,13 @@ export const SIMULATED_PROFILES: Record<string, {
   "user-12": {
     displayName: "William Brown",
     shortBio: "Marketing exec who dreams of sailing around the world",
-    expandedBio: "William heads marketing at a consumer goods company but his real dream is to circumnavigate the globe by sailboat. He's been taking sailing lessons for two years and recently completed a coastal passage from San Diego to San Francisco. He works with the groom and they've bonded over long business trips and a shared appreciation for single malt scotch. William is also a film buff who watches at least three movies a week and maintains a detailed Letterboxd profile. He's the person at the table who always has an interesting recommendation — whether it's a documentary, a sailing route, or a whisky.",
+    expandedBio: "William heads marketing at a consumer goods company but dreams of circumnavigating the globe by sailboat.",
+    bioSections: [
+      { label: "What they do", value: "Marketing head at a consumer goods company. Aspiring blue-water sailor — recently sailed San Diego to San Francisco.", icon: "briefcase" },
+      { label: "Connection to couple", value: "Works with the groom. They've bonded over long business trips and a shared love of single malt scotch.", icon: "link" },
+      { label: "Notable", value: "Watches 3+ movies per week with a meticulous Letterboxd profile. Always has a great documentary recommendation.", icon: "star" },
+      { label: "Good opener", value: "\"Seen anything good lately?\" — he always has a pick, whether it's a film, a sailing route, or a whisky.", icon: "message" },
+    ],
     interests: ["Travel", "Sports", "Movies", "Sailing", "Whisky"],
     relation: "Colleague",
     tableNumber: "7",
@@ -177,7 +257,13 @@ export const SIMULATED_PROFILES: Record<string, {
   "user-13": {
     displayName: "Olivia Taylor",
     shortBio: "Pediatric nurse with an infectious smile",
-    expandedBio: "Olivia works in the NICU at a children's hospital, caring for premature and critically ill newborns. She says it's the hardest and most rewarding job she's ever had. Outside of work, she's an enthusiastic home baker who specializes in elaborate layer cakes — she made the bride's birthday cake last year, a six-layer lemon raspberry creation that people still talk about. She and the bride have been friends since a study abroad program in Spain. Olivia also tends a rooftop herb garden and is quietly one of the funniest people at any gathering. Ask her about her craziest shift story or her secret to perfect buttercream.",
+    expandedBio: "Olivia works in the NICU at a children's hospital, caring for premature and critically ill newborns.",
+    bioSections: [
+      { label: "What they do", value: "NICU nurse caring for premature newborns. Also an enthusiastic home baker specializing in elaborate layer cakes.", icon: "briefcase" },
+      { label: "Connection to couple", value: "Friends with the bride since a study abroad program in Spain. Made her birthday cake last year — a 6-layer lemon raspberry creation people still talk about.", icon: "link" },
+      { label: "Notable", value: "Maintains a rooftop herb garden. Quietly one of the funniest people at any gathering.", icon: "star" },
+      { label: "Good opener", value: "\"What's the most elaborate cake you've ever made?\" or ask for her buttercream secret.", icon: "message" },
+    ],
     interests: ["Reading", "Cooking", "Nature", "Baking", "Gardening"],
     relation: "Bride's Side",
     tableNumber: "2",
@@ -188,7 +274,13 @@ export const SIMULATED_PROFILES: Record<string, {
   "user-14": {
     displayName: "Daniel Lee",
     shortBio: "Startup founder, coffee addict, amateur astronomer",
-    expandedBio: "Daniel founded a company that builds AI tools for small business accounting. He's a serial entrepreneur who pivoted twice before finding product-market fit and now manages a team of 40. He and the groom met at a startup accelerator and have been accountability partners ever since, meeting weekly for coffee to review each other's goals. Daniel is also a passionate amateur astronomer who owns a 10-inch Dobsonian telescope and hosts star-gazing nights on his building's rooftop. He roasts his own coffee beans and can explain the difference between Ethiopian Yirgacheffe and Guatemalan Antigua in vivid detail. A great person to talk to about ambition, astronomy, or artisanal coffee.",
+    expandedBio: "Daniel founded a company that builds AI tools for small business accounting.",
+    bioSections: [
+      { label: "What they do", value: "Founded an AI accounting startup — pivoted twice, now manages a team of 40. Roasts his own coffee beans.", icon: "briefcase" },
+      { label: "Connection to couple", value: "Met the groom at a startup accelerator. They've been weekly accountability partners ever since, meeting over coffee.", icon: "link" },
+      { label: "Notable", value: "Owns a 10\" Dobsonian telescope and hosts rooftop star-gazing nights. Can explain Ethiopian Yirgacheffe vs Guatemalan Antigua in vivid detail.", icon: "star" },
+      { label: "Good opener", value: "\"What's the best coffee you've ever roasted?\" or \"Seen anything amazing through your telescope lately?\"", icon: "message" },
+    ],
     interests: ["Tech", "Photography", "Travel", "Astronomy", "Coffee"],
     relation: "Groom's Side",
     tableNumber: "5",
@@ -200,7 +292,13 @@ export const SIMULATED_PROFILES: Record<string, {
   "user-15": {
     displayName: "Emma White",
     shortBio: "Fashion designer turning vintage into modern art",
-    expandedBio: "Emma runs a sustainable fashion label that upcycles vintage textiles into contemporary pieces. Her work has been featured in Vogue Sustainability and she recently did a capsule collection with a major retailer. She met the bride and groom through Emily (the interior designer at Table 3) and they bonded over a shared commitment to sustainability. Emma sources fabrics from estate sales and vintage shops across Europe and can tell you the history of a textile just by touching it. She's also a talented illustrator who sketches fashion designs on her iPad during long flights. If fashion, sustainability, or creative entrepreneurship interests you, Emma is a fascinating person to connect with.",
+    expandedBio: "Emma runs a sustainable fashion label that upcycles vintage textiles into contemporary pieces.",
+    bioSections: [
+      { label: "What they do", value: "Runs a sustainable fashion label upcycling vintage textiles. Featured in Vogue Sustainability, capsule collection with a major retailer.", icon: "briefcase" },
+      { label: "Connection to couple", value: "Met them through Emily (interior designer, Table 3). Bonded over a shared commitment to sustainability.", icon: "link" },
+      { label: "Notable", value: "Sources fabrics from estate sales across Europe. Can tell the history of a textile by touch. Sketches designs on her iPad during flights.", icon: "star" },
+      { label: "Good opener", value: "\"What's the most interesting vintage piece you've ever found?\"", icon: "message" },
+    ],
     interests: ["Art", "Music", "Movies", "Fashion", "Sustainability"],
     relation: "Mutual Friend",
     tableNumber: "4",
@@ -211,7 +309,13 @@ export const SIMULATED_PROFILES: Record<string, {
   "user-16": {
     displayName: "Christopher Davis",
     shortBio: "Former athlete now coaching youth basketball",
-    expandedBio: "Christopher played Division I basketball in college and briefly pursued a professional career overseas before returning home to coach at his old high school. He now runs a youth basketball academy that emphasizes character development alongside athletic skill. He's been the groom's best friend since they were teammates in high school and served as one of the groomsmen. Christopher is also into gaming — he streams NBA 2K on Twitch and has a surprisingly large following. He's passionate about mentorship and loves talking about coaching philosophy, the mental side of sports, and how competition builds resilience.",
+    expandedBio: "Christopher played Division I basketball in college and briefly pursued a professional career overseas.",
+    bioSections: [
+      { label: "What they do", value: "Former D1 basketball player, now runs a youth academy emphasizing character development alongside athletic skill.", icon: "briefcase" },
+      { label: "Connection to couple", value: "Groom's best friend since they were high school teammates. Served as a groomsman.", icon: "link" },
+      { label: "Notable", value: "Streams NBA 2K on Twitch with a surprisingly large following. Passionate about mentorship and coaching philosophy.", icon: "star" },
+      { label: "Good opener", value: "\"What's the most important thing sports taught you?\" — he has a deeply thoughtful answer.", icon: "message" },
+    ],
     interests: ["Sports", "Fitness", "Gaming", "Coaching", "Mentorship"],
     relation: "Groom's Side",
     tableNumber: "6",
@@ -223,7 +327,13 @@ export const SIMULATED_PROFILES: Record<string, {
     displayName: "Ava Thompson",
     phoneticName: "AY-vah",
     shortBio: "Environmental scientist saving one reef at a time",
-    expandedBio: "Ava is a marine biologist who specializes in coral reef restoration in the Caribbean. She spends about four months a year underwater, literally, and has been published in Nature and Marine Ecology journals. She and the bride became friends during a volunteer trip to Costa Rica where they helped relocate sea turtle nests. Ava is also an accomplished underwater photographer whose images have been exhibited in galleries. She's passionate about ocean literacy and has given TEDx talks about why healthy reefs matter for everyone, not just marine life. If you care about the environment, love the ocean, or just want to hear incredible stories from the deep, Ava is unforgettable.",
+    expandedBio: "Ava is a marine biologist who specializes in coral reef restoration in the Caribbean.",
+    bioSections: [
+      { label: "What they do", value: "Marine biologist — coral reef restoration in the Caribbean. Published in Nature and Marine Ecology. ~4 months/year underwater.", icon: "briefcase" },
+      { label: "Connection to couple", value: "Became friends with the bride during a volunteer trip to Costa Rica relocating sea turtle nests.", icon: "link" },
+      { label: "Notable", value: "Accomplished underwater photographer with gallery exhibitions. Has given TEDx talks on ocean literacy and reef health.", icon: "star" },
+      { label: "Good opener", value: "\"What's the most beautiful thing you've seen underwater?\" — prepare for a genuinely moving answer.", icon: "message" },
+    ],
     interests: ["Nature", "Travel", "Photography", "Marine Biology", "Conservation"],
     relation: "Bride's Side",
     tableNumber: "2",
@@ -235,7 +345,13 @@ export const SIMULATED_PROFILES: Record<string, {
   "user-18": {
     displayName: "Benjamin Garcia",
     shortBio: "Music producer and vinyl collector since age 12",
-    expandedBio: "Benjamin is an independent music producer who has worked with emerging artists across genres — from lo-fi hip-hop to indie folk. He started collecting vinyl records at 12 when his dad gave him a crate of old soul and funk albums, and his collection now numbers over 3,000. He knows both the bride and groom through the local music scene and has DJ'd at several of their house parties. Benjamin has a home studio where he produces tracks and teaches music production workshops for teenagers in underserved neighborhoods. He's the person who always has the perfect song recommendation and can trace the lineage of any beat back to its roots.",
+    expandedBio: "Benjamin is an independent music producer who has worked with emerging artists across genres.",
+    bioSections: [
+      { label: "What they do", value: "Independent music producer — lo-fi hip-hop to indie folk. Teaches production workshops for teens in underserved neighborhoods.", icon: "briefcase" },
+      { label: "Connection to couple", value: "Knows both through the local music scene. Has DJ'd at several of their house parties.", icon: "link" },
+      { label: "Notable", value: "Vinyl collection of 3,000+ records, started at age 12 with his dad's soul and funk crate. Has a home studio.", icon: "star" },
+      { label: "Good opener", value: "\"What's the rarest vinyl you own?\" — he can trace any beat's lineage back to its roots.", icon: "message" },
+    ],
     interests: ["Music", "Tech", "Art", "Vinyl", "Production"],
     relation: "Mutual Friend",
     tableNumber: "9",
@@ -243,7 +359,13 @@ export const SIMULATED_PROFILES: Record<string, {
   "user-19": {
     displayName: "Mia Jackson",
     shortBio: "Book editor who finished 100 novels last year",
-    expandedBio: "Mia is a senior editor at a publishing house where she specializes in literary fiction and debut novels. She reads voraciously — her Goodreads goal of 100 books last year was hit by October. She and the bride met at a book club that they both still attend monthly. Mia has an incredible talent for recommending the perfect book based on a five-minute conversation about your mood and what's going on in your life. She's also a secret foodie who organizes 'cookbook clubs' where friends cook from the same cookbook and compare results. If you're looking for your next great read or want to talk about the state of contemporary fiction, Mia is the person you need to meet.",
+    expandedBio: "Mia is a senior editor at a publishing house where she specializes in literary fiction and debut novels.",
+    bioSections: [
+      { label: "What they do", value: "Senior editor at a publishing house — literary fiction and debut novels. Hit her 100-book Goodreads goal by October.", icon: "briefcase" },
+      { label: "Connection to couple", value: "Met the bride at a book club they both still attend monthly.", icon: "link" },
+      { label: "Notable", value: "Can recommend the perfect book from a 5-minute conversation. Runs 'cookbook clubs' where friends cook from the same book and compare.", icon: "star" },
+      { label: "Good opener", value: "\"What should I read next?\" — tell her your mood, she'll nail the recommendation.", icon: "message" },
+    ],
     interests: ["Reading", "Movies", "Cooking", "Publishing", "Book Clubs"],
     relation: "Bride's Side",
     tableNumber: "3",
@@ -254,7 +376,13 @@ export const SIMULATED_PROFILES: Record<string, {
   "user-20": {
     displayName: "Alexander Wright",
     shortBio: "Pilot who has visited 47 countries and counting",
-    expandedBio: "Alexander is a commercial airline pilot who has turned his career into a lifestyle — he's visited 47 countries and has stories from each one. He's the groom's older brother and has watched the couple's relationship blossom from the very first date. Alexander collects vintage aviation maps and has framed originals from the 1930s in his apartment. When he's not flying, he coaches a youth soccer team and volunteers with an organization that gives first flights to kids who have never been on an airplane. He's a natural storyteller with an easy laugh, and if you ask him about the most beautiful approach he's ever flown, prepare for a genuinely moving answer.",
+    expandedBio: "Alexander is a commercial airline pilot who has turned his career into a lifestyle.",
+    bioSections: [
+      { label: "What they do", value: "Commercial airline pilot — 47 countries visited and counting. Collects vintage aviation maps from the 1930s.", icon: "briefcase" },
+      { label: "Connection to couple", value: "The groom's older brother. Has watched the couple's relationship blossom from the very first date.", icon: "link" },
+      { label: "Notable", value: "Coaches a youth soccer team. Volunteers with an org giving first flights to kids who've never been on an airplane.", icon: "star" },
+      { label: "Good opener", value: "\"What's the most beautiful approach you've ever flown?\" — prepare for a genuinely moving answer.", icon: "message" },
+    ],
     interests: ["Travel", "Photography", "Sports", "Aviation", "Volunteering"],
     relation: "Family",
     tableNumber: "1",
@@ -290,8 +418,6 @@ export function getSimulatedNearbyParticipants() {
   return SIMULATED_NEARBY_USERS.map((user) => {
     const profile = SIMULATED_PROFILES[user.id];
     const now = new Date();
-    // Set last_proximity_at to simulate how long ago they entered proximity
-    // Use timeRemaining as "seconds ago they arrived" for the count-up timer
     const lastProximityAt = new Date(now.getTime() - (user.timeRemaining || 60) * 1000);
     
     return {
@@ -307,6 +433,7 @@ export function getSimulatedNearbyParticipants() {
         phonetic_name: profile?.phoneticName || null,
         short_bio: profile?.shortBio || null,
         expanded_bio: profile?.expandedBio || null,
+        bio_sections: profile?.bioSections || null,
         interests: profile?.interests || [],
         photo_url: null,
         social_links: profile?.socialLinks || null,

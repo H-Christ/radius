@@ -13,6 +13,7 @@ import { getSimulatedNearbyParticipants, TEST_EVENT } from "@/data/simulatedNear
 import { NearbyRadar } from "@/components/nearby/NearbyRadar";
 import { ViewToggle } from "@/components/nearby/ViewToggle";
 import { SocialIcons } from "@/components/nearby/SocialIcons";
+import { ExpandedProfileCard } from "@/components/nearby/ExpandedProfileCard";
 
 export default function Nearby() {
   const { eventId } = useParams();
@@ -330,10 +331,8 @@ export default function Nearby() {
                   </div>
 
                   {/* Expanded Bio */}
-                  {isExpanded && profile?.expanded_bio && (
-                    <div className="p-3 rounded-lg bg-muted/50 border border-border text-sm text-foreground leading-relaxed">
-                      {profile.expanded_bio}
-                    </div>
+                  {isExpanded && profile?.bio_sections && (
+                    <ExpandedProfileCard sections={profile.bio_sections} />
                   )}
 
                   {/* Conversation Starter */}
@@ -350,7 +349,7 @@ export default function Nearby() {
                   )}
 
                   {/* Expand/Collapse Button */}
-                  {profile?.expanded_bio && (
+                  {profile?.bio_sections && (
                     <button
                       onClick={() => toggleExpand(person.id)}
                       className="w-full flex items-center justify-center gap-1.5 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/15 active:scale-[0.98] rounded-lg py-2 transition-all"
