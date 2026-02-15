@@ -353,7 +353,7 @@ export default function Nearby() {
                   {profile?.expanded_bio && (
                     <button
                       onClick={() => toggleExpand(person.id)}
-                      className="w-full flex items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors pt-1"
+                      className="w-full flex items-center justify-center gap-1.5 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/15 active:scale-[0.98] rounded-lg py-2 transition-all"
                     >
                       {isExpanded ? (
                         <>
