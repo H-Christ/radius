@@ -119,7 +119,7 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
   return (
     <div className={`relative flex items-start gap-2 ${className}`}>
       {/* Radar Container */}
-      <div className="relative aspect-square w-full max-w-[400px] mx-auto flex-1 rounded-2xl bg-black/30 backdrop-blur-sm border border-white/5 p-3">
+      <div className="relative aspect-square w-full max-w-[400px] mx-auto flex-1">
         <svg
           viewBox="0 0 100 100"
           className="w-full h-full"
@@ -164,7 +164,9 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
             </filter>
           </defs>
 
-          {/* Background */}
+          {/* Dark circular background */}
+          <circle cx="50" cy="50" r="48" fill="hsl(220 20% 8% / 0.45)" />
+          {/* Radial gradient overlay */}
           <circle cx="50" cy="50" r="48" fill="url(#radarBg)" />
 
           {/* Radar rings */}
