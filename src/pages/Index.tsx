@@ -63,7 +63,7 @@ export default function Index() {
               variant="outline"
               size="lg"
               className="w-full flex-col gap-1 h-auto py-4"
-              onClick={() => navigate("/events")}
+              onClick={() => navigate("/host")}
             >
               <Crown className="w-6 h-6" />
               <span className="text-sm font-semibold">I'm Hosting</span>

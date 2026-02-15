@@ -122,6 +122,59 @@ export type Database = {
           },
         ]
       }
+      event_analytics: {
+        Row: {
+          avg_proximity_to_first_view: number | null
+          connections_made: number | null
+          created_at: string | null
+          cross_group_connections: number | null
+          event_id: string
+          generated_at: string | null
+          id: string
+          nps_score: number | null
+          total_checked_in: number | null
+          total_invited: number | null
+          total_joined: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          avg_proximity_to_first_view?: number | null
+          connections_made?: number | null
+          created_at?: string | null
+          cross_group_connections?: number | null
+          event_id: string
+          generated_at?: string | null
+          id?: string
+          nps_score?: number | null
+          total_checked_in?: number | null
+          total_invited?: number | null
+          total_joined?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          avg_proximity_to_first_view?: number | null
+          connections_made?: number | null
+          created_at?: string | null
+          cross_group_connections?: number | null
+          event_id?: string
+          generated_at?: string | null
+          id?: string
+          nps_score?: number | null
+          total_checked_in?: number | null
+          total_invited?: number | null
+          total_joined?: number | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_analytics_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_participants: {
         Row: {
           checked_in_at: string | null
@@ -197,40 +250,144 @@ export type Database = {
         Row: {
           created_at: string | null
           date: string
+          description: string | null
+          end_date: string | null
           event_code: string | null
+          event_type: Database["public"]["Enums"]["event_type"] | null
           host_id: string | null
           id: string
           is_active: boolean | null
+          location_address: string | null
+          location_lat: number | null
+          location_lng: number | null
           name: string
           post_event_retention_hours: number | null
+          qr_code_url: string | null
+          share_url: string | null
+          status: Database["public"]["Enums"]["event_status"] | null
+          theme_config: Json | null
           updated_at: string | null
           venue: string | null
         }
         Insert: {
           created_at?: string | null
           date: string
+          description?: string | null
+          end_date?: string | null
           event_code?: string | null
+          event_type?: Database["public"]["Enums"]["event_type"] | null
           host_id?: string | null
           id?: string
           is_active?: boolean | null
+          location_address?: string | null
+          location_lat?: number | null
+          location_lng?: number | null
           name: string
           post_event_retention_hours?: number | null
+          qr_code_url?: string | null
+          share_url?: string | null
+          status?: Database["public"]["Enums"]["event_status"] | null
+          theme_config?: Json | null
           updated_at?: string | null
           venue?: string | null
         }
         Update: {
           created_at?: string | null
           date?: string
+          description?: string | null
+          end_date?: string | null
           event_code?: string | null
+          event_type?: Database["public"]["Enums"]["event_type"] | null
           host_id?: string | null
           id?: string
           is_active?: boolean | null
+          location_address?: string | null
+          location_lat?: number | null
+          location_lng?: number | null
           name?: string
           post_event_retention_hours?: number | null
+          qr_code_url?: string | null
+          share_url?: string | null
+          status?: Database["public"]["Enums"]["event_status"] | null
+          theme_config?: Json | null
           updated_at?: string | null
           venue?: string | null
         }
         Relationships: []
+      }
+      guests: {
+        Row: {
+          check_in_time: string | null
+          created_at: string | null
+          email: string | null
+          event_id: string
+          first_name: string | null
+          id: string
+          invite_channel: Database["public"]["Enums"]["invite_channel"] | null
+          invite_message: string | null
+          invite_status: Database["public"]["Enums"]["invite_status"] | null
+          invited_at: string | null
+          joined_at: string | null
+          last_name: string | null
+          notes: string | null
+          phone: string | null
+          source: Database["public"]["Enums"]["guest_source"]
+          source_profile_id: string | null
+          tags: string[] | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          check_in_time?: string | null
+          created_at?: string | null
+          email?: string | null
+          event_id: string
+          first_name?: string | null
+          id?: string
+          invite_channel?: Database["public"]["Enums"]["invite_channel"] | null
+          invite_message?: string | null
+          invite_status?: Database["public"]["Enums"]["invite_status"] | null
+          invited_at?: string | null
+          joined_at?: string | null
+          last_name?: string | null
+          notes?: string | null
+          phone?: string | null
+          source?: Database["public"]["Enums"]["guest_source"]
+          source_profile_id?: string | null
+          tags?: string[] | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          check_in_time?: string | null
+          created_at?: string | null
+          email?: string | null
+          event_id?: string
+          first_name?: string | null
+          id?: string
+          invite_channel?: Database["public"]["Enums"]["invite_channel"] | null
+          invite_message?: string | null
+          invite_status?: Database["public"]["Enums"]["invite_status"] | null
+          invited_at?: string | null
+          joined_at?: string | null
+          last_name?: string | null
+          notes?: string | null
+          phone?: string | null
+          source?: Database["public"]["Enums"]["guest_source"]
+          source_profile_id?: string | null
+          tags?: string[] | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guests_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -337,6 +494,17 @@ export type Database = {
     }
     Enums: {
       app_role: "host" | "guest" | "admin"
+      event_status: "draft" | "pre_event" | "live" | "wrapped" | "archived"
+      event_type: "wedding" | "conference" | "social" | "custom"
+      guest_source: "linkedin" | "instagram" | "facebook" | "csv" | "manual"
+      invite_channel: "sms" | "email" | "in_app" | "link"
+      invite_status:
+        | "pending"
+        | "sent"
+        | "delivered"
+        | "opened"
+        | "downloaded"
+        | "joined"
       relation_type:
         | "bride_side"
         | "groom_side"
@@ -474,6 +642,18 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["host", "guest", "admin"],
+      event_status: ["draft", "pre_event", "live", "wrapped", "archived"],
+      event_type: ["wedding", "conference", "social", "custom"],
+      guest_source: ["linkedin", "instagram", "facebook", "csv", "manual"],
+      invite_channel: ["sms", "email", "in_app", "link"],
+      invite_status: [
+        "pending",
+        "sent",
+        "delivered",
+        "opened",
+        "downloaded",
+        "joined",
+      ],
       relation_type: [
         "bride_side",
         "groom_side",
