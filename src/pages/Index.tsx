@@ -49,26 +49,26 @@ export default function Index() {
         <HowItWorks />
 
         <div className="space-y-3 animate-fade-up stagger-2">
-          <MobileButton
-            variant="primary"
-            size="lg"
-            className="w-full"
-            onClick={() => navigate("/events")}
-          >
-            <Radio className="w-5 h-5" />
-            See Your Radius
-            <ChevronRight className="w-5 h-5" />
-          </MobileButton>
-          <MobileButton
-            variant="outline"
-            size="lg"
-            className="w-full"
-            onClick={() => navigate("/events")}
-          >
-            <Crown className="w-5 h-5" />
-            I'm Hosting
-            <ChevronRight className="w-5 h-5" />
-          </MobileButton>
+          <div className="grid grid-cols-2 gap-3">
+            <MobileButton
+              variant="primary"
+              size="lg"
+              className="w-full"
+              onClick={() => navigate("/events")}
+            >
+              <Radio className="w-5 h-5" />
+              See Your Radius
+            </MobileButton>
+            <MobileButton
+              variant="outline"
+              size="lg"
+              className="w-full"
+              onClick={() => navigate("/events")}
+            >
+              <Crown className="w-5 h-5" />
+              I'm Hosting
+            </MobileButton>
+          </div>
           <MobileButton
             variant="outline"
             size="lg"
