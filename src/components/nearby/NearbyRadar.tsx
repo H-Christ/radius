@@ -143,8 +143,9 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
 
             {/* Radial gradient for background */}
             <radialGradient id="radarBg" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="hsl(var(--primary) / 0.12)" />
-              <stop offset="100%" stopColor="hsl(var(--foreground) / 0.04)" />
+              <stop offset="0%" stopColor="hsl(220 25% 18% / 0.55)" />
+              <stop offset="60%" stopColor="hsl(220 20% 14% / 0.40)" />
+              <stop offset="100%" stopColor="hsl(220 15% 10% / 0.30)" />
             </radialGradient>
 
             {/* Center icon gradient */}
@@ -164,10 +165,8 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
             </filter>
           </defs>
 
-          {/* Dark circular background */}
-          <circle cx="50" cy="50" r="48" fill="hsl(220 20% 8% / 0.45)" />
-          {/* Radial gradient overlay */}
-          <circle cx="50" cy="50" r="48" fill="url(#radarBg)" />
+          {/* Single combined background circle */}
+          <circle cx="50" cy="50" r="45" fill="url(#radarBg)" />
 
           {/* Radar rings */}
           {[0.25, 0.5, 0.75, 1].map((scale, i) => (
