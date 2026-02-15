@@ -111,6 +111,10 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
     return "hsl(var(--primary))";
   };
 
+  const getBlipScore = (blipId: string) => {
+    return connectionScores?.get(blipId)?.score ?? 50;
+  };
+
   const handleBlipClick = (blip: any) => {
     setSelectedBlip(blip);
     onBlipClick?.(blip.participant);
@@ -230,7 +234,15 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
 
           {/* Blips */}
           <AnimatePresence>
-            {blipPositions.map((blip) => (
+            {blipPositions.map((blip) => {
+              const score = getBlipScore(blip.id);
+              // Higher spark = bigger pulse, faster animation, more opacity
+              const pulseMaxR = 3 + (score / 100) * 4; // 3-7
+              const pulseDuration = 3 - (score / 100) * 1.5; // 3s (low) → 1.5s (high)
+              const pulseOpacity = 0.2 + (score / 100) * 0.6; // 0.2-0.8
+              const dotRadius = 1.5 + (score / 100) * 1; // 1.5-2.5
+
+              return (
               <motion.g
                 key={blip.id}
                 initial={{ scale: 0, opacity: 0 }}
@@ -239,26 +251,26 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
                 style={{ cursor: "pointer" }}
                 onClick={() => handleBlipClick(blip)}
               >
-                {/* Pulse ring */}
+                {/* Pulse ring — intensity scales with Spark score */}
                 <motion.circle
                   cx={blip.x}
                   cy={blip.y}
-                  r={highlightedBlips.has(blip.id) ? 4 : 3}
+                  r={3}
                   fill="none"
                   stroke={getBlipColor(blip.id)}
-                  strokeWidth="0.4"
+                  strokeWidth={0.3 + (score / 100) * 0.4}
                   animate={{
-                    r: highlightedBlips.has(blip.id) ? [3, 6, 3] : [3, 4, 3],
-                    opacity: highlightedBlips.has(blip.id) ? [0.8, 0.2, 0.8] : [0.4, 0.2, 0.4],
+                    r: [3, pulseMaxR, 3],
+                    opacity: [pulseOpacity, 0.1, pulseOpacity],
                   }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                  transition={{ duration: pulseDuration, repeat: Infinity, ease: "easeInOut" }}
                 />
 
                 {/* Blip dot */}
                 <motion.circle
                   cx={blip.x}
                   cy={blip.y}
-                  r="2"
+                  r={dotRadius}
                   fill={getBlipColor(blip.id)}
                   filter="url(#modernGlow)"
                   animate={{
@@ -283,7 +295,9 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
                   {blip.initials}
                 </text>
               </motion.g>
-            ))}
+              );
+            })}
+
           </AnimatePresence>
         </svg>
 
