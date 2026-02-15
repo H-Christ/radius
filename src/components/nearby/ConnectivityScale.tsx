@@ -59,6 +59,11 @@ export function ConnectivityScale() {
         </p>
       </div>
 
+      {/* Labels */}
+      <div className="flex flex-col items-center text-[9px] font-mono" style={{ marginTop: -2 }}>
+        <span style={{ color: scoreToColor(100) }}>High</span>
+      </div>
+
       {/* Gradient bar */}
       <div
         className="w-3 rounded-full"
@@ -68,9 +73,7 @@ export function ConnectivityScale() {
         }}
       />
 
-      {/* Labels */}
-      <div className="flex flex-col items-center gap-0 text-[9px] text-muted-foreground font-mono">
-        <span style={{ color: scoreToColor(100) }}>High</span>
+      <div className="flex flex-col items-center text-[9px] font-mono" style={{ marginTop: -2 }}>
         <span style={{ color: scoreToColor(0) }}>Low</span>
       </div>
     </div>
