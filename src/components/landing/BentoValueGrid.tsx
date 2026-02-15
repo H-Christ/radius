@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Sparkles, Heart, Briefcase, PartyPopper, Target } from "lucide-react";
+import { Sparkles, Heart, Briefcase, Calendar, Target } from "lucide-react";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -113,11 +113,11 @@ export function BentoValueGrid() {
         >
           <div className="relative z-10 flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-success/10 flex items-center justify-center flex-shrink-0">
-              <PartyPopper className="w-4 h-4 text-success" />
+              <Calendar className="w-4 h-4 text-success" />
             </div>
             <div className="min-w-0 flex-1">
-              <h4 className="text-sm font-semibold text-foreground">Reunions</h4>
-              <p className="text-[10px] text-muted-foreground">Reconnect naturally</p>
+              <h4 className="text-sm font-semibold text-foreground">Events</h4>
+              <p className="text-[10px] text-muted-foreground">Meet with purpose</p>
             </div>
           </div>
         </motion.div>
