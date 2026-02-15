@@ -189,23 +189,16 @@ export function NearbyRadar({ participants, onBlipClick, className = "" }: Nearb
             />
           </g>
 
-          {/* Center dot (you) */}
-          <circle
-            cx="50"
-            cy="50"
-            r="2.5"
-            fill="hsl(var(--primary))"
-            filter="url(#modernGlow)"
-          />
-          <circle
-            cx="50"
-            cy="50"
-            r="4"
-            fill="none"
-            stroke="hsl(var(--primary))"
-            strokeWidth="0.3"
-            opacity="0.5"
-          />
+        {/* Center dot (you) */}
+        <circle
+          cx="50"
+          cy="50"
+          r="3"
+          fill="hsl(var(--foreground))"
+        />
+        {/* Person icon */}
+        <circle cx="50" cy="48.5" r="1.2" fill="hsl(var(--background))" />
+        <path d="M 47.8 52.5 Q 47.8 50.5 50 50.5 Q 52.2 50.5 52.2 52.5" fill="hsl(var(--background))" />
 
           {/* Blips */}
           <AnimatePresence>
@@ -266,26 +259,6 @@ export function NearbyRadar({ participants, onBlipClick, className = "" }: Nearb
           </AnimatePresence>
         </svg>
 
-        {/* Center label */}
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-          <div className="text-[10px] text-primary font-medium mt-8 opacity-60">YOU</div>
-        </div>
-      </div>
-
-      {/* Legend */}
-      <div className="flex justify-center gap-6 mt-4 text-xs">
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-primary" />
-          <span className="text-muted-foreground">Active</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-warning" />
-          <span className="text-muted-foreground">Fading</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-destructive" />
-          <span className="text-muted-foreground">Leaving</span>
-        </div>
       </div>
 
       {/* Selected Profile Popup */}

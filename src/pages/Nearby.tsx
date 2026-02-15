@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
@@ -14,6 +14,7 @@ import { NearbyRadar } from "@/components/nearby/NearbyRadar";
 import { ViewToggle } from "@/components/nearby/ViewToggle";
 import { SocialIcons } from "@/components/nearby/SocialIcons";
 import { ExpandedProfileCard } from "@/components/nearby/ExpandedProfileCard";
+import { RadarFilters, RADAR_FILTERS } from "@/components/nearby/RadarFilters";
 
 export default function Nearby() {
   const { eventId } = useParams();
@@ -25,7 +26,29 @@ export default function Nearby() {
   const [isSimulatedData, setIsSimulatedData] = useState(false);
   const [viewMode, setViewMode] = useState<"list" | "radar">("list");
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
+  const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
   const navigate = useNavigate();
+
+  const toggleFilter = (filterId: string) => {
+    setActiveFilters(prev => {
+      const next = new Set(prev);
+      if (next.has(filterId)) next.delete(filterId);
+      else next.add(filterId);
+      return next;
+    });
+  };
+
+  const filteredNearby = useMemo(() => {
+    if (activeFilters.size === 0) return nearby;
+    const matchInterests = new Set<string>();
+    RADAR_FILTERS.forEach(f => {
+      if (activeFilters.has(f.id)) f.matchInterests.forEach(i => matchInterests.add(i.toLowerCase()));
+    });
+    return nearby.filter(person => {
+      const interests: string[] = person.profiles?.interests || [];
+      return interests.some(i => matchInterests.has(i.toLowerCase()));
+    });
+  }, [nearby, activeFilters]);
 
   const toggleExpand = (id: string) => {
     setExpandedCards(prev => {
@@ -208,7 +231,7 @@ export default function Nearby() {
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-primary" />
             <span className="text-sm">
-              <span className="font-semibold text-foreground">{nearby.length}</span>
+              <span className="font-semibold text-foreground">{filteredNearby.length}</span>
               <span className="text-muted-foreground"> nearby</span>
             </span>
           </div>
@@ -228,6 +251,9 @@ export default function Nearby() {
           </div>
         </MobileCard>
 
+        {/* Filters */}
+        <RadarFilters activeFilters={activeFilters} onToggle={toggleFilter} />
+
         {/* View Toggle */}
         <div className="flex justify-center">
           <ViewToggle view={viewMode} onViewChange={setViewMode} />
@@ -238,19 +264,19 @@ export default function Nearby() {
           <div className="flex justify-center py-16">
             <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           </div>
-        ) : nearby.length === 0 ? (
+        ) : filteredNearby.length === 0 ? (
           <MobileCard variant="default" className="text-center py-12">
             <Users className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-            <h3 className="font-semibold text-lg mb-2 text-foreground">No One Nearby Yet</h3>
+            <h3 className="font-semibold text-lg mb-2 text-foreground">{activeFilters.size > 0 ? "No Matches" : "No One Nearby Yet"}</h3>
             <p className="text-sm text-muted-foreground px-4">
-              As people check in, they'll appear here
+              {activeFilters.size > 0 ? "Try removing some filters" : "As people check in, they'll appear here"}
             </p>
           </MobileCard>
         ) : viewMode === "radar" ? (
-          <NearbyRadar participants={nearby} className="mt-4" />
+          <NearbyRadar participants={filteredNearby} className="mt-4" />
         ) : (
           <div className="space-y-3">
-            {nearby.map((person) => {
+            {filteredNearby.map((person) => {
               const profile = person.profiles;
               const settings = person.visibility_settings?.[0];
               const starter = getConversationStarter(profile?.interests);
