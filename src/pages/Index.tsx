@@ -18,7 +18,7 @@ export default function Index() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-2">
             <Shield className="w-8 h-8 text-primary" />
           </div>
-          <h1 className="text-5xl font-semibold text-brand font-serif">
+          <h1 className="text-5xl font-normal text-brand font-serif">
             Radius
           </h1>
           <p className="text-muted-foreground text-base leading-relaxed px-4">
