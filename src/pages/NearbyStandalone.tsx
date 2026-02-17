@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
@@ -27,6 +27,15 @@ export default function NearbyStandalone() {
   const [viewMode, setViewMode] = useState<"list" | "radar">("list");
   const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
   const [radiusOn, setRadiusOn] = useState(false);
+  const [showRipple, setShowRipple] = useState(false);
+
+  const handleRadiusToggle = useCallback(() => {
+    if (!radiusOn) {
+      setShowRipple(true);
+      setTimeout(() => setShowRipple(false), 900);
+    }
+    setRadiusOn(!radiusOn);
+  }, [radiusOn]);
 
   // Simulated nearby people for radar view when no event context
   const simulatedNearby = useMemo(() => getSimulatedNearbyParticipants(), []);
@@ -114,6 +123,36 @@ export default function NearbyStandalone() {
 
   return (
     <MobileLayout>
+      {/* Full-screen heavenly ripple on Radius activation */}
+      {showRipple && (
+        <div className="fixed inset-0 z-[100] pointer-events-none overflow-hidden">
+          {/* Expanding radial glow */}
+          <div
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{
+              width: '200vmax',
+              height: '200vmax',
+              background: 'radial-gradient(circle, hsla(201,89%,50%,0.18) 0%, hsla(201,89%,50%,0.06) 30%, transparent 60%)',
+              animation: 'ripple-expand 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+            }}
+          />
+          {/* Shimmer sweep */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: 'linear-gradient(120deg, transparent 20%, hsla(0,0%,100%,0.25) 40%, hsla(201,89%,80%,0.15) 50%, hsla(0,0%,100%,0.25) 60%, transparent 80%)',
+              animation: 'shimmer-sweep 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+            }}
+          />
+          {/* Secondary ring */}
+          <div
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/20"
+            style={{
+              animation: 'ring-expand 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+            }}
+          />
+        </div>
+      )}
       <div className="px-5 py-6 space-y-5 max-w-lg mx-auto">
         {/* Header */}
         <div className="flex items-start gap-4">
@@ -155,7 +194,7 @@ export default function NearbyStandalone() {
         {/* Turn on/off Radius */}
         <div className="flex justify-center">
           <button
-            onClick={() => setRadiusOn(!radiusOn)}
+            onClick={handleRadiusToggle}
             className={`group relative overflow-hidden rounded-full active:scale-[0.98] transition-all touch-target shadow-sm ${
               radiusOn
                 ? "bg-white border border-border"
