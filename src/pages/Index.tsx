@@ -5,10 +5,20 @@ import { MobileCard } from "@/components/ui/MobileCard";
 import { BentoValueGrid } from "@/components/landing/BentoValueGrid";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Shield, Sparkles, ChevronRight, Radio, Crown, UserRound } from "lucide-react";
+import { useMemo } from "react";
+
+function getGlowColors(hour: number) {
+  if (hour >= 5 && hour < 7) return { outer: "hsl(35 75% 55%)", inner: "hsl(25 60% 50%)", shadow: "hsl(35 75% 55%)" };
+  if (hour >= 7 && hour < 10) return { outer: "hsl(40 60% 65%)", inner: "hsl(200 60% 55%)", shadow: "hsl(40 60% 65%)" };
+  if (hour >= 10 && hour < 16) return { outer: "hsl(45 50% 70%)", inner: "hsl(201 89% 50%)", shadow: "hsl(45 50% 70%)" };
+  if (hour >= 16 && hour < 18) return { outer: "hsl(30 70% 55%)", inner: "hsl(20 60% 50%)", shadow: "hsl(30 70% 55%)" };
+  if (hour >= 18 && hour < 20) return { outer: "hsl(15 65% 50%)", inner: "hsl(280 35% 45%)", shadow: "hsl(15 65% 50%)" };
+  return { outer: "hsl(220 30% 45%)", inner: "hsl(230 25% 35%)", shadow: "hsl(220 30% 45%)" };
+}
 
 export default function Index() {
   const navigate = useNavigate();
-
+  const glow = useMemo(() => getGlowColors(new Date().getHours()), []);
 
   return (
     <MobileLayout>
@@ -16,13 +26,11 @@ export default function Index() {
         {/* Hero Section */}
         <div className="text-center space-y-4 pt-6 animate-fade-up">
           <div className="relative inline-flex items-center justify-center w-20 h-20 mb-2 animate-[pulse_3s_ease-in-out_infinite]">
-            {/* Warm glow behind */}
-            <div className="absolute inset-0 rounded-full bg-[hsl(35_80%_60%)] opacity-30 blur-xl scale-125" />
-            <div className="absolute inset-0 rounded-full bg-[hsl(201_89%_40%)] opacity-20 blur-lg" />
-            {/* Ring */}
-            <div className="absolute inset-0 rounded-full border-2 border-white/40 shadow-[0_0_30px_10px_hsl(35_80%_60%/0.25),inset_0_0_15px_hsl(201_89%_50%/0.15)]" />
-            <Shield className="w-10 h-10 text-white/90 absolute drop-shadow-[0_0_6px_hsl(201_89%_50%/0.6)]" strokeWidth={1.2} />
-            <UserRound className="w-4 h-4 text-white/90 relative top-[1px] drop-shadow-[0_0_4px_hsl(201_89%_50%/0.5)]" strokeWidth={1.5} />
+            <div className="absolute inset-0 rounded-full opacity-30 blur-xl scale-125" style={{ background: glow.outer }} />
+            <div className="absolute inset-0 rounded-full opacity-20 blur-lg" style={{ background: glow.inner }} />
+            <div className="absolute inset-0 rounded-full border-2 border-white/40" style={{ boxShadow: `0 0 30px 10px ${glow.shadow}40, inset 0 0 15px ${glow.inner}30` }} />
+            <Shield className="w-10 h-10 text-white/90 absolute" strokeWidth={1.2} style={{ filter: `drop-shadow(0 0 6px ${glow.inner})` }} />
+            <UserRound className="w-4 h-4 text-white/90 relative top-[1px]" strokeWidth={1.5} style={{ filter: `drop-shadow(0 0 4px ${glow.inner})` }} />
           </div>
           <h1 className="text-5xl font-normal text-brand font-serif">
             Radius
