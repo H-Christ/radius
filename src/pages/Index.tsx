@@ -15,7 +15,7 @@ export default function Index() {
       <div className="px-5 py-6 space-y-8 max-w-lg mx-auto">
         {/* Hero Section */}
         <div className="text-center space-y-4 pt-6 animate-fade-up">
-          <div className="relative inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/15 mb-2 shadow-[0_0_25px_8px_hsl(var(--primary)/0.3)]">
+          <div className="relative inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/15 mb-2 shadow-[0_0_25px_8px_hsl(var(--primary)/0.3)] animate-[pulse_3s_ease-in-out_infinite]">
             <Shield className="w-10 h-10 text-primary absolute" />
             <UserRound className="w-4 h-4 text-primary relative top-[1px]" />
           </div>
