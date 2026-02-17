@@ -183,6 +183,7 @@ export type Database = {
           created_at: string | null
           event_id: string
           id: string
+          intent: string | null
           is_visible: boolean | null
           last_proximity_at: string | null
           relation_to_couple:
@@ -203,6 +204,7 @@ export type Database = {
           created_at?: string | null
           event_id: string
           id?: string
+          intent?: string | null
           is_visible?: boolean | null
           last_proximity_at?: string | null
           relation_to_couple?:
@@ -223,6 +225,7 @@ export type Database = {
           created_at?: string | null
           event_id?: string
           id?: string
+          intent?: string | null
           is_visible?: boolean | null
           last_proximity_at?: string | null
           relation_to_couple?:

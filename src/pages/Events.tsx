@@ -23,15 +23,14 @@ type Event = {
 type Participant = {
   checked_in_at: string | null;
   event_id: string;
+  intent: string | null;
 };
-
 export default function Events() {
   const navigate = useNavigate();
   const [events, setEvents] = useState<Event[]>([]);
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
-  const [userIntent, setUserIntent] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
   const [showJoinCode, setShowJoinCode] = useState(false);
   const [joinCode, setJoinCode] = useState("");
@@ -58,19 +57,8 @@ export default function Events() {
   useEffect(() => {
     if (user) {
       fetchEvents();
-      fetchUserIntent();
     }
   }, [user]);
-
-  const fetchUserIntent = async () => {
-    if (!user) return;
-    const { data } = await supabase
-      .from("profiles")
-      .select("intent")
-      .eq("id", user.id)
-      .maybeSingle();
-    if (data?.intent) setUserIntent(data.intent);
-  };
 
   const fetchEvents = async () => {
     try {
@@ -84,7 +72,7 @@ export default function Events() {
 
       const { data: participantsData, error: participantsError } = await supabase
         .from("event_participants")
-        .select("event_id, checked_in_at")
+        .select("event_id, checked_in_at, intent")
         .eq("user_id", user.id);
 
       if (participantsError) throw participantsError;
@@ -239,13 +227,16 @@ export default function Events() {
           )}
         </MobileCard>
 
-        {/* Your Intent */}
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Your Intent
-          </label>
-          <IntentInlineInput initialValue={userIntent} />
-        </div>
+        {/* Turn on Radius */}
+        <MobileButton
+          variant="accent"
+          size="md"
+          className="w-full"
+          onClick={() => navigate("/nearby")}
+        >
+          <Users className="w-5 h-5" />
+          Turn on Radius
+        </MobileButton>
 
         {/* Search */}
         <div className="relative">
@@ -323,6 +314,14 @@ export default function Events() {
                       <span className="truncate">{event.venue}</span>
                     </div>
                   )}
+
+                  {/* Per-event intent */}
+                  <div className="pt-1" onClick={(e) => e.stopPropagation()}>
+                    <IntentInlineInput
+                      initialValue={participants.find(p => p.event_id === event.id)?.intent || ""}
+                      eventId={event.id}
+                    />
+                  </div>
                 </MobileCard>
               );
             })
