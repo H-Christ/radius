@@ -212,3 +212,9 @@
   0% { width: 0; height: 0; opacity: 0.8; }
   100% { width: 150vmax; height: 150vmax; opacity: 0; }
 }
+
+/* Floating cloud animation */
+@keyframes cloud-drift {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(calc(100vw + 40%)); }
+}

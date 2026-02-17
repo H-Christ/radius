@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { BottomNav } from "./BottomNav";
+import { SkyBackground } from "./SkyBackground";
 
 interface MobileLayoutProps {
   children: ReactNode;
@@ -9,11 +10,12 @@ interface MobileLayoutProps {
 
 export function MobileLayout({ children, showNav = true, className = "" }: MobileLayoutProps) {
   return (
-    <div className="min-h-screen bg-gradient-hero">
-      <main className={`safe-top ${showNav ? 'safe-bottom' : ''} ${className}`}>
+    <div className="min-h-screen relative">
+      <SkyBackground />
+      <main className={`relative z-10 safe-top ${showNav ? 'safe-bottom' : ''} ${className}`}>
         {children}
       </main>
-      {showNav && <BottomNav />}
+      {showNav && <div className="relative z-10"><BottomNav /></div>}
     </div>
   );
 }
