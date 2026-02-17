@@ -23,6 +23,7 @@ interface NearbyRadarProps {
   connectionScores?: Map<string, ConnectionScore>;
   currentUserIntent?: string;
   onBlipClick?: (participant: any) => void;
+  highlightBlipId?: string | null;
   className?: string;
 }
 
@@ -49,7 +50,7 @@ function getInitials(name: string): string {
     .slice(0, 2);
 }
 
-export function NearbyRadar({ participants, connectionScores, currentUserIntent = "Networking with founders", onBlipClick, className = "" }: NearbyRadarProps) {
+export function NearbyRadar({ participants, connectionScores, currentUserIntent = "Networking with founders", onBlipClick, highlightBlipId, className = "" }: NearbyRadarProps) {
   const [sweepAngle, setSweepAngle] = useState(0);
   const [highlightedBlips, setHighlightedBlips] = useState<Set<string>>(new Set());
   const [selectedBlip, setSelectedBlip] = useState<RadarBlip | null>(null);
@@ -96,6 +97,13 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
     });
     setHighlightedBlips(newHighlighted);
   }, [sweepAngle, blips]);
+
+  // Auto-select blip when highlightBlipId changes
+  useEffect(() => {
+    if (!highlightBlipId) return;
+    const blip = blips.find((b) => b.id === highlightBlipId);
+    if (blip) setSelectedBlip(blip);
+  }, [highlightBlipId, blips]);
 
   const blipPositions = useMemo(() => {
     return blips.map((blip) => {
