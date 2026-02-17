@@ -4,7 +4,7 @@ import { MobileButton } from "@/components/ui/MobileButton";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { BentoValueGrid } from "@/components/landing/BentoValueGrid";
 import { HowItWorks } from "@/components/landing/HowItWorks";
-import { Shield, Sparkles, ChevronRight, Radio, Crown } from "lucide-react";
+import { Shield, Sparkles, ChevronRight, Radio, Crown, UserRound } from "lucide-react";
 
 export default function Index() {
   const navigate = useNavigate();
@@ -15,8 +15,9 @@ export default function Index() {
       <div className="px-5 py-6 space-y-8 max-w-lg mx-auto">
         {/* Hero Section */}
         <div className="text-center space-y-4 pt-6 animate-fade-up">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-2">
-            <Shield className="w-8 h-8 text-primary" />
+          <div className="relative inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/15 mb-2 shadow-[0_0_25px_8px_hsl(var(--primary)/0.3)]">
+            <Shield className="w-10 h-10 text-primary absolute" />
+            <UserRound className="w-4 h-4 text-primary relative top-[1px]" />
           </div>
           <h1 className="text-5xl font-normal text-brand font-serif">
             Radius
