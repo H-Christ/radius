@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { supabase } from "@/integrations/supabase/client";
-import { User, Linkedin, Instagram, MapPin, Sparkles, Heart } from "lucide-react";
+import { User, Linkedin, Instagram, MapPin, Sparkles, Heart, ChevronDown } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { SIMULATED_PROFILES } from "@/data/simulatedNearby";
@@ -183,6 +183,19 @@ export default function SavedPeople() {
                         </div>
                       )}
                     </button>
+
+                    {/* Expand indicator */}
+                    {!isExpanded && (
+                      <div className="flex justify-center pb-2 -mt-1">
+                        <motion.div
+                          animate={{ y: [0, 3, 0] }}
+                          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+                          className="flex items-center gap-1 text-[10px] text-muted-foreground/60"
+                        >
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        </motion.div>
+                      </div>
+                    )}
 
                     {/* Expanded detail */}
                     <AnimatePresence>
