@@ -82,7 +82,7 @@ export function BentoValueGrid() {
             </div>
             <div className="min-w-0">
               <h4 className="text-sm font-semibold text-foreground">Weddings</h4>
-              <p className="text-[10px] text-muted-foreground">Connect both sides</p>
+              <p className="text-xs text-muted-foreground">Connect both sides</p>
             </div>
           </div>
         </motion.div>
@@ -100,7 +100,7 @@ export function BentoValueGrid() {
             </div>
             <div className="min-w-0">
               <h4 className="text-sm font-semibold text-foreground">Conferences</h4>
-              <p className="text-[10px] text-muted-foreground">Find collaborators</p>
+              <p className="text-xs text-muted-foreground">Find collaborators</p>
             </div>
           </div>
         </motion.div>
@@ -117,7 +117,7 @@ export function BentoValueGrid() {
             </div>
             <div className="min-w-0 flex-1">
               <h4 className="text-sm font-semibold text-foreground">Events</h4>
-              <p className="text-[10px] text-muted-foreground">Meet with purpose</p>
+              <p className="text-xs text-muted-foreground">Meet with purpose</p>
             </div>
           </div>
         </motion.div>
