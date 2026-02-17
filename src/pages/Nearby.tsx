@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { Chip } from "@/components/ui/Chip";
-import { ArrowLeft, Radio, Users, Shield, Sparkles, Timer, FlaskConical, ChevronDown, ChevronUp, Target } from "lucide-react";
+import { ArrowLeft, Radio, Users, Shield, Sparkles, Timer, FlaskConical, ChevronDown, ChevronUp, Target, Zap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getUserFriendlyError } from "@/lib/errorHandler";
@@ -15,7 +15,8 @@ import { ViewToggle } from "@/components/nearby/ViewToggle";
 import { SocialIcons } from "@/components/nearby/SocialIcons";
 import { ExpandedProfileCard } from "@/components/nearby/ExpandedProfileCard";
 import { RadarFilters, RADAR_FILTERS } from "@/components/nearby/RadarFilters";
-import { useConnectionScores } from "@/hooks/use-connection-scores";
+import { SharedIntentBanner } from "@/components/nearby/SharedIntentBanner";
+import { useConnectionScores, hasSharedIntent } from "@/hooks/use-connection-scores";
 
 export default function Nearby() {
   const { eventId } = useParams();
@@ -258,6 +259,9 @@ export default function Nearby() {
         {/* Filters */}
         <RadarFilters activeFilters={activeFilters} onToggle={toggleFilter} />
 
+        {/* Shared Intent Discovery */}
+        <SharedIntentBanner participants={filteredNearby} />
+
         {/* View Toggle */}
         <div className="flex justify-center">
           <ViewToggle view={viewMode} onViewChange={setViewMode} />
@@ -367,11 +371,24 @@ export default function Nearby() {
 
                   {/* Intent Badge */}
                   {profile?.intent && (
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/5 border border-primary/10">
-                      <Target className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                    <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border ${
+                      hasSharedIntent("Networking with founders", profile.intent) 
+                        ? "bg-amber-500/10 border-amber-500/20" 
+                        : "bg-primary/5 border-primary/10"
+                    }`}>
+                      <Target className={`w-3.5 h-3.5 flex-shrink-0 ${
+                        hasSharedIntent("Networking with founders", profile.intent) 
+                          ? "text-amber-500" 
+                          : "text-primary"
+                      }`} />
                       <span className="text-sm font-semibold text-foreground">
                         {profile.intent}
                       </span>
+                      {hasSharedIntent("Networking with founders", profile.intent) && (
+                        <span className="ml-auto text-[10px] font-bold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
+                          SHARED
+                        </span>
+                      )}
                     </div>
                   )}
 

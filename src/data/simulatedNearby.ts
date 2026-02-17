@@ -139,7 +139,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "instagram", url: "https://instagram.com/priyapatel" },
     ],
   },
-  "user-6": {
+   "user-6": {
     displayName: "James Wilson",
     shortBio: "Financial analyst with a secret love for karaoke",
     expandedBio: "James works in private equity and genuinely enjoys building spreadsheet models on weekends.",
@@ -150,6 +150,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"Who's your fantasy football pick this year?\" or challenge him to a karaoke duet later.", icon: "message" },
     ],
     interests: ["Music", "Sports", "Movies", "Finance", "Karaoke"],
+    intent: "Just vibing ✌️",
     relation: "Groom's Side",
     tableNumber: "6",
     socialLinks: [
@@ -168,6 +169,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What story are you working on right now?\" — she loves sharing what inspires her.", icon: "message" },
     ],
     interests: ["Movies", "Photography", "Art", "Storytelling", "Culture"],
+    intent: "Looking for Collaborators",
     relation: "Mutual Friend",
     tableNumber: "4",
     socialLinks: [
@@ -186,6 +188,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What's the best taco you've ever had?\" — he has very strong and very detailed opinions.", icon: "message" },
     ],
     interests: ["Cooking", "Travel", "Photography", "Fermentation", "Food Science"],
+    intent: "Making Friends",
     relation: "Groom's Side",
     tableNumber: "8",
     socialLinks: [
@@ -203,6 +206,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What's the most impressive thing you've built — in LEGO or in real life?\"", icon: "message" },
     ],
     interests: ["Art", "Gaming", "Nature", "Architecture", "LEGO"],
+    intent: "Business Partnerships",
     relation: "Bride's Side",
     tableNumber: "3",
     socialLinks: [
@@ -222,6 +226,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What's the secret to growing great tomatoes?\" — he'll talk for hours and you won't mind.", icon: "message" },
     ],
     interests: ["Nature", "Reading", "Cooking", "History", "Gardening"],
+    intent: "Just vibing ✌️",
     relation: "Family",
     tableNumber: "1",
   },
@@ -237,6 +242,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"Could you teach me a quick dance move?\" — she's warm and will absolutely say yes.", icon: "message" },
     ],
     interests: ["Music", "Fitness", "Art", "Dance", "Event Planning"],
+    intent: "Making Friends",
     relation: "Vendor",
     tableNumber: "10",
     socialLinks: [
@@ -254,6 +260,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"Seen anything good lately?\" — he always has a pick, whether it's a film, a sailing route, or a whisky.", icon: "message" },
     ],
     interests: ["Travel", "Sports", "Movies", "Sailing", "Whisky"],
+    intent: "Networking",
     relation: "Colleague",
     tableNumber: "7",
     socialLinks: [
@@ -271,6 +278,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What's the most elaborate cake you've ever made?\" or ask for her buttercream secret.", icon: "message" },
     ],
     interests: ["Reading", "Cooking", "Nature", "Baking", "Gardening"],
+    intent: "Just vibing ✌️",
     relation: "Bride's Side",
     tableNumber: "2",
     socialLinks: [
@@ -288,6 +296,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What's the best coffee you've ever roasted?\" or \"Seen anything amazing through your telescope lately?\"", icon: "message" },
     ],
     interests: ["Tech", "Photography", "Travel", "Astronomy", "Coffee"],
+    intent: "Networking with founders",
     relation: "Groom's Side",
     tableNumber: "5",
     socialLinks: [
@@ -306,6 +315,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What's the most interesting vintage piece you've ever found?\"", icon: "message" },
     ],
     interests: ["Art", "Music", "Movies", "Fashion", "Sustainability"],
+    intent: "Looking for Collaborators",
     relation: "Mutual Friend",
     tableNumber: "4",
     socialLinks: [
@@ -323,6 +333,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What's the most important thing sports taught you?\" — he has a deeply thoughtful answer.", icon: "message" },
     ],
     interests: ["Sports", "Fitness", "Gaming", "Coaching", "Mentorship"],
+    intent: "Learning & Mentorship",
     relation: "Groom's Side",
     tableNumber: "6",
     socialLinks: [
@@ -341,6 +352,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What's the most beautiful thing you've seen underwater?\" — prepare for a genuinely moving answer.", icon: "message" },
     ],
     interests: ["Nature", "Travel", "Photography", "Marine Biology", "Conservation"],
+    intent: "Making Friends",
     relation: "Bride's Side",
     tableNumber: "2",
     socialLinks: [
@@ -359,6 +371,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What's the rarest vinyl you own?\" — he can trace any beat's lineage back to its roots.", icon: "message" },
     ],
     interests: ["Music", "Tech", "Art", "Vinyl", "Production"],
+    intent: "Looking for Collaborators",
     relation: "Mutual Friend",
     tableNumber: "9",
   },
@@ -373,6 +386,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What should I read next?\" — tell her your mood, she'll nail the recommendation.", icon: "message" },
     ],
     interests: ["Reading", "Movies", "Cooking", "Publishing", "Book Clubs"],
+    intent: "Networking",
     relation: "Bride's Side",
     tableNumber: "3",
     socialLinks: [
@@ -390,6 +404,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What's the most beautiful approach you've ever flown?\" — prepare for a genuinely moving answer.", icon: "message" },
     ],
     interests: ["Travel", "Photography", "Sports", "Aviation", "Volunteering"],
+    intent: "Just vibing ✌️",
     relation: "Family",
     tableNumber: "1",
   },
