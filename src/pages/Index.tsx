@@ -21,8 +21,8 @@ export default function Index() {
             <div className="absolute inset-0 rounded-full bg-[hsl(201_89%_40%)] opacity-20 blur-lg" />
             {/* Ring */}
             <div className="absolute inset-0 rounded-full border-2 border-white/40 shadow-[0_0_30px_10px_hsl(35_80%_60%/0.25),inset_0_0_15px_hsl(201_89%_50%/0.15)]" />
-            <Shield className="w-10 h-10 text-white/90 absolute drop-shadow-[0_0_6px_hsl(201_89%_50%/0.6)]" />
-            <UserRound className="w-4 h-4 text-white/90 relative top-[1px] drop-shadow-[0_0_4px_hsl(201_89%_50%/0.5)]" />
+            <Shield className="w-10 h-10 text-white/90 absolute drop-shadow-[0_0_6px_hsl(201_89%_50%/0.6)]" strokeWidth={1.2} />
+            <UserRound className="w-4 h-4 text-white/90 relative top-[1px] drop-shadow-[0_0_4px_hsl(201_89%_50%/0.5)]" strokeWidth={1.5} />
           </div>
           <h1 className="text-5xl font-normal text-brand font-serif">
             Radius
