@@ -392,8 +392,8 @@ export default function Nearby() {
                         {profile.intent}
                       </span>
                       {hasSharedIntent("Networking with founders", profile.intent) && (
-                        <span className="ml-auto text-[10px] font-bold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
-                          SHARED
+                        <span className="ml-auto text-[10px] font-bold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded-full uppercase">
+                          shared intent
                         </span>
                       )}
                     </div>
