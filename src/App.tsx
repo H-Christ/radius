@@ -12,6 +12,7 @@ import NearbyStandalone from "./pages/NearbyStandalone";
 import TerminalPrototype from "./pages/TerminalPrototype";
 import Privacy from "./pages/Privacy";
 import Settings from "./pages/Settings";
+import SavedPeople from "./pages/SavedPeople";
 import HostDashboard from "./pages/HostDashboard";
 import EventCreate from "./pages/EventCreate";
 import EventManage from "./pages/EventManage";
@@ -35,6 +36,7 @@ const App = () => (
           <Route path="/terminal" element={<TerminalPrototype />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/saved" element={<SavedPeople />} />
           <Route path="/host" element={<HostDashboard />} />
           <Route path="/host/create" element={<EventCreate />} />
           <Route path="/host/event/:eventId" element={<EventManage />} />
