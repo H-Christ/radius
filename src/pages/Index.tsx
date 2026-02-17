@@ -42,15 +42,15 @@ export default function Index() {
 
         {/* Trust Badges */}
         <div className="flex items-center justify-center gap-4 flex-wrap text-xs text-muted-foreground animate-fade-up stagger-1">
-          <div className="flex items-center gap-1.5 bg-success/20 text-white px-3 py-1.5 rounded-full backdrop-blur-sm">
+          <div className="flex items-center gap-1.5 bg-white/25 text-white px-3 py-1.5 rounded-full">
             <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
             <span className="font-semibold text-sm tracking-wide">Event-scoped</span>
           </div>
-          <div className="flex items-center gap-1.5 bg-success/20 text-white px-3 py-1.5 rounded-full backdrop-blur-sm">
+          <div className="flex items-center gap-1.5 bg-white/25 text-white px-3 py-1.5 rounded-full">
             <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
             <span className="font-semibold text-sm tracking-wide">Ephemeral</span>
           </div>
-          <div className="flex items-center gap-1.5 bg-success/20 text-white px-3 py-1.5 rounded-full backdrop-blur-sm">
+          <div className="flex items-center gap-1.5 bg-white/25 text-white px-3 py-1.5 rounded-full">
             <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
             <span className="font-semibold text-sm tracking-wide">Privacy-first</span>
           </div>
