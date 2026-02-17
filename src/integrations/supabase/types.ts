@@ -428,6 +428,45 @@ export type Database = {
         }
         Relationships: []
       }
+      saved_contacts: {
+        Row: {
+          created_at: string
+          display_name: string
+          event_id: string
+          id: string
+          intent: string | null
+          interests: string[] | null
+          notes: string | null
+          saved_user_id: string
+          short_bio: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name: string
+          event_id: string
+          id?: string
+          intent?: string | null
+          interests?: string[] | null
+          notes?: string | null
+          saved_user_id: string
+          short_bio?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          event_id?: string
+          id?: string
+          intent?: string | null
+          interests?: string[] | null
+          notes?: string | null
+          saved_user_id?: string
+          short_bio?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       visibility_settings: {
         Row: {
           created_at: string | null

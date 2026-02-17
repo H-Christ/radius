@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { Chip } from "@/components/ui/Chip";
-import { ArrowLeft, Radio, Users, Shield, Sparkles, Timer, FlaskConical, ChevronDown, ChevronUp, Target, Zap } from "lucide-react";
+import { ArrowLeft, Radio, Users, Shield, Sparkles, Timer, FlaskConical, ChevronDown, ChevronUp, Target, Zap, Bookmark, BookmarkCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getUserFriendlyError } from "@/lib/errorHandler";
@@ -17,6 +17,7 @@ import { ExpandedProfileCard } from "@/components/nearby/ExpandedProfileCard";
 import { RadarFilters, RADAR_FILTERS } from "@/components/nearby/RadarFilters";
 import { SharedIntentBanner } from "@/components/nearby/SharedIntentBanner";
 import { useConnectionScores, hasSharedIntent } from "@/hooks/use-connection-scores";
+import { useSavedContacts } from "@/hooks/use-saved-contacts";
 
 export default function Nearby() {
   const { eventId } = useParams();
@@ -67,6 +68,7 @@ export default function Nearby() {
 
   // Background connection scoring
   const connectionScores = useConnectionScores(filteredNearby);
+  const { saveContact, isSaved, isSaving } = useSavedContacts(eventId);
 
   useEffect(() => {
     if (eventId) {
@@ -288,7 +290,7 @@ export default function Nearby() {
             </p>
           </MobileCard>
         ) : viewMode === "radar" ? (
-          <NearbyRadar participants={filteredNearby} connectionScores={connectionScores} highlightBlipId={highlightBlipId} className="mt-4" />
+          <NearbyRadar participants={filteredNearby} connectionScores={connectionScores} highlightBlipId={highlightBlipId} onSaveContact={saveContact} isSaved={isSaved} isSaving={isSaving} className="mt-4" />
         ) : (
           <div className="space-y-3">
             {filteredNearby.map((person) => {
@@ -412,25 +414,48 @@ export default function Nearby() {
                     </div>
                   )}
 
-                  {/* Expand/Collapse Button */}
-                  {profile?.bio_sections && (
+                  {/* Action Buttons — side by side, 50% each */}
+                  <div className="flex gap-2">
+                    {profile?.bio_sections && (
+                      <button
+                        onClick={() => toggleExpand(person.id)}
+                        className="flex-1 flex items-center justify-center gap-1.5 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/15 active:scale-[0.98] rounded-lg py-2.5 transition-all"
+                      >
+                        {isExpanded ? (
+                          <>
+                            <ChevronUp className="w-3.5 h-3.5" />
+                            <span>Show less</span>
+                          </>
+                        ) : (
+                          <>
+                            <ChevronDown className="w-3.5 h-3.5" />
+                            <span>Learn more</span>
+                          </>
+                        )}
+                      </button>
+                    )}
                     <button
-                      onClick={() => toggleExpand(person.id)}
-                      className="w-full flex items-center justify-center gap-1.5 text-xs font-medium text-primary bg-primary/10 hover:bg-primary/15 active:scale-[0.98] rounded-lg py-2 transition-all"
+                      onClick={() => saveContact(person)}
+                      disabled={isSaving(person.user_id)}
+                      className={`flex-1 flex items-center justify-center gap-1.5 text-xs font-medium rounded-lg py-2.5 transition-all active:scale-[0.98] ${
+                        isSaved(person.user_id)
+                          ? "text-primary bg-primary/15 border border-primary/20"
+                          : "text-muted-foreground bg-muted hover:bg-muted/80"
+                      }`}
                     >
-                      {isExpanded ? (
+                      {isSaved(person.user_id) ? (
                         <>
-                          <ChevronUp className="w-3.5 h-3.5" />
-                          <span>Show less</span>
+                          <BookmarkCheck className="w-3.5 h-3.5" />
+                          <span>Saved</span>
                         </>
                       ) : (
                         <>
-                          <ChevronDown className="w-3.5 h-3.5" />
-                          <span>Learn more</span>
+                          <Bookmark className="w-3.5 h-3.5" />
+                          <span>{isSaving(person.user_id) ? "Saving…" : "Save Info"}</span>
                         </>
                       )}
                     </button>
-                  )}
+                  </div>
                 </MobileCard>
               );
             })}
