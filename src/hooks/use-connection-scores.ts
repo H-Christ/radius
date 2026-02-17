@@ -213,10 +213,17 @@ function computeScore(
 
   let score = Math.min(100, Math.max(0, raw * 100));
 
-  // Apply deterministic per-person variation so demo shows a visible spread
+  // Apply deterministic per-person bucketing so demo shows an even 1/3 High, 1/3 Medium, 1/3 Low spread
   if (seed !== undefined) {
-    const variation = ((seed * 7 + 13) % 60) - 30;
-    score = Math.min(100, Math.max(5, score + variation));
+    const bucket = seed % 3; // 0 = high, 1 = medium, 2 = low
+    const fineVariation = ((seed * 7 + 13) % 15); // 0-14 for spread within bucket
+    if (bucket === 0) {
+      score = 72 + fineVariation; // 72-86 → High
+    } else if (bucket === 1) {
+      score = 40 + fineVariation; // 40-54 → Medium
+    } else {
+      score = 10 + fineVariation; // 10-24 → Low
+    }
   }
 
   return Math.round(score);
