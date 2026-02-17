@@ -7,6 +7,7 @@ import { MobileCard } from "@/components/ui/MobileCard";
 import { Chip } from "@/components/ui/Chip";
 import { QrCode, Calendar, MapPin, Users, Search, Plus, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { IntentInlineInput } from "@/components/events/IntentInlineInput";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { getUserFriendlyError } from "@/lib/errorHandler";
@@ -30,6 +31,7 @@ export default function Events() {
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
+  const [userIntent, setUserIntent] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
   const [showJoinCode, setShowJoinCode] = useState(false);
   const [joinCode, setJoinCode] = useState("");
@@ -56,8 +58,19 @@ export default function Events() {
   useEffect(() => {
     if (user) {
       fetchEvents();
+      fetchUserIntent();
     }
   }, [user]);
+
+  const fetchUserIntent = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("profiles")
+      .select("intent")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (data?.intent) setUserIntent(data.intent);
+  };
 
   const fetchEvents = async () => {
     try {
@@ -225,6 +238,14 @@ export default function Events() {
             </MobileButton>
           )}
         </MobileCard>
+
+        {/* Your Intent */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            Your Intent
+          </label>
+          <IntentInlineInput initialValue={userIntent} />
+        </div>
 
         {/* Search */}
         <div className="relative">

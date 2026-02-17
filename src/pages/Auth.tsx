@@ -4,7 +4,7 @@ import { MobileLayout } from "@/components/MobileLayout";
 import { MobileButton } from "@/components/ui/MobileButton";
 import { MobileInput } from "@/components/ui/MobileInput";
 import { MobileCard } from "@/components/ui/MobileCard";
-import { ArrowLeft, Mail, Eye, EyeOff, User, Shield } from "lucide-react";
+import { ArrowLeft, Mail, Eye, EyeOff, User, Shield, Target } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getUserFriendlyError } from "@/lib/errorHandler";
@@ -18,6 +18,7 @@ export default function Auth() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [displayName, setDisplayName] = useState("");
+  const [intent, setIntent] = useState("");
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
@@ -96,7 +97,7 @@ export default function Auth() {
 
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
+        const { error, data: signUpData } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -104,6 +105,15 @@ export default function Auth() {
             emailRedirectTo: window.location.origin,
           },
         });
+        // Save intent to profile if provided
+        if (!error && signUpData?.user && intent.trim()) {
+          await supabase.from("profiles").upsert({
+            id: signUpData.user.id,
+            display_name: displayName,
+            intent: intent.trim().slice(0, 120),
+            updated_at: new Date().toISOString(),
+          }, { onConflict: "id" });
+        }
         if (error) throw error;
         toast.success("Account created! Welcome to Radius.");
         navigate("/events");
@@ -195,16 +205,28 @@ export default function Auth() {
             <MobileCard variant="elevated">
               <form onSubmit={handleAuth} className="space-y-4">
                 {mode === "signup" && (
-                  <div className="relative">
-                    <MobileInput
-                      label="Display Name"
-                      placeholder="How should we call you?"
-                      value={displayName}
-                      onChange={(e) => setDisplayName(e.target.value)}
-                      required
-                    />
-                    <User className="absolute right-4 top-10 w-5 h-5 text-muted-foreground pointer-events-none" />
-                  </div>
+                  <>
+                    <div className="relative">
+                      <MobileInput
+                        label="Display Name"
+                        placeholder="How should we call you?"
+                        value={displayName}
+                        onChange={(e) => setDisplayName(e.target.value)}
+                        required
+                      />
+                      <User className="absolute right-4 top-10 w-5 h-5 text-muted-foreground pointer-events-none" />
+                    </div>
+                    <div className="relative">
+                      <MobileInput
+                        label="Intent (optional)"
+                        placeholder="e.g., Networking, Finding collaborators"
+                        value={intent}
+                        onChange={(e) => setIntent(e.target.value.slice(0, 120))}
+                        maxLength={120}
+                      />
+                      <Target className="absolute right-4 top-10 w-5 h-5 text-muted-foreground pointer-events-none" />
+                    </div>
+                  </>
                 )}
 
                 <div className="relative">
