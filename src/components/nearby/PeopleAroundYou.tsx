@@ -79,11 +79,35 @@ export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
           return (
             <MobileCard
               key={person.id}
-              className="cursor-pointer active:scale-[0.98] transition-transform"
+              className="cursor-pointer active:scale-[0.98] transition-transform !p-0 overflow-hidden"
             >
-              <div className="flex items-start gap-3">
-                {/* Avatar + Distance + Meter */}
-                <div className="flex flex-col items-center gap-1.5 flex-shrink-0">
+              <div className="flex items-stretch">
+                {/* Vertical distance meter — left edge */}
+                {distanceFt != null && (
+                  <div className="flex flex-col-reverse gap-[1px] py-1.5 px-[3px] w-[7px] flex-shrink-0">
+                    {Array.from({ length: 30 }, (_, i) => {
+                      const lit = i < distanceFt;
+                      const t = i / 29;
+                      const hue = 130 - 130 * t;
+                      return (
+                        <div
+                          key={i}
+                          className="flex-1 rounded-[1px] min-h-[1.5px]"
+                          style={{
+                            backgroundColor: lit
+                              ? `hsl(${hue}, 65%, 55%)`
+                              : `hsl(var(--muted))`,
+                            opacity: lit ? 0.85 : 0.2,
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="flex items-start gap-3 p-4 flex-1 min-w-0">
+                {/* Avatar + Distance */}
+                <div className="flex flex-col items-center gap-1 flex-shrink-0">
                   <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
                     <span className="text-sm font-semibold text-primary">
                       {person.profiles.display_name
@@ -94,31 +118,9 @@ export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
                     </span>
                   </div>
                   {distanceFt != null && (
-                    <div className="flex flex-col items-center gap-1">
-                      <span className="text-xs font-bold text-muted-foreground">
-                        ~{distanceFt}ft
-                      </span>
-                      {/* Distance meter: 30 thin bars */}
-                      <div className="flex gap-[1.5px]">
-                        {Array.from({ length: 30 }, (_, i) => {
-                          const lit = i < distanceFt;
-                          const t = i / 29;
-                          const hue = 130 - 130 * t; // green(close) → red(far)
-                          return (
-                            <div
-                              key={i}
-                              className="w-[2px] h-3 rounded-full"
-                              style={{
-                                backgroundColor: lit
-                                  ? `hsl(${hue}, 75%, 50%)`
-                                  : `hsl(var(--muted))`,
-                                opacity: lit ? 1 : 0.3,
-                              }}
-                            />
-                          );
-                        })}
-                      </div>
-                    </div>
+                    <span className="text-[10px] font-semibold text-muted-foreground">
+                      ~{distanceFt}ft
+                    </span>
                   )}
                 </div>
 
@@ -167,6 +169,7 @@ export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
                       </div>
                     )}
                   </div>
+                </div>
                 </div>
               </div>
             </MobileCard>
