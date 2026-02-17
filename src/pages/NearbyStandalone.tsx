@@ -11,6 +11,7 @@ import { ViewToggle } from "@/components/nearby/ViewToggle";
 import { NearbyRadar } from "@/components/nearby/NearbyRadar";
 import { RadarFilters, RADAR_FILTERS } from "@/components/nearby/RadarFilters";
 import { getSimulatedNearbyParticipants } from "@/data/simulatedNearby";
+import { PeopleAroundYou } from "@/components/nearby/PeopleAroundYou";
 
 interface CheckedInEvent {
   id: string;
@@ -202,7 +203,10 @@ export default function NearbyStandalone() {
             />
           </div>
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-6">
+            {/* People Around You */}
+            <PeopleAroundYou people={simulatedNearby} radiusOn={radiusOn} />
+
             {/* See Who's at Your Events */}
             <div className="space-y-3">
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
