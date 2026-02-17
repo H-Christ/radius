@@ -301,19 +301,6 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
                   transition={{ duration: 0.5 }}
                 />
 
-                {/* Intent match icon — small target icon */}
-                {isIntentMatch && (
-                  <motion.text
-                    x={blip.x + dotRadius + 1.5}
-                    y={blip.y + 1}
-                    fontSize="3"
-                    fill="hsl(45, 90%, 55%)"
-                    animate={{ opacity: [1, 0.5, 1] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                  >
-                    ◎
-                  </motion.text>
-                )}
 
                 {/* Initials label */}
                 <text
