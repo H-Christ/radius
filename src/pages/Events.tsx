@@ -153,31 +153,35 @@ export default function Events() {
     <MobileLayout>
       <div className="px-5 py-6 space-y-5 max-w-lg mx-auto">
         {/* Turn on Radius — pinned to top */}
-        <button
-          onClick={() => navigate("/nearby")}
-          className="w-full group relative overflow-hidden rounded-2xl bg-charcoal p-[1px] active:scale-[0.98] transition-transform touch-target shadow-sm animate-glow-pulse"
-        >
-          <div className="relative flex items-center justify-center gap-2.5 rounded-[15px] bg-charcoal px-5 py-3 overflow-hidden">
-            {/* Shimmer effect */}
-            <div className="absolute inset-0 z-10 pointer-events-none">
-              <div className="absolute inset-y-0 w-32 bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-20 animate-shimmer" style={{ animationDuration: '4s' }} />
-            </div>
+        <div className="flex justify-center">
+          <button
+            onClick={() => navigate("/nearby")}
+            className="group relative overflow-hidden rounded-full bg-charcoal active:scale-[0.98] transition-transform touch-target shadow-sm animate-glow-pulse"
+          >
+            <div className="relative flex items-center justify-center gap-2.5 rounded-full bg-charcoal px-6 py-3 overflow-hidden">
+              {/* Stone/leather texture overlay */}
+              <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")', backgroundSize: '128px 128px' }} />
 
-            {/* Animated radar pulse bg */}
-            <div className="absolute inset-0 opacity-10">
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-white/30 animate-ping" style={{ animationDuration: '3s' }} />
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full border border-white/20 animate-ping" style={{ animationDuration: '2s', animationDelay: '0.5s' }} />
+              {/* Shimmer effect */}
+              <div className="absolute inset-0 z-10 pointer-events-none">
+                <div className="absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/8 to-transparent -skew-x-20 animate-shimmer" style={{ animationDuration: '4s' }} />
+              </div>
+
+              {/* Subtle radar pulse bg */}
+              <div className="absolute inset-0 opacity-[0.07]">
+                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-white/30 animate-ping" style={{ animationDuration: '3s' }} />
+              </div>
+              
+              <div className="relative z-20 flex items-center gap-1">
+                <Radar className="w-5 h-5 text-charcoal-foreground" />
+                <UserRound className="w-4 h-4 text-charcoal-foreground -ml-1" />
+              </div>
+              <span className="relative z-20 text-sm font-semibold text-charcoal-foreground tracking-wide">
+                Turn on Radius
+              </span>
             </div>
-            
-            <div className="relative z-20 flex items-center gap-1">
-              <Radar className="w-5 h-5 text-charcoal-foreground" />
-              <UserRound className="w-4 h-4 text-charcoal-foreground -ml-1" />
-            </div>
-            <span className="relative z-20 text-sm font-semibold text-charcoal-foreground tracking-wide">
-              Turn on Radius
-            </span>
-          </div>
-        </button>
+          </button>
+        </div>
 
         {/* Header */}
         <div className="flex items-start justify-between">
