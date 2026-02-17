@@ -7,12 +7,14 @@ interface SharedIntentBannerProps {
   participants: any[];
   currentUserIntent?: string;
   className?: string;
+  onPersonClick?: (participant: any) => void;
 }
 
 export function SharedIntentBanner({
   participants,
   currentUserIntent = "Networking with founders",
   className = "",
+  onPersonClick,
 }: SharedIntentBannerProps) {
   const matches = useMemo(() => {
     return participants.filter((p) =>
@@ -84,12 +86,13 @@ export function SharedIntentBanner({
               .slice(0, 2);
 
             return (
-              <motion.div
+              <motion.button
                 key={person.id}
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: i * 0.08 }}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-primary/10 border border-primary/15"
+                onClick={() => onPersonClick?.(person)}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-primary/10 border border-primary/15 cursor-pointer active:scale-95 transition-transform"
               >
                 <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center">
                   <span className="text-[9px] font-bold text-primary">
@@ -99,7 +102,7 @@ export function SharedIntentBanner({
                 <span className="text-xs font-medium text-foreground">
                   {name.split(" ")[0]}
                 </span>
-              </motion.div>
+              </motion.button>
             );
           })}
           {matches.length > 6 && (

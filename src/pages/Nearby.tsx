@@ -29,6 +29,7 @@ export default function Nearby() {
   const [viewMode, setViewMode] = useState<"list" | "radar">("list");
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
   const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
+  const [highlightBlipId, setHighlightBlipId] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const toggleFilter = (filterId: string) => {
@@ -260,7 +261,13 @@ export default function Nearby() {
         <RadarFilters activeFilters={activeFilters} onToggle={toggleFilter} />
 
         {/* Shared Intent Discovery */}
-        <SharedIntentBanner participants={filteredNearby} />
+        <SharedIntentBanner
+          participants={filteredNearby}
+          onPersonClick={(person) => {
+            setViewMode("radar");
+            setHighlightBlipId(person.id);
+          }}
+        />
 
         {/* View Toggle */}
         <div className="flex justify-center">
@@ -281,7 +288,7 @@ export default function Nearby() {
             </p>
           </MobileCard>
         ) : viewMode === "radar" ? (
-          <NearbyRadar participants={filteredNearby} connectionScores={connectionScores} className="mt-4" />
+          <NearbyRadar participants={filteredNearby} connectionScores={connectionScores} highlightBlipId={highlightBlipId} className="mt-4" />
         ) : (
           <div className="space-y-3">
             {filteredNearby.map((person) => {
