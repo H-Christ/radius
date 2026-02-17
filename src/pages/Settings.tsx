@@ -331,6 +331,10 @@ function HelpPanel() {
       a: "Radius uses proximity-based technology to connect you with people at the same event. Check in to an event, set your intent, and discover others nearby who share your interests.",
     },
     {
+      q: "What is a Spark Score?",
+      a: "The Spark Score (0-100) is a connection likelihood based on weighted factors: personality traits, interest overlap, intent alignment, and social circle affinity. The greener the indicator, the higher your potential 'spark' with that person!",
+    },
+    {
       q: "Is my data safe?",
       a: "Absolutely. All data is event-scoped and ephemeral. You control your visibility with granular privacy settings, including Ghost Mode. We never sell your data.",
     },
