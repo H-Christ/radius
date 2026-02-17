@@ -1,9 +1,12 @@
+import { useMemo } from "react";
 import { Chip } from "@/components/ui/Chip";
 import { MobileCard } from "@/components/ui/MobileCard";
-import { Users, Sparkles } from "lucide-react";
+import { Users, Sparkles, Zap } from "lucide-react";
+import { useConnectionScores, scoreToColor } from "@/hooks/use-connection-scores";
 
 interface NearbyPerson {
   id: string;
+  distance?: number;
   profiles: {
     display_name: string;
     short_bio: string | null;
@@ -19,6 +22,16 @@ interface PeopleAroundYouProps {
 }
 
 export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
+  const connectionScores = useConnectionScores(people as any[]);
+
+  const sortedPeople = useMemo(() => {
+    return [...people].sort((a, b) => {
+      const scoreA = connectionScores.get(a.id)?.score ?? 0;
+      const scoreB = connectionScores.get(b.id)?.score ?? 0;
+      return scoreB - scoreA;
+    });
+  }, [people, connectionScores]);
+
   if (!radiusOn) {
     return (
       <div className="space-y-3">
@@ -59,60 +72,84 @@ export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
       </div>
 
       <div className="space-y-2.5">
-        {people.slice(0, 8).map((person) => (
-          <MobileCard
-            key={person.id}
-            className="cursor-pointer active:scale-[0.98] transition-transform"
-          >
-            <div className="flex items-start gap-3">
-              {/* Avatar */}
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                <span className="text-sm font-semibold text-primary">
-                  {person.profiles.display_name
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")
-                    .slice(0, 2)}
-                </span>
-              </div>
+        {sortedPeople.slice(0, 8).map((person) => {
+          const sparkScore = connectionScores.get(person.id);
+          const distanceFt = person.distance != null ? Math.round(person.distance * 30) : null;
 
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-semibold text-sm truncate">
-                    {person.profiles.display_name}
-                  </h3>
-                  {person.profiles.intent && (
-                    <Chip variant="muted" size="sm">
-                      <span className="flex items-center gap-1 text-xs">
-                        <Sparkles className="w-3 h-3" />
-                        {person.profiles.intent}
-                      </span>
-                    </Chip>
+          return (
+            <MobileCard
+              key={person.id}
+              className="cursor-pointer active:scale-[0.98] transition-transform"
+            >
+              <div className="flex items-start gap-3">
+                {/* Avatar + Distance */}
+                <div className="flex flex-col items-center gap-1 flex-shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                    <span className="text-sm font-semibold text-primary">
+                      {person.profiles.display_name
+                        .split(" ")
+                        .map((n) => n[0])
+                        .join("")
+                        .slice(0, 2)}
+                    </span>
+                  </div>
+                  {distanceFt != null && (
+                    <span className="text-[9px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">
+                      ~{distanceFt}ft
+                    </span>
                   )}
                 </div>
 
-                {person.profiles.short_bio && (
-                  <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
-                    {person.profiles.short_bio}
-                  </p>
-                )}
-
-                {person.profiles.interests.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mt-1.5">
-                    {person.profiles.interests.slice(0, 3).map((interest) => (
-                      <span
-                        key={interest}
-                        className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground"
-                      >
-                        {interest}
-                      </span>
-                    ))}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-semibold text-sm truncate">
+                      {person.profiles.display_name}
+                    </h3>
+                    {person.profiles.intent && (
+                      <Chip variant="muted" size="sm">
+                        <span className="flex items-center gap-1 text-xs">
+                          <Sparkles className="w-3 h-3" />
+                          {person.profiles.intent}
+                        </span>
+                      </Chip>
+                    )}
                   </div>
-                )}
+
+                  {person.profiles.short_bio && (
+                    <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
+                      {person.profiles.short_bio}
+                    </p>
+                  )}
+
+                  <div className="flex items-center justify-between mt-1.5">
+                    {person.profiles.interests.length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {person.profiles.interests.slice(0, 3).map((interest) => (
+                          <span
+                            key={interest}
+                            className="text-[10px] px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground"
+                          >
+                            {interest}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {sparkScore && (
+                      <div
+                        className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold text-white shadow-sm ml-auto"
+                        style={{ backgroundColor: sparkScore.color }}
+                        title={`Spark Score: ${sparkScore.score}`}
+                      >
+                        <Zap className="w-2.5 h-2.5" />
+                        <span>{sparkScore.score}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
-          </MobileCard>
-        ))}
+            </MobileCard>
+          );
+        })}
       </div>
     </div>
   );
