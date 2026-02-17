@@ -494,6 +494,7 @@ export function getSimulatedNearbyParticipants() {
       table_number: profile?.tableNumber || null,
       checked_in_at: new Date().toISOString(),
       last_proximity_at: lastProximityAt.toISOString(),
+      distance: user.distance, // 0-1 normalized distance
       profiles: {
         display_name: profile?.displayName || user.name,
         phonetic_name: profile?.phoneticName || null,

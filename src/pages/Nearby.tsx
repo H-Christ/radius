@@ -17,7 +17,7 @@ import { ExpandedProfileCard } from "@/components/nearby/ExpandedProfileCard";
 import { SparkConnectionSection } from "@/components/nearby/SparkConnectionSection";
 import { RadarFilters, RADAR_FILTERS } from "@/components/nearby/RadarFilters";
 import { SharedIntentBanner } from "@/components/nearby/SharedIntentBanner";
-import { useConnectionScores, hasSharedIntent } from "@/hooks/use-connection-scores";
+import { useConnectionScores, hasSharedIntent, scoreToColor } from "@/hooks/use-connection-scores";
 import { useSavedContacts } from "@/hooks/use-saved-contacts";
 
 export default function Nearby() {
@@ -44,16 +44,35 @@ export default function Nearby() {
   };
 
   const filteredNearby = useMemo(() => {
-    if (activeFilters.size === 0) return nearby;
-    const matchInterests = new Set<string>();
-    RADAR_FILTERS.forEach(f => {
-      if (activeFilters.has(f.id)) f.matchInterests.forEach(i => matchInterests.add(i.toLowerCase()));
-    });
-    return nearby.filter(person => {
-      const interests: string[] = person.profiles?.interests || [];
-      return interests.some(i => matchInterests.has(i.toLowerCase()));
-    });
+    let result = nearby;
+    if (activeFilters.size > 0) {
+      const matchInterests = new Set<string>();
+      RADAR_FILTERS.forEach(f => {
+        if (activeFilters.has(f.id)) f.matchInterests.forEach(i => matchInterests.add(i.toLowerCase()));
+      });
+      result = result.filter(person => {
+        const interests: string[] = person.profiles?.interests || [];
+        return interests.some(i => matchInterests.has(i.toLowerCase()));
+      });
+    }
+    return result;
   }, [nearby, activeFilters]);
+
+  // Maintain proximity status - pings every 30s while on this page
+  useProximity(eventId, currentParticipantId);
+
+  // Background connection scoring
+  const connectionScores = useConnectionScores(filteredNearby);
+  const { saveContact, isSaved, isSaving } = useSavedContacts(eventId);
+
+  // Sort by Spark Score (highest first)
+  const sortedNearby = useMemo(() => {
+    return [...filteredNearby].sort((a, b) => {
+      const scoreA = connectionScores.get(a.id)?.score ?? 0;
+      const scoreB = connectionScores.get(b.id)?.score ?? 0;
+      return scoreB - scoreA;
+    });
+  }, [filteredNearby, connectionScores]);
 
   const toggleExpand = (id: string) => {
     setExpandedCards(prev => {
@@ -63,13 +82,6 @@ export default function Nearby() {
       return next;
     });
   };
-  
-  // Maintain proximity status - pings every 30s while on this page
-  useProximity(eventId, currentParticipantId);
-
-  // Background connection scoring
-  const connectionScores = useConnectionScores(filteredNearby);
-  const { saveContact, isSaved, isSaving } = useSavedContacts(eventId);
 
   useEffect(() => {
     if (eventId) {
@@ -294,24 +306,33 @@ export default function Nearby() {
           <NearbyRadar participants={filteredNearby} connectionScores={connectionScores} highlightBlipId={highlightBlipId} onSaveContact={saveContact} isSaved={isSaved} isSaving={isSaving} className="mt-4" />
         ) : (
           <div className="space-y-3">
-            {filteredNearby.map((person) => {
+            {sortedNearby.map((person) => {
               const profile = person.profiles;
               const settings = person.visibility_settings?.[0];
               const starter = getConversationStarter(profile?.interests);
               const isExpanded = expandedCards.has(person.id);
+              const sparkScore = connectionScores.get(person.id);
+              const distanceFt = person.distance != null ? Math.round(person.distance * 30) : null;
 
               return (
                 <MobileCard
                   key={person.id}
                   variant="default"
-                  className="space-y-3"
+                  className="space-y-3 relative"
                 >
                   <div className="flex items-start gap-3">
-                    {/* Avatar */}
-                    <div className="w-14 h-14 rounded-full bg-primary/10 border border-border flex items-center justify-center flex-shrink-0">
-                      <span className="text-lg font-semibold text-primary">
-                        {getInitials(profile?.display_name || "?")}
-                      </span>
+                    {/* Avatar + Distance */}
+                    <div className="flex flex-col items-center gap-1 flex-shrink-0">
+                      <div className="w-14 h-14 rounded-full bg-primary/10 border border-border flex items-center justify-center">
+                        <span className="text-lg font-semibold text-primary">
+                          {getInitials(profile?.display_name || "?")}
+                        </span>
+                      </div>
+                      {distanceFt != null && (
+                        <span className="text-[10px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">
+                          ~{distanceFt}ft
+                        </span>
+                      )}
                     </div>
 
                     {/* Info */}
@@ -361,16 +382,28 @@ export default function Nearby() {
                     </div>
                   )}
 
-                  {/* Metadata Row */}
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                    {settings?.show_relation && person.relation_to_couple && (
-                      <span className="flex items-center gap-1">
-                        <Users className="w-3 h-3" />
-                        {person.relation_to_couple.replace(/_/g, " ")}
-                      </span>
-                    )}
-                    {settings?.show_table && person.table_number && (
-                      <span>Table {person.table_number}</span>
+                  {/* Metadata Row + Spark Score */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                      {settings?.show_relation && person.relation_to_couple && (
+                        <span className="flex items-center gap-1">
+                          <Users className="w-3 h-3" />
+                          {person.relation_to_couple.replace(/_/g, " ")}
+                        </span>
+                      )}
+                      {settings?.show_table && person.table_number && (
+                        <span>Table {person.table_number}</span>
+                      )}
+                    </div>
+                    {sparkScore && (
+                      <div
+                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold text-white shadow-sm"
+                        style={{ backgroundColor: sparkScore.color }}
+                        title={`Spark Score: ${sparkScore.score}`}
+                      >
+                        <Zap className="w-3 h-3" />
+                        <span>{sparkScore.score}</span>
+                      </div>
                     )}
                   </div>
 
