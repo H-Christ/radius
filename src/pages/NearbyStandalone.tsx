@@ -176,11 +176,11 @@ export default function NearbyStandalone() {
                 </div>
               )}
             </div>
-            <p className="text-sm text-muted-foreground mt-0.5">
+            <p className="text-sm text-foreground/70 mt-0.5 drop-shadow-sm">
               Discover people around you
             </p>
           </div>
-          <div className="flex items-center gap-1.5 text-success text-xs font-medium bg-success/10 px-2 py-1 rounded-full">
+          <div className="flex items-center gap-1.5 text-success text-xs font-semibold bg-white/90 border border-success/20 px-2.5 py-1 rounded-full shadow-sm">
             <Shield className="w-3 h-3" />
             <span>Protected</span>
           </div>
@@ -291,7 +291,7 @@ export default function NearbyStandalone() {
 
             {/* See Who's at Your Events */}
             <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+              <h2 className="text-sm font-semibold text-foreground/70 uppercase tracking-wider drop-shadow-sm">
                 See Who's at Your Events
               </h2>
 

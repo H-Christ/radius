@@ -150,7 +150,7 @@ export default function Auth() {
             <Shield className="w-10 h-10 text-primary" />
           </div>
           <h1 className="text-5xl font-bold font-serif text-brand mb-2">Radius</h1>
-          <p className="text-muted-foreground">
+          <p className="text-foreground/70 drop-shadow-sm">
             Connect instantly at your next event
           </p>
         </div>
@@ -287,7 +287,7 @@ export default function Auth() {
 
         {/* Privacy Note */}
         <div className="mt-auto pt-8 text-center animate-fade-up stagger-3">
-          <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="inline-flex items-center gap-1.5 text-xs text-foreground/60 drop-shadow-sm">
             <Shield className="w-3 h-3" />
             <span>Consent-first · Data ephemeral · Event-scoped</span>
           </div>

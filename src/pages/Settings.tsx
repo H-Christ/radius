@@ -34,7 +34,7 @@ export default function Settings() {
       <div className="px-5 py-6 space-y-6 max-w-lg mx-auto">
         <div className="space-y-2">
           <h1 className="text-2xl font-semibold text-foreground">Settings</h1>
-          <p className="text-muted-foreground">
+          <p className="text-foreground/70 drop-shadow-sm">
             Manage your account and preferences
           </p>
         </div>
@@ -42,7 +42,7 @@ export default function Settings() {
         <div className="space-y-6">
           {settingsGroups.map((group) => (
             <div key={group.title} className="space-y-3">
-              <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide px-1">
+              <h2 className="text-sm font-medium text-foreground/70 uppercase tracking-wide px-1 drop-shadow-sm">
                 {group.title}
               </h2>
               <MobileCard className="divide-y divide-border">

@@ -35,13 +35,13 @@ export default function Index() {
           <h1 className="text-5xl font-normal text-brand font-serif">
             Radius
           </h1>
-          <p className="text-muted-foreground text-base leading-relaxed px-4">
+          <p className="text-foreground/70 text-base leading-relaxed px-4 drop-shadow-sm">
             Consent-first proximity networking for events
           </p>
         </div>
 
         {/* Trust Badges */}
-        <div className="flex items-center justify-center gap-4 flex-wrap text-xs text-muted-foreground animate-fade-up stagger-1">
+        <div className="flex items-center justify-center gap-4 flex-wrap text-xs animate-fade-up stagger-1">
           <div className="flex items-center gap-1.5 bg-white/25 text-white px-3 py-1.5 rounded-full">
             <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
             <span className="font-semibold text-sm tracking-wide">Event-scoped</span>

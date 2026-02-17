@@ -187,7 +187,7 @@ export default function Events() {
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-bold font-display">Events</h1>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="text-sm text-foreground/70 mt-1 drop-shadow-sm">
               Check in to discover nearby attendees
             </p>
           </div>
@@ -272,7 +272,7 @@ export default function Events() {
 
         {/* Events List */}
         <div className="space-y-3">
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+          <h2 className="text-sm font-semibold text-foreground/70 uppercase tracking-wider drop-shadow-sm">
             Your Events
           </h2>
 
