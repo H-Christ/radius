@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { Home, QrCode, Users, Shield, Settings } from "lucide-react";
+import { Home, QrCode, Users, Heart } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -13,8 +13,7 @@ const navItems: NavItem[] = [
   { path: "/", icon: Home, label: "Home" },
   { path: "/events", icon: QrCode, label: "Events" },
   { path: "/nearby", icon: Users, label: "Nearby", matchPattern: /\/event\/.*\/nearby/ },
-  { path: "/privacy", icon: Shield, label: "Privacy" },
-  { path: "/settings", icon: Settings, label: "Settings" },
+  { path: "/saved", icon: Heart, label: "Saved" },
 ];
 
 export function BottomNav() {

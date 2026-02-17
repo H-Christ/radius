@@ -23,7 +23,14 @@ type Panel = null | "profile" | "notifications" | "appearance" | "help";
 
 export default function Settings() {
   const navigate = useNavigate();
-  const [panel, setPanel] = useState<Panel>(null);
+  // Support deep-linking via ?panel=profile etc (from hamburger menu)
+  const initialPanel = (() => {
+    const params = new URLSearchParams(window.location.search);
+    const p = params.get("panel");
+    if (p === "profile" || p === "notifications" || p === "appearance" || p === "help") return p;
+    return null;
+  })();
+  const [panel, setPanel] = useState<Panel>(initialPanel);
   const [signingOut, setSigningOut] = useState(false);
 
   const handleSignOut = async () => {
@@ -344,7 +351,7 @@ function HelpPanel() {
     },
     {
       q: "How do I connect with someone?",
-      a: "When you see someone interesting in the Nearby view, tap their profile card and hit 'Save Contact.' They'll appear in your saved connections for that event.",
+      a: "When you see someone interesting in the Nearby view, tap their profile card and hit 'Save Info.' They'll be added to your Saved People library, accessible from the bottom bar. From there you can view their full profile, interests, and tap through to their social links to connect after the event.",
     },
     {
       q: "Can I use Radius without an event?",
