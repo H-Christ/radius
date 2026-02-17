@@ -82,8 +82,8 @@ export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
               className="cursor-pointer active:scale-[0.98] transition-transform"
             >
               <div className="flex items-start gap-3">
-                {/* Avatar + Distance */}
-                <div className="flex flex-col items-center gap-1 flex-shrink-0">
+                {/* Avatar + Distance + Meter */}
+                <div className="flex flex-col items-center gap-1.5 flex-shrink-0">
                   <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
                     <span className="text-sm font-semibold text-primary">
                       {person.profiles.display_name
@@ -94,9 +94,31 @@ export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
                     </span>
                   </div>
                   {distanceFt != null && (
-                    <span className="text-[9px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">
-                      ~{distanceFt}ft
-                    </span>
+                    <div className="flex flex-col items-center gap-1">
+                      <span className="text-xs font-bold text-muted-foreground">
+                        ~{distanceFt}ft
+                      </span>
+                      {/* Distance meter: 30 thin bars */}
+                      <div className="flex gap-[1.5px]">
+                        {Array.from({ length: 30 }, (_, i) => {
+                          const lit = i < distanceFt;
+                          const t = i / 29;
+                          const hue = 130 - 130 * t; // green(close) → red(far)
+                          return (
+                            <div
+                              key={i}
+                              className="w-[2px] h-3 rounded-full"
+                              style={{
+                                backgroundColor: lit
+                                  ? `hsl(${hue}, 75%, 50%)`
+                                  : `hsl(var(--muted))`,
+                                opacity: lit ? 1 : 0.3,
+                              }}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
                   )}
                 </div>
 
