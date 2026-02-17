@@ -9,11 +9,12 @@ import { toast } from "sonner";
 import { getUserFriendlyError } from "@/lib/errorHandler";
 import { useProximity } from "@/hooks/use-proximity";
 import { ProximityTimer } from "@/components/ProximityTimer";
-import { getSimulatedNearbyParticipants, TEST_EVENT } from "@/data/simulatedNearby";
+import { getSimulatedNearbyParticipants, TEST_EVENT, SIMULATED_PROFILES } from "@/data/simulatedNearby";
 import { NearbyRadar } from "@/components/nearby/NearbyRadar";
 import { ViewToggle } from "@/components/nearby/ViewToggle";
 import { SocialIcons } from "@/components/nearby/SocialIcons";
 import { ExpandedProfileCard } from "@/components/nearby/ExpandedProfileCard";
+import { SparkConnectionSection } from "@/components/nearby/SparkConnectionSection";
 import { RadarFilters, RADAR_FILTERS } from "@/components/nearby/RadarFilters";
 import { SharedIntentBanner } from "@/components/nearby/SharedIntentBanner";
 import { useConnectionScores, hasSharedIntent } from "@/hooks/use-connection-scores";
@@ -377,6 +378,14 @@ export default function Nearby() {
                   {isExpanded && profile?.bio_sections && (
                     <ExpandedProfileCard sections={profile.bio_sections} />
                   )}
+
+                  {/* Spark Connection */}
+                  {isExpanded && (() => {
+                    const simProfile = SIMULATED_PROFILES[person.user_id];
+                    return simProfile?.sparkConnection ? (
+                      <SparkConnectionSection connectionReason={simProfile.sparkConnection} />
+                    ) : null;
+                  })()}
 
                   {/* Intent Badge */}
                   {profile?.intent && (
