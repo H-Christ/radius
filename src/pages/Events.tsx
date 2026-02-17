@@ -155,18 +155,25 @@ export default function Events() {
         {/* Turn on Radius — pinned to top */}
         <button
           onClick={() => navigate("/nearby")}
-          className="w-full group relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary to-accent p-[1px] active:scale-[0.98] transition-transform touch-target"
+          className="w-full group relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary via-accent to-primary p-[1px] active:scale-[0.98] transition-transform touch-target shadow-glow animate-glow-pulse"
         >
-          <div className="relative flex items-center justify-center gap-3 rounded-[15px] bg-gradient-to-r from-primary to-accent px-6 py-4">
+          <div className="relative flex items-center justify-center gap-3 rounded-[15px] bg-gradient-to-r from-primary to-accent px-6 py-4 overflow-hidden">
+            {/* Shimmer effect */}
+            <div className="absolute inset-0 z-10 pointer-events-none">
+              <div className="absolute inset-y-0 w-32 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-20 animate-shimmer" style={{ animationDuration: '4s' }} />
+            </div>
+
+            {/* Animated radar pulse bg */}
             <div className="absolute inset-0 opacity-20">
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-primary-foreground/30 animate-ping" style={{ animationDuration: '3s' }} />
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full border border-primary-foreground/20 animate-ping" style={{ animationDuration: '2s', animationDelay: '0.5s' }} />
             </div>
-            <div className="relative flex items-center gap-1">
+            
+            <div className="relative z-20 flex items-center gap-1">
               <Radar className="w-6 h-6 text-primary-foreground" />
               <UserRound className="w-5 h-5 text-primary-foreground -ml-1.5" />
             </div>
-            <span className="relative text-base font-semibold text-primary-foreground tracking-wide">
+            <span className="relative z-20 text-base font-semibold text-primary-foreground tracking-wide">
               Turn on Radius
             </span>
           </div>
