@@ -7,28 +7,52 @@ export interface ProfileSection {
   icon?: "briefcase" | "link" | "star" | "message" | "zap";
 }
 
+// UUID mapping for simulated users
+const USER_IDS = {
+  1: "00000000-0000-4000-a000-000000000001",
+  2: "00000000-0000-4000-a000-000000000002",
+  3: "00000000-0000-4000-a000-000000000003",
+  4: "00000000-0000-4000-a000-000000000004",
+  5: "00000000-0000-4000-a000-000000000005",
+  6: "00000000-0000-4000-a000-000000000006",
+  7: "00000000-0000-4000-a000-000000000007",
+  8: "00000000-0000-4000-a000-000000000008",
+  9: "00000000-0000-4000-a000-000000000009",
+  10: "00000000-0000-4000-a000-000000000010",
+  11: "00000000-0000-4000-a000-000000000011",
+  12: "00000000-0000-4000-a000-000000000012",
+  13: "00000000-0000-4000-a000-000000000013",
+  14: "00000000-0000-4000-a000-000000000014",
+  15: "00000000-0000-4000-a000-000000000015",
+  16: "00000000-0000-4000-a000-000000000016",
+  17: "00000000-0000-4000-a000-000000000017",
+  18: "00000000-0000-4000-a000-000000000018",
+  19: "00000000-0000-4000-a000-000000000019",
+  20: "00000000-0000-4000-a000-000000000020",
+} as const;
+
 // 20 simulated nearby users for testing the WED026 event
 export const SIMULATED_NEARBY_USERS: RadarBlip[] = [
-  { id: "user-1", name: "Sarah Chen", initials: "SC", angle: 45, distance: 0.4, status: "normal", timeRemaining: 98 },
-  { id: "user-2", name: "Marcus Johnson", initials: "MJ", angle: 120, distance: 0.7, status: "normal", timeRemaining: 115 },
-  { id: "user-3", name: "Emily Rodriguez", initials: "ER", angle: 200, distance: 0.3, status: "warning", timeRemaining: 45 },
-  { id: "user-4", name: "David Kim", initials: "DK", angle: 280, distance: 0.6, status: "normal", timeRemaining: 102 },
-  { id: "user-5", name: "Priya Patel", initials: "PP", angle: 330, distance: 0.5, status: "critical", timeRemaining: 15 },
-  { id: "user-6", name: "James Wilson", initials: "JW", angle: 90, distance: 0.85, status: "normal", timeRemaining: 88 },
-  { id: "user-7", name: "Aisha Mohammed", initials: "AM", angle: 160, distance: 0.25, status: "normal", timeRemaining: 120 },
-  { id: "user-8", name: "Michael Torres", initials: "MT", angle: 15, distance: 0.55, status: "normal", timeRemaining: 95 },
-  { id: "user-9", name: "Jessica Liu", initials: "JL", angle: 75, distance: 0.35, status: "warning", timeRemaining: 52 },
-  { id: "user-10", name: "Robert Anderson", initials: "RA", angle: 135, distance: 0.8, status: "normal", timeRemaining: 110 },
-  { id: "user-11", name: "Sofia Martinez", initials: "SM", angle: 225, distance: 0.45, status: "normal", timeRemaining: 78 },
-  { id: "user-12", name: "William Brown", initials: "WB", angle: 270, distance: 0.65, status: "warning", timeRemaining: 38 },
-  { id: "user-13", name: "Olivia Taylor", initials: "OT", angle: 310, distance: 0.5, status: "normal", timeRemaining: 105 },
-  { id: "user-14", name: "Daniel Lee", initials: "DL", angle: 350, distance: 0.3, status: "normal", timeRemaining: 112 },
-  { id: "user-15", name: "Emma White", initials: "EW", angle: 60, distance: 0.75, status: "critical", timeRemaining: 22 },
-  { id: "user-16", name: "Christopher Davis", initials: "CD", angle: 180, distance: 0.4, status: "normal", timeRemaining: 90 },
-  { id: "user-17", name: "Ava Thompson", initials: "AT", angle: 240, distance: 0.55, status: "normal", timeRemaining: 85 },
-  { id: "user-18", name: "Benjamin Garcia", initials: "BG", angle: 300, distance: 0.7, status: "warning", timeRemaining: 55 },
-  { id: "user-19", name: "Mia Jackson", initials: "MJ", angle: 30, distance: 0.2, status: "normal", timeRemaining: 118 },
-  { id: "user-20", name: "Alexander Wright", initials: "AW", angle: 150, distance: 0.9, status: "normal", timeRemaining: 72 },
+  { id: USER_IDS[1], name: "Sarah Chen", initials: "SC", angle: 45, distance: 0.4, status: "normal", timeRemaining: 98 },
+  { id: USER_IDS[2], name: "Marcus Johnson", initials: "MJ", angle: 120, distance: 0.7, status: "normal", timeRemaining: 115 },
+  { id: USER_IDS[3], name: "Emily Rodriguez", initials: "ER", angle: 200, distance: 0.3, status: "warning", timeRemaining: 45 },
+  { id: USER_IDS[4], name: "David Kim", initials: "DK", angle: 280, distance: 0.6, status: "normal", timeRemaining: 102 },
+  { id: USER_IDS[5], name: "Priya Patel", initials: "PP", angle: 330, distance: 0.5, status: "critical", timeRemaining: 15 },
+  { id: USER_IDS[6], name: "James Wilson", initials: "JW", angle: 90, distance: 0.85, status: "normal", timeRemaining: 88 },
+  { id: USER_IDS[7], name: "Aisha Mohammed", initials: "AM", angle: 160, distance: 0.25, status: "normal", timeRemaining: 120 },
+  { id: USER_IDS[8], name: "Michael Torres", initials: "MT", angle: 15, distance: 0.55, status: "normal", timeRemaining: 95 },
+  { id: USER_IDS[9], name: "Jessica Liu", initials: "JL", angle: 75, distance: 0.35, status: "warning", timeRemaining: 52 },
+  { id: USER_IDS[10], name: "Robert Anderson", initials: "RA", angle: 135, distance: 0.8, status: "normal", timeRemaining: 110 },
+  { id: USER_IDS[11], name: "Sofia Martinez", initials: "SM", angle: 225, distance: 0.45, status: "normal", timeRemaining: 78 },
+  { id: USER_IDS[12], name: "William Brown", initials: "WB", angle: 270, distance: 0.65, status: "warning", timeRemaining: 38 },
+  { id: USER_IDS[13], name: "Olivia Taylor", initials: "OT", angle: 310, distance: 0.5, status: "normal", timeRemaining: 105 },
+  { id: USER_IDS[14], name: "Daniel Lee", initials: "DL", angle: 350, distance: 0.3, status: "normal", timeRemaining: 112 },
+  { id: USER_IDS[15], name: "Emma White", initials: "EW", angle: 60, distance: 0.75, status: "critical", timeRemaining: 22 },
+  { id: USER_IDS[16], name: "Christopher Davis", initials: "CD", angle: 180, distance: 0.4, status: "normal", timeRemaining: 90 },
+  { id: USER_IDS[17], name: "Ava Thompson", initials: "AT", angle: 240, distance: 0.55, status: "normal", timeRemaining: 85 },
+  { id: USER_IDS[18], name: "Benjamin Garcia", initials: "BG", angle: 300, distance: 0.7, status: "warning", timeRemaining: 55 },
+  { id: USER_IDS[19], name: "Mia Jackson", initials: "MJ", angle: 30, distance: 0.2, status: "normal", timeRemaining: 118 },
+  { id: USER_IDS[20], name: "Alexander Wright", initials: "AW", angle: 150, distance: 0.9, status: "normal", timeRemaining: 72 },
 ];
 
 // Extended profile data for the radar detail view - 20 profiles
@@ -44,7 +68,7 @@ export const SIMULATED_PROFILES: Record<string, {
   intent?: string;
   socialLinks?: { platform: "linkedin" | "instagram"; url: string }[];
 }> = {
-  "user-1": {
+  [USER_IDS[1]]: {
     displayName: "Sarah Chen",
     phoneticName: "SAH-rah CHEN",
     shortBio: "Wedding planner & travel enthusiast. Love finding hidden gems!",
@@ -64,7 +88,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "instagram", url: "https://instagram.com/sarahchen" },
     ],
   },
-  "user-2": {
+  [USER_IDS[2]]: {
     displayName: "Marcus Johnson",
     shortBio: "Tech entrepreneur, jazz lover, amateur chef",
     expandedBio: "Marcus co-founded a fintech startup that helps small businesses manage cash flow.",
@@ -82,7 +106,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "linkedin", url: "https://linkedin.com/in/marcusjohnson" },
     ],
   },
-  "user-3": {
+  [USER_IDS[3]]: {
     displayName: "Emily Rodriguez",
     phoneticName: "EM-uh-lee",
     shortBio: "Interior designer with a passion for sustainable living",
@@ -101,7 +125,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "instagram", url: "https://instagram.com/emilydesigns" },
     ],
   },
-  "user-4": {
+  [USER_IDS[4]]: {
     displayName: "David Kim",
     shortBio: "Software engineer by day, rock climber by weekend",
     expandedBio: "David is a senior engineer at a well-known robotics company where he works on computer vision systems.",
@@ -120,7 +144,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "instagram", url: "https://instagram.com/davidclimbs" },
     ],
   },
-  "user-5": {
+  [USER_IDS[5]]: {
     displayName: "Priya Patel",
     phoneticName: "PREE-yah puh-TEL",
     shortBio: "Medical resident, yoga instructor, bookworm",
@@ -139,7 +163,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "instagram", url: "https://instagram.com/priyapatel" },
     ],
   },
-   "user-6": {
+  [USER_IDS[6]]: {
     displayName: "James Wilson",
     shortBio: "Financial analyst with a secret love for karaoke",
     expandedBio: "James works in private equity and genuinely enjoys building spreadsheet models on weekends.",
@@ -157,7 +181,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "linkedin", url: "https://linkedin.com/in/jameswilson" },
     ],
   },
-  "user-7": {
+  [USER_IDS[7]]: {
     displayName: "Aisha Mohammed",
     phoneticName: "eye-EE-sha",
     shortBio: "Documentary filmmaker exploring human connections",
@@ -177,7 +201,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "instagram", url: "https://instagram.com/aishafilms" },
     ],
   },
-  "user-8": {
+  [USER_IDS[8]]: {
     displayName: "Michael Torres",
     shortBio: "Chef and food blogger, always hunting for the best tacos",
     expandedBio: "Michael is a sous chef at a Michelin-starred restaurant and runs a popular food blog.",
@@ -195,7 +219,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "instagram", url: "https://instagram.com/cheftorres" },
     ],
   },
-  "user-9": {
+  [USER_IDS[9]]: {
     displayName: "Jessica Liu",
     shortBio: "Architect who loves building LEGO in spare time",
     expandedBio: "Jessica is a licensed architect at a firm known for sustainable urban housing.",
@@ -214,7 +238,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "instagram", url: "https://instagram.com/jessbuilds" },
     ],
   },
-  "user-10": {
+  [USER_IDS[10]]: {
     displayName: "Robert Anderson",
     phoneticName: "ROB-ert",
     shortBio: "Retired teacher, now full-time gardener and grandpa",
@@ -230,7 +254,7 @@ export const SIMULATED_PROFILES: Record<string, {
     relation: "Family",
     tableNumber: "1",
   },
-  "user-11": {
+  [USER_IDS[11]]: {
     displayName: "Sofia Martinez",
     phoneticName: "so-FEE-ah",
     shortBio: "Dance instructor and event coordinator extraordinaire",
@@ -249,7 +273,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "instagram", url: "https://instagram.com/sofiadances" },
     ],
   },
-  "user-12": {
+  [USER_IDS[12]]: {
     displayName: "William Brown",
     shortBio: "Marketing exec who dreams of sailing around the world",
     expandedBio: "William heads marketing at a consumer goods company but dreams of circumnavigating the globe by sailboat.",
@@ -267,7 +291,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "linkedin", url: "https://linkedin.com/in/williambrown" },
     ],
   },
-  "user-13": {
+  [USER_IDS[13]]: {
     displayName: "Olivia Taylor",
     shortBio: "Pediatric nurse with an infectious smile",
     expandedBio: "Olivia works in the NICU at a children's hospital, caring for premature and critically ill newborns.",
@@ -285,7 +309,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "instagram", url: "https://instagram.com/oliviataylor" },
     ],
   },
-  "user-14": {
+  [USER_IDS[14]]: {
     displayName: "Daniel Lee",
     shortBio: "Startup founder, coffee addict, amateur astronomer",
     expandedBio: "Daniel founded a company that builds AI tools for small business accounting.",
@@ -304,7 +328,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "instagram", url: "https://instagram.com/danielstars" },
     ],
   },
-  "user-15": {
+  [USER_IDS[15]]: {
     displayName: "Emma White",
     shortBio: "Fashion designer turning vintage into modern art",
     expandedBio: "Emma runs a sustainable fashion label that upcycles vintage textiles into contemporary pieces.",
@@ -322,7 +346,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "instagram", url: "https://instagram.com/emmawhite" },
     ],
   },
-  "user-16": {
+  [USER_IDS[16]]: {
     displayName: "Christopher Davis",
     shortBio: "Former athlete now coaching youth basketball",
     expandedBio: "Christopher played Division I basketball in college and briefly pursued a professional career overseas.",
@@ -340,7 +364,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "linkedin", url: "https://linkedin.com/in/christopherdavis" },
     ],
   },
-  "user-17": {
+  [USER_IDS[17]]: {
     displayName: "Ava Thompson",
     phoneticName: "AY-vah",
     shortBio: "Environmental scientist saving one reef at a time",
@@ -360,7 +384,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "instagram", url: "https://instagram.com/avareefs" },
     ],
   },
-  "user-18": {
+  [USER_IDS[18]]: {
     displayName: "Benjamin Garcia",
     shortBio: "Music producer and vinyl collector since age 12",
     expandedBio: "Benjamin is an independent music producer who has worked with emerging artists across genres.",
@@ -375,7 +399,7 @@ export const SIMULATED_PROFILES: Record<string, {
     relation: "Mutual Friend",
     tableNumber: "9",
   },
-  "user-19": {
+  [USER_IDS[19]]: {
     displayName: "Mia Jackson",
     shortBio: "Book editor who finished 100 novels last year",
     expandedBio: "Mia is a senior editor at a publishing house where she specializes in literary fiction and debut novels.",
@@ -393,7 +417,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "instagram", url: "https://instagram.com/miareads" },
     ],
   },
-  "user-20": {
+  [USER_IDS[20]]: {
     displayName: "Alexander Wright",
     shortBio: "Pilot who has visited 47 countries and counting",
     expandedBio: "Alexander is a commercial airline pilot who has turned his career into a lifestyle.",

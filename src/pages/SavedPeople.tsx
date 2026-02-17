@@ -36,9 +36,9 @@ export default function SavedPeople() {
 
   // For demo, also show some simulated saved contacts
   const demoContacts: SavedContact[] = [
-    { id: "demo-1", saved_user_id: "user-1", display_name: "Sarah Chen", short_bio: "Wedding planner & travel enthusiast", interests: ["Travel", "Photography", "Cooking"], intent: "Networking", event_id: "demo", created_at: new Date().toISOString() },
-    { id: "demo-2", saved_user_id: "user-7", display_name: "Aisha Mohammed", short_bio: "Documentary filmmaker exploring human connections", interests: ["Movies", "Photography", "Art"], intent: "Looking for Collaborators", event_id: "demo", created_at: new Date().toISOString() },
-    { id: "demo-3", saved_user_id: "user-4", display_name: "David Kim", short_bio: "Software engineer by day, rock climber by weekend", interests: ["Tech", "Fitness", "Rock Climbing"], intent: "Making Friends", event_id: "demo", created_at: new Date().toISOString() },
+    { id: "demo-1", saved_user_id: "00000000-0000-4000-a000-000000000001", display_name: "Sarah Chen", short_bio: "Wedding planner & travel enthusiast", interests: ["Travel", "Photography", "Cooking"], intent: "Networking", event_id: "demo", created_at: new Date().toISOString() },
+    { id: "demo-2", saved_user_id: "00000000-0000-4000-a000-000000000007", display_name: "Aisha Mohammed", short_bio: "Documentary filmmaker exploring human connections", interests: ["Movies", "Photography", "Art"], intent: "Looking for Collaborators", event_id: "demo", created_at: new Date().toISOString() },
+    { id: "demo-3", saved_user_id: "00000000-0000-4000-a000-000000000004", display_name: "David Kim", short_bio: "Software engineer by day, rock climber by weekend", interests: ["Tech", "Fitness", "Rock Climbing"], intent: "Making Friends", event_id: "demo", created_at: new Date().toISOString() },
   ];
 
   useEffect(() => {
