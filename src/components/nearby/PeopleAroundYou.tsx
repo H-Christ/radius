@@ -84,20 +84,20 @@ export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
               <div className="flex items-stretch">
                 {/* Vertical distance meter — left edge */}
                 {distanceFt != null && (
-                  <div className="flex flex-col-reverse gap-[1px] py-1.5 px-[3px] w-[7px] flex-shrink-0">
+                  <div className="flex flex-col-reverse gap-[1.5px] py-2 px-[4px] w-[10px] flex-shrink-0">
                     {Array.from({ length: 30 }, (_, i) => {
-                      const lit = i < distanceFt;
+                      const barsLit = 30 - distanceFt;
+                      const lit = i < barsLit;
                       const t = i / 29;
-                      const hue = 130 - 130 * t;
                       return (
                         <div
                           key={i}
-                          className="flex-1 rounded-[1px] min-h-[1.5px]"
+                          className="flex-1 rounded-[1px] min-h-[2px]"
                           style={{
                             backgroundColor: lit
-                              ? `hsl(${hue}, 65%, 55%)`
+                              ? `hsl(${270 + t * 30}, ${55 + t * 15}%, ${65 + t * 10}%)`
                               : `hsl(var(--muted))`,
-                            opacity: lit ? 0.85 : 0.2,
+                            opacity: lit ? 0.9 : 0.15,
                           }}
                         />
                       );
