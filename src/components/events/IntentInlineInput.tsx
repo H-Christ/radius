@@ -16,10 +16,11 @@ const ROTATING_SUGGESTIONS = [
 
 interface IntentInlineInputProps {
   initialValue?: string;
+  eventId?: string;
   className?: string;
 }
 
-export function IntentInlineInput({ initialValue = "", className }: IntentInlineInputProps) {
+export function IntentInlineInput({ initialValue = "", eventId, className }: IntentInlineInputProps) {
   const [value, setValue] = useState(initialValue);
   const [saving, setSaving] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
@@ -46,12 +47,23 @@ export function IntentInlineInput({ initialValue = "", className }: IntentInline
       if (!user) return;
 
       const sanitized = intent.trim().slice(0, 120);
-      const { error } = await supabase
-        .from("profiles")
-        .update({ intent: sanitized || null, updated_at: new Date().toISOString() })
-        .eq("id", user.id);
 
-      if (error) throw error;
+      if (eventId) {
+        // Save per-event intent to event_participants
+        const { error } = await supabase
+          .from("event_participants")
+          .update({ intent: sanitized || null, updated_at: new Date().toISOString() })
+          .eq("event_id", eventId)
+          .eq("user_id", user.id);
+        if (error) throw error;
+      } else {
+        // Save global intent to profiles
+        const { error } = await supabase
+          .from("profiles")
+          .update({ intent: sanitized || null, updated_at: new Date().toISOString() })
+          .eq("id", user.id);
+        if (error) throw error;
+      }
     } catch {
       toast.error("Couldn't save intent");
     } finally {
