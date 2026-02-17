@@ -15,9 +15,14 @@ export default function Index() {
       <div className="px-5 py-6 space-y-8 max-w-lg mx-auto">
         {/* Hero Section */}
         <div className="text-center space-y-4 pt-6 animate-fade-up">
-          <div className="relative inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/15 mb-2 shadow-[0_0_25px_8px_hsl(var(--primary)/0.3)] animate-[pulse_3s_ease-in-out_infinite]">
-            <Shield className="w-10 h-10 text-primary absolute" />
-            <UserRound className="w-4 h-4 text-primary relative top-[1px]" />
+          <div className="relative inline-flex items-center justify-center w-20 h-20 mb-2 animate-[pulse_3s_ease-in-out_infinite]">
+            {/* Warm glow behind */}
+            <div className="absolute inset-0 rounded-full bg-[hsl(35_80%_60%)] opacity-30 blur-xl scale-125" />
+            <div className="absolute inset-0 rounded-full bg-[hsl(201_89%_40%)] opacity-20 blur-lg" />
+            {/* Ring */}
+            <div className="absolute inset-0 rounded-full border-2 border-white/40 shadow-[0_0_30px_10px_hsl(35_80%_60%/0.25),inset_0_0_15px_hsl(201_89%_50%/0.15)]" />
+            <Shield className="w-10 h-10 text-white/90 absolute drop-shadow-[0_0_6px_hsl(201_89%_50%/0.6)]" />
+            <UserRound className="w-4 h-4 text-white/90 relative top-[1px] drop-shadow-[0_0_4px_hsl(201_89%_50%/0.5)]" />
           </div>
           <h1 className="text-5xl font-normal text-brand font-serif">
             Radius
