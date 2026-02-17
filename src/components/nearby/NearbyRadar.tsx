@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { SocialIcons } from "./SocialIcons";
 import { ConnectivityScale } from "./ConnectivityScale";
 import { ConnectionScore, hasSharedIntent } from "@/hooks/use-connection-scores";
-import { Target, Sparkles } from "lucide-react";
+import { Target, Sparkles, Bookmark, BookmarkCheck } from "lucide-react";
 
 type BlipStatus = "normal" | "warning" | "critical";
 
@@ -24,6 +24,9 @@ interface NearbyRadarProps {
   currentUserIntent?: string;
   onBlipClick?: (participant: any) => void;
   highlightBlipId?: string | null;
+  onSaveContact?: (participant: any) => void;
+  isSaved?: (userId: string) => boolean;
+  isSaving?: (userId: string) => boolean;
   className?: string;
 }
 
@@ -50,7 +53,7 @@ function getInitials(name: string): string {
     .slice(0, 2);
 }
 
-export function NearbyRadar({ participants, connectionScores, currentUserIntent = "Networking with founders", onBlipClick, highlightBlipId, className = "" }: NearbyRadarProps) {
+export function NearbyRadar({ participants, connectionScores, currentUserIntent = "Networking with founders", onBlipClick, highlightBlipId, onSaveContact, isSaved, isSaving, className = "" }: NearbyRadarProps) {
   const [sweepAngle, setSweepAngle] = useState(0);
   const [highlightedBlips, setHighlightedBlips] = useState<Set<string>>(new Set());
   const [selectedBlip, setSelectedBlip] = useState<RadarBlip | null>(null);
@@ -407,6 +410,31 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
                   </span>
                 </p>
               </div>
+            )}
+
+            {/* Save Info Button */}
+            {onSaveContact && (
+              <button
+                onClick={() => onSaveContact((selectedBlip as any).participant)}
+                disabled={isSaving?.((selectedBlip as any).participant?.user_id)}
+                className={`w-full flex items-center justify-center gap-1.5 text-xs font-medium rounded-lg py-2.5 mt-2 transition-all active:scale-[0.98] ${
+                  isSaved?.((selectedBlip as any).participant?.user_id)
+                    ? "text-primary bg-primary/15 border border-primary/20"
+                    : "text-muted-foreground bg-muted hover:bg-muted/80"
+                }`}
+              >
+                {isSaved?.((selectedBlip as any).participant?.user_id) ? (
+                  <>
+                    <BookmarkCheck className="w-3.5 h-3.5" />
+                    <span>Saved</span>
+                  </>
+                ) : (
+                  <>
+                    <Bookmark className="w-3.5 h-3.5" />
+                    <span>{isSaving?.((selectedBlip as any).participant?.user_id) ? "Saving…" : "Save Info"}</span>
+                  </>
+                )}
+              </button>
             )}
           </motion.div>
         )}
