@@ -5,7 +5,7 @@ import { MobileButton } from "@/components/ui/MobileButton";
 import { MobileInput } from "@/components/ui/MobileInput";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { Chip } from "@/components/ui/Chip";
-import { QrCode, Calendar, MapPin, Users, Search, Plus, LogOut } from "lucide-react";
+import { QrCode, Calendar, MapPin, Users, Search, Plus, LogOut, Radar, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { IntentInlineInput } from "@/components/events/IntentInlineInput";
 import { toast } from "sonner";
@@ -152,6 +152,26 @@ export default function Events() {
   return (
     <MobileLayout>
       <div className="px-5 py-6 space-y-5 max-w-lg mx-auto">
+        {/* Turn on Radius — pinned to top */}
+        <button
+          onClick={() => navigate("/nearby")}
+          className="w-full group relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary to-accent p-[1px] active:scale-[0.98] transition-transform touch-target"
+        >
+          <div className="relative flex items-center justify-center gap-3 rounded-[15px] bg-gradient-to-r from-primary to-accent px-6 py-4">
+            <div className="absolute inset-0 opacity-20">
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-primary-foreground/30 animate-ping" style={{ animationDuration: '3s' }} />
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full border border-primary-foreground/20 animate-ping" style={{ animationDuration: '2s', animationDelay: '0.5s' }} />
+            </div>
+            <div className="relative flex items-center gap-1">
+              <Radar className="w-6 h-6 text-primary-foreground" />
+              <UserRound className="w-5 h-5 text-primary-foreground -ml-1.5" />
+            </div>
+            <span className="relative text-base font-semibold text-primary-foreground tracking-wide">
+              Turn on Radius
+            </span>
+          </div>
+        </button>
+
         {/* Header */}
         <div className="flex items-start justify-between">
           <div>
@@ -226,17 +246,6 @@ export default function Events() {
             </MobileButton>
           )}
         </MobileCard>
-
-        {/* Turn on Radius */}
-        <MobileButton
-          variant="accent"
-          size="md"
-          className="w-full"
-          onClick={() => navigate("/nearby")}
-        >
-          <Users className="w-5 h-5" />
-          Turn on Radius
-        </MobileButton>
 
         {/* Search */}
         <div className="relative">
