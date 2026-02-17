@@ -63,7 +63,7 @@ export function BentoValueGrid() {
               Meet the right people,
               <span className="text-primary block">without the awkward.</span>
             </h3>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-[11px] text-white/90 font-medium leading-relaxed drop-shadow-sm">
               No more wandering rooms hoping for conversation. See who's nearby and break the ice naturally.
             </p>
           </div>
