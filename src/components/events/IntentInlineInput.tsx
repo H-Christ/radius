@@ -100,7 +100,7 @@ export function IntentInlineInput({ initialValue = "", eventId, className }: Int
       {!value && (
         <span
           className={cn(
-            "absolute left-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground/50 pointer-events-none select-none",
+            "absolute left-9 top-1/2 -translate-y-1/2 text-sm text-muted-foreground/70 pointer-events-none select-none",
             "transition-opacity duration-300",
             fadingOut ? "opacity-0" : "opacity-100"
           )}

@@ -22,7 +22,7 @@ export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
   if (!radiusOn) {
     return (
       <div className="space-y-3">
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+        <h2 className="text-sm font-semibold text-foreground/70 uppercase tracking-wider drop-shadow-sm">
           People Around You
         </h2>
         <MobileCard className="text-center py-8">
@@ -40,7 +40,7 @@ export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+          <h2 className="text-sm font-semibold text-foreground/70 uppercase tracking-wider drop-shadow-sm">
             People Around You
           </h2>
           <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/5 border border-primary/10">

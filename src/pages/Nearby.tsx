@@ -218,11 +218,11 @@ export default function Nearby() {
               <Radio className="w-5 h-5 text-primary" />
               <h1 className="text-xl font-semibold text-foreground">Nearby</h1>
             </div>
-            <p className="text-sm text-muted-foreground mt-0.5 truncate">
+            <p className="text-sm text-foreground/70 mt-0.5 truncate drop-shadow-sm">
               {event?.name || "Discovering attendees..."}
             </p>
           </div>
-          <div className="flex items-center gap-1.5 text-success text-xs font-medium bg-success/10 px-2 py-1 rounded-full">
+          <div className="flex items-center gap-1.5 text-success text-xs font-semibold bg-white/90 border border-success/20 px-2.5 py-1 rounded-full shadow-sm">
             <Shield className="w-3 h-3" />
             <span>Protected</span>
           </div>
