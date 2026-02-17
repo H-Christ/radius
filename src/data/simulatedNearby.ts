@@ -41,6 +41,7 @@ export const SIMULATED_PROFILES: Record<string, {
   interests: string[];
   relation: string;
   tableNumber?: string;
+  intent?: string;
   socialLinks?: { platform: "linkedin" | "instagram"; url: string }[];
 }> = {
   "user-1": {
@@ -55,6 +56,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What's the best hole-in-the-wall restaurant you've ever found?\"", icon: "message" },
     ],
     interests: ["Travel", "Photography", "Cooking", "Wine Tasting", "Hiking"],
+    intent: "Networking",
     relation: "Bride's Side",
     tableNumber: "3",
     socialLinks: [
@@ -73,6 +75,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What's the secret to great brisket?\" or ask about his favorite Miles Davis record.", icon: "message" },
     ],
     interests: ["Tech", "Music", "Cooking", "Jazz", "Entrepreneurship"],
+    intent: "Find a Technical CTO",
     relation: "Groom's Side",
     tableNumber: "5",
     socialLinks: [
@@ -91,6 +94,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"I love this venue's design — what stands out to you as a designer?\"", icon: "message" },
     ],
     interests: ["Art", "Nature", "Reading", "Sustainability", "Design"],
+    intent: "Looking for Collaborators",
     relation: "Mutual Friend",
     tableNumber: "3",
     socialLinks: [
@@ -108,6 +112,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What's the most challenging climb you've done?\" or ask about his keyboard builds.", icon: "message" },
     ],
     interests: ["Tech", "Fitness", "Gaming", "Rock Climbing", "Keyboards"],
+    intent: "Making Friends",
     relation: "Colleague",
     tableNumber: "7",
     socialLinks: [
@@ -127,6 +132,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { label: "Good opener", value: "\"What are you reading right now?\" — she always has a thoughtful recommendation ready.", icon: "message" },
     ],
     interests: ["Reading", "Fitness", "Travel", "Yoga", "Medicine"],
+    intent: "Learning & Mentorship",
     relation: "Bride's Side",
     tableNumber: "2",
     socialLinks: [
@@ -437,6 +443,7 @@ export function getSimulatedNearbyParticipants() {
         interests: profile?.interests || [],
         photo_url: null,
         social_links: profile?.socialLinks || null,
+        intent: profile?.intent || null,
       },
       visibility_settings: [{
         show_full_name: true,

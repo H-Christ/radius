@@ -395,6 +395,7 @@ export type Database = {
           display_name: string
           first_name: string | null
           id: string
+          intent: string | null
           interests: string[] | null
           phonetic_name: string | null
           photo_url: string | null
@@ -406,6 +407,7 @@ export type Database = {
           display_name: string
           first_name?: string | null
           id: string
+          intent?: string | null
           interests?: string[] | null
           phonetic_name?: string | null
           photo_url?: string | null
@@ -417,6 +419,7 @@ export type Database = {
           display_name?: string
           first_name?: string | null
           id?: string
+          intent?: string | null
           interests?: string[] | null
           phonetic_name?: string | null
           photo_url?: string | null

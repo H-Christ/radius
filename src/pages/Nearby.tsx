@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { Chip } from "@/components/ui/Chip";
-import { ArrowLeft, Radio, Users, Shield, Sparkles, Timer, FlaskConical, ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowLeft, Radio, Users, Shield, Sparkles, Timer, FlaskConical, ChevronDown, ChevronUp, Target } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getUserFriendlyError } from "@/lib/errorHandler";
@@ -152,7 +152,7 @@ export default function Nearby() {
         participants.map(async (participant) => {
           const { data: profile } = await supabase
             .from("profiles")
-            .select("display_name, phonetic_name, short_bio, interests, photo_url")
+            .select("display_name, phonetic_name, short_bio, interests, photo_url, intent")
             .eq("id", participant.user_id)
             .maybeSingle();
           
@@ -363,6 +363,16 @@ export default function Nearby() {
                   {/* Expanded Bio */}
                   {isExpanded && profile?.bio_sections && (
                     <ExpandedProfileCard sections={profile.bio_sections} />
+                  )}
+
+                  {/* Intent Badge */}
+                  {profile?.intent && (
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/5 border border-primary/10">
+                      <Target className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                      <span className="text-sm font-semibold text-foreground">
+                        {profile.intent}
+                      </span>
+                    </div>
                   )}
 
                   {/* Conversation Starter */}

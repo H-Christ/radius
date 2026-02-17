@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { SocialIcons } from "./SocialIcons";
 import { ConnectivityScale } from "./ConnectivityScale";
 import { ConnectionScore } from "@/hooks/use-connection-scores";
+import { Target, Sparkles } from "lucide-react";
 
 type BlipStatus = "normal" | "warning" | "critical";
 
@@ -310,24 +311,30 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
       <AnimatePresence>
         {selectedBlip && (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 20 }}
-            className="absolute bottom-4 left-4 right-4 bg-card border border-border rounded-xl p-4 shadow-lg z-10"
+            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            transition={{ type: "spring", damping: 25, stiffness: 300 }}
+            className="absolute bottom-4 left-4 right-4 rounded-2xl p-5 shadow-xl z-10 border border-white/10"
+            style={{
+              background: "hsl(var(--card) / 0.85)",
+              backdropFilter: "blur(20px) saturate(1.4)",
+              WebkitBackdropFilter: "blur(20px) saturate(1.4)",
+            }}
           >
             <button
               onClick={() => setSelectedBlip(null)}
-              className="absolute top-2 right-2 text-muted-foreground hover:text-foreground"
+              className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-full bg-muted/50 text-muted-foreground hover:text-foreground transition-colors"
             >
               ×
             </button>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 mb-3">
               <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
                 <span className="text-lg font-bold text-primary">{selectedBlip.initials}</span>
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2">
-                  <h4 className="font-semibold">{selectedBlip.name}</h4>
+                  <h4 className="font-semibold text-foreground">{selectedBlip.name}</h4>
                   <SocialIcons links={selectedBlip.socialLinks} />
                 </div>
                 <p className="text-xs text-muted-foreground">
@@ -335,6 +342,29 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
                 </p>
               </div>
             </div>
+
+            {/* Intent */}
+            {(selectedBlip as any).participant?.profiles?.intent && (
+              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/5 border border-primary/10 mb-2">
+                <Target className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                <span className="text-sm font-semibold text-foreground">
+                  {(selectedBlip as any).participant.profiles.intent}
+                </span>
+              </div>
+            )}
+
+            {/* Conversation Starter from interests */}
+            {(selectedBlip as any).participant?.profiles?.interests?.length > 0 && (
+              <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-muted/40">
+                <Sparkles className="w-3.5 h-3.5 text-primary flex-shrink-0 mt-0.5" />
+                <p className="text-xs text-muted-foreground">
+                  Ask about their love of{" "}
+                  <span className="text-foreground font-medium">
+                    {(selectedBlip as any).participant.profiles.interests[0]}
+                  </span>
+                </p>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

@@ -8,6 +8,7 @@ import { MobileToggle } from "@/components/ui/MobileToggle";
 import { Chip } from "@/components/ui/Chip";
 import { ProfileImportButtons } from "@/components/checkin/ProfileImportButtons";
 import { SocialLinksToggle } from "@/components/checkin/SocialLinksToggle";
+import { IntentSelector } from "@/components/checkin/IntentSelector";
 import { ArrowLeft, ArrowRight, Shield, Check, Camera, Volume2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -44,6 +45,7 @@ export default function CheckIn() {
   const [relation, setRelation] = useState("");
   const [tableNumber, setTableNumber] = useState("");
   const [interests, setInterests] = useState<string[]>([]);
+  const [intent, setIntent] = useState("");
 
   // Privacy state
   const [showFullName, setShowFullName] = useState(true);
@@ -86,6 +88,7 @@ export default function CheckIn() {
         setPhoneticName(profileResult.data.phonetic_name || "");
         setShortBio(profileResult.data.short_bio || "");
         setInterests(profileResult.data.interests || []);
+        setIntent((profileResult.data as any).intent || "");
       }
     } catch (error) {
       toast.error(getUserFriendlyError(error));
@@ -118,6 +121,7 @@ export default function CheckIn() {
           phonetic_name: phoneticName,
           short_bio: shortBio,
           interests: interests,
+          intent: intent.trim() || null,
           updated_at: new Date().toISOString(),
         });
 
@@ -283,6 +287,9 @@ export default function CheckIn() {
                 ))}
               </div>
             </div>
+
+            {/* Intent Selection */}
+            <IntentSelector value={intent} onChange={setIntent} />
           </div>
         );
 
