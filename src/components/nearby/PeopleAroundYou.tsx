@@ -39,12 +39,20 @@ export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-          People Around You
-        </h2>
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+            People Around You
+          </h2>
+          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/5 border border-primary/10">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary"></span>
+            </span>
+            <span className="text-[10px] font-bold text-primary uppercase tracking-widest animate-pulse">Scanning</span>
+          </div>
+        </div>
         <Chip variant="primary" size="sm">
           <span className="flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
             {people.length} nearby
           </span>
         </Chip>

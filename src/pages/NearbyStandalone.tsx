@@ -125,8 +125,17 @@ export default function NearbyStandalone() {
           </button>
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <Radio className="w-5 h-5 text-primary" />
+              <Radio className={`w-5 h-5 ${radiusOn ? "text-primary animate-pulse" : "text-primary"}`} />
               <h1 className="text-xl font-semibold text-foreground">Radius</h1>
+              {radiusOn && (
+                <div className="flex items-center gap-1.5 ml-1">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                  </span>
+                  <span className="text-[10px] font-medium text-primary uppercase tracking-wider animate-pulse">Scanning</span>
+                </div>
+              )}
             </div>
             <p className="text-sm text-muted-foreground mt-0.5">
               Discover people around you
@@ -153,6 +162,12 @@ export default function NearbyStandalone() {
                 : "bg-charcoal animate-glow-pulse"
             }`}
           >
+            {/* Active state pulse ring */}
+            {radiusOn && (
+              <div className="absolute inset-0 z-0 pointer-events-none">
+                <div className="absolute inset-0 bg-primary/5 animate-pulse" />
+              </div>
+            )}
             <div className={`relative flex items-center justify-center gap-2.5 rounded-full px-6 py-3 overflow-hidden ${
               radiusOn ? "bg-white" : "bg-charcoal"
             }`}>
@@ -192,15 +207,43 @@ export default function NearbyStandalone() {
         {viewMode === "radar" ? (
           <div className="space-y-4">
             <RadarFilters activeFilters={activeFilters} onToggle={toggleFilter} />
-            <NearbyRadar
-              participants={filteredNearby}
-              connectionScores={new Map()}
-              highlightBlipId={null}
-              onSaveContact={() => {}}
-              isSaved={() => false}
-              isSaving={() => false}
-              className="mt-2"
-            />
+            {radiusOn ? (
+              <div className="space-y-4 animate-fade-in">
+                <div className="flex items-center justify-between px-1">
+                  <div className="flex items-center gap-2">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                    </span>
+                    <span className="text-xs font-bold text-primary uppercase tracking-widest animate-pulse">Live Scan Active</span>
+                  </div>
+                  <Chip variant="muted" size="sm">
+                    {filteredNearby.length} Detected
+                  </Chip>
+                </div>
+                <NearbyRadar
+                  participants={filteredNearby}
+                  connectionScores={new Map()}
+                  highlightBlipId={null}
+                  onSaveContact={() => {}}
+                  isSaved={() => false}
+                  isSaving={() => false}
+                  className="mt-2"
+                />
+              </div>
+            ) : (
+              <MobileCard className="text-center py-12 flex flex-col items-center justify-center space-y-4">
+                <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
+                  <Radar className="w-8 h-8 text-muted-foreground" />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="font-semibold text-lg">Radar Disabled</h3>
+                  <p className="text-sm text-muted-foreground max-w-[240px] mx-auto">
+                    Turn on Radius to see a live map of people around you
+                  </p>
+                </div>
+              </MobileCard>
+            )}
           </div>
         ) : (
           <div className="space-y-6">
