@@ -67,6 +67,7 @@ export const SIMULATED_PROFILES: Record<string, {
   tableNumber?: string;
   intent?: string;
   socialLinks?: { platform: "linkedin" | "instagram"; url: string }[];
+  sparkConnection?: string;
 }> = {
   [USER_IDS[1]]: {
     displayName: "Sarah Chen",
@@ -87,6 +88,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "linkedin", url: "https://linkedin.com/in/sarahchen" },
       { platform: "instagram", url: "https://instagram.com/sarahchen" },
     ],
+    sparkConnection: "You both share a deep love for travel photography and discovering hidden culinary gems — Sarah's 500+ restaurant list could complement your travel plans perfectly.",
   },
   [USER_IDS[2]]: {
     displayName: "Marcus Johnson",
@@ -105,6 +107,7 @@ export const SIMULATED_PROFILES: Record<string, {
     socialLinks: [
       { platform: "linkedin", url: "https://linkedin.com/in/marcusjohnson" },
     ],
+    sparkConnection: "Both of you are passionate about entrepreneurship and tech — Marcus is actively seeking a technical co-founder, which aligns with your networking goals.",
   },
   [USER_IDS[3]]: {
     displayName: "Emily Rodriguez",
@@ -124,6 +127,7 @@ export const SIMULATED_PROFILES: Record<string, {
     socialLinks: [
       { platform: "instagram", url: "https://instagram.com/emilydesigns" },
     ],
+    sparkConnection: "You share a mutual passion for sustainability and design — Emily's expertise in biophilic spaces could spark an exciting creative collaboration.",
   },
   [USER_IDS[4]]: {
     displayName: "David Kim",
@@ -143,6 +147,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "linkedin", url: "https://linkedin.com/in/davidkim" },
       { platform: "instagram", url: "https://instagram.com/davidclimbs" },
     ],
+    sparkConnection: "You're both in tech and share a love for pushing physical limits — David's computer vision work and outdoor adventures make for fascinating crossover conversations.",
   },
   [USER_IDS[5]]: {
     displayName: "Priya Patel",
@@ -162,6 +167,7 @@ export const SIMULATED_PROFILES: Record<string, {
     socialLinks: [
       { platform: "instagram", url: "https://instagram.com/priyapatel" },
     ],
+    sparkConnection: "You both value personal growth and learning — Priya's mentorship mindset and her 60-books-a-year habit means she's always discovering insights worth sharing.",
   },
   [USER_IDS[6]]: {
     displayName: "James Wilson",
@@ -180,6 +186,7 @@ export const SIMULATED_PROFILES: Record<string, {
     socialLinks: [
       { platform: "linkedin", url: "https://linkedin.com/in/jameswilson" },
     ],
+    sparkConnection: "James brings infectious energy to every room — if you're looking for someone to make any gathering more fun, he's your guy for karaoke and sports debates.",
   },
   [USER_IDS[7]]: {
     displayName: "Aisha Mohammed",
@@ -200,6 +207,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "linkedin", url: "https://linkedin.com/in/aishamohammed" },
       { platform: "instagram", url: "https://instagram.com/aishafilms" },
     ],
+    sparkConnection: "You both thrive on storytelling and creative collaboration — Aisha's documentary work and her gift for asking great questions make her an ideal creative partner.",
   },
   [USER_IDS[8]]: {
     displayName: "Michael Torres",
@@ -218,6 +226,7 @@ export const SIMULATED_PROFILES: Record<string, {
     socialLinks: [
       { platform: "instagram", url: "https://instagram.com/cheftorres" },
     ],
+    sparkConnection: "You both love culinary adventures and travel — Michael's global food knowledge and fermentation experiments would make for an unforgettable meal together.",
   },
   [USER_IDS[9]]: {
     displayName: "Jessica Liu",
@@ -237,6 +246,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "linkedin", url: "https://linkedin.com/in/jessicaliu" },
       { platform: "instagram", url: "https://instagram.com/jessbuilds" },
     ],
+    sparkConnection: "You both appreciate the intersection of art and engineering — Jessica's architectural eye and playful LEGO builds suggest a kindred creative spirit.",
   },
   [USER_IDS[10]]: {
     displayName: "Robert Anderson",
@@ -253,6 +263,7 @@ export const SIMULATED_PROFILES: Record<string, {
     intent: "Just vibing ✌️",
     relation: "Family",
     tableNumber: "1",
+    sparkConnection: "Robert's encyclopedic knowledge of history and gardening offers a grounding perspective — a conversation with him is a masterclass in patience and curiosity.",
   },
   [USER_IDS[11]]: {
     displayName: "Sofia Martinez",
@@ -272,6 +283,7 @@ export const SIMULATED_PROFILES: Record<string, {
     socialLinks: [
       { platform: "instagram", url: "https://instagram.com/sofiadances" },
     ],
+    sparkConnection: "You both value human connection through movement — Sofia's warmth and expertise in dance make her the perfect person to break the ice with anyone.",
   },
   [USER_IDS[12]]: {
     displayName: "William Brown",
@@ -290,6 +302,7 @@ export const SIMULATED_PROFILES: Record<string, {
     socialLinks: [
       { platform: "linkedin", url: "https://linkedin.com/in/williambrown" },
     ],
+    sparkConnection: "You share a networking mindset and love of travel — William's sailing adventures and movie expertise make him a compelling conversation partner with broad interests.",
   },
   [USER_IDS[13]]: {
     displayName: "Olivia Taylor",
@@ -308,6 +321,7 @@ export const SIMULATED_PROFILES: Record<string, {
     socialLinks: [
       { platform: "instagram", url: "https://instagram.com/oliviataylor" },
     ],
+    sparkConnection: "Olivia's warmth and humor make her instantly approachable — her passion for baking and gardening reveals a nurturing spirit that draws people in naturally.",
   },
   [USER_IDS[14]]: {
     displayName: "Daniel Lee",
@@ -327,6 +341,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "linkedin", url: "https://linkedin.com/in/daniellee" },
       { platform: "instagram", url: "https://instagram.com/danielstars" },
     ],
+    sparkConnection: "You're both founders navigating the startup journey — Daniel's experience pivoting twice and his love for astronomy offer unique perspectives on resilience and wonder.",
   },
   [USER_IDS[15]]: {
     displayName: "Emma White",
@@ -345,6 +360,7 @@ export const SIMULATED_PROFILES: Record<string, {
     socialLinks: [
       { platform: "instagram", url: "https://instagram.com/emmawhite" },
     ],
+    sparkConnection: "You both champion sustainability and creative expression — Emma's ability to find beauty in forgotten materials mirrors a shared philosophy about giving things new life.",
   },
   [USER_IDS[16]]: {
     displayName: "Christopher Davis",
@@ -363,6 +379,7 @@ export const SIMULATED_PROFILES: Record<string, {
     socialLinks: [
       { platform: "linkedin", url: "https://linkedin.com/in/christopherdavis" },
     ],
+    sparkConnection: "You both believe in mentorship and developing potential in others — Christopher's coaching philosophy and passion for character development align with your growth mindset.",
   },
   [USER_IDS[17]]: {
     displayName: "Ava Thompson",
@@ -383,6 +400,7 @@ export const SIMULATED_PROFILES: Record<string, {
       { platform: "linkedin", url: "https://linkedin.com/in/avathompson" },
       { platform: "instagram", url: "https://instagram.com/avareefs" },
     ],
+    sparkConnection: "You share a deep love for nature and photography — Ava's underwater world and conservation work offer a perspective that will expand how you see the planet.",
   },
   [USER_IDS[18]]: {
     displayName: "Benjamin Garcia",
@@ -398,6 +416,7 @@ export const SIMULATED_PROFILES: Record<string, {
     intent: "Looking for Collaborators",
     relation: "Mutual Friend",
     tableNumber: "9",
+    sparkConnection: "You both live for creative collaboration — Benjamin's deep musical roots and community teaching work suggest a kindred spirit who builds bridges through art.",
   },
   [USER_IDS[19]]: {
     displayName: "Mia Jackson",
@@ -416,6 +435,7 @@ export const SIMULATED_PROFILES: Record<string, {
     socialLinks: [
       { platform: "instagram", url: "https://instagram.com/miareads" },
     ],
+    sparkConnection: "Mia's superpower is matching people with the perfect book — her editorial instincts and love of storytelling make every conversation feel personally curated.",
   },
   [USER_IDS[20]]: {
     displayName: "Alexander Wright",
@@ -431,6 +451,7 @@ export const SIMULATED_PROFILES: Record<string, {
     intent: "Just vibing ✌️",
     relation: "Family",
     tableNumber: "1",
+    sparkConnection: "You both love exploring the world and giving back — Alexander's volunteer flying program and global perspective make him someone whose stories will genuinely inspire you.",
   },
 };
 
