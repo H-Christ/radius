@@ -47,23 +47,18 @@ export function HamburgerMenu() {
       {/* Hamburger button */}
       <button
         onClick={() => setOpen((v) => !v)}
-        className="group relative w-10 h-10 flex items-center justify-center rounded-xl bg-white/80 backdrop-blur-md border border-border/50 shadow-sm transition-all hover:bg-white/95 active:scale-95"
+        className="group relative w-8 h-8 flex items-center justify-center transition-all active:scale-95"
         aria-label={open ? "Close menu" : "Open menu"}
       >
-        <div className="flex flex-col items-center justify-center gap-[5px] w-5 transition-all">
+        <div className="flex flex-col items-center justify-center gap-[6px] w-5 transition-all">
           <span
-            className={`block h-[2px] w-5 bg-foreground rounded-full transition-all duration-300 origin-center ${
-              open ? "rotate-45 translate-y-[7px]" : "group-hover:w-4"
+            className={`block h-[2px] w-5 bg-foreground/70 rounded-full transition-all duration-300 origin-center ${
+              open ? "rotate-45 translate-y-[8px]" : "group-hover:rotate-45 group-hover:translate-y-[8px]"
             }`}
           />
           <span
-            className={`block h-[2px] w-5 bg-foreground rounded-full transition-all duration-300 ${
-              open ? "opacity-0 scale-0" : "group-hover:w-5"
-            }`}
-          />
-          <span
-            className={`block h-[2px] w-5 bg-foreground rounded-full transition-all duration-300 origin-center ${
-              open ? "-rotate-45 -translate-y-[7px]" : "group-hover:w-3"
+            className={`block h-[2px] w-5 bg-foreground/70 rounded-full transition-all duration-300 origin-center ${
+              open ? "-rotate-45 -translate-y-[0px]" : "group-hover:-rotate-45 group-hover:-translate-y-[0px]"
             }`}
           />
         </div>
