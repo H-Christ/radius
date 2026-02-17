@@ -244,9 +244,10 @@ export function hasSharedIntent(userIntent?: string, targetIntent?: string): boo
  */
 export function scoreToColor(score: number): string {
   const t = Math.max(0, Math.min(1, score / 100));
-  const hue = 210 + (145 - 210) * t; // 210 → 145
-  const sat = 80 + (70 - 80) * t; // 80 → 70
-  const light = 55 + (45 - 55) * t; // 55 → 45
+  // Red (0) → Amber (50) → Green (100) for clear visual distinction
+  const hue = 0 + 130 * t; // 0 (red) → 65 (amber) → 130 (green)
+  const sat = 75 + 15 * t; // 75% → 90%
+  const light = 50 + 5 * t; // 50% → 55%
   return `hsl(${Math.round(hue)}, ${Math.round(sat)}%, ${Math.round(light)}%)`;
 }
 
