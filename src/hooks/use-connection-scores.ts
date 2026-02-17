@@ -139,10 +139,44 @@ export interface ConnectionScore {
   color: string; // hsl color from blue to green
 }
 
+// Intent similarity — fuzzy keyword matching for networking goals
+const INTENT_KEYWORDS: Record<string, string[]> = {
+  networking: ["networking", "connections", "connect", "network", "meet people"],
+  collaboration: ["collaborat", "partner", "co-found", "build together", "team up"],
+  mentorship: ["mentor", "learn", "teach", "coach", "guidance", "advise"],
+  hiring: ["hire", "recruit", "cto", "technical", "talent", "job", "career"],
+  friendship: ["friend", "vibe", "hang", "chill", "fun", "social"],
+  business: ["business", "startup", "founder", "invest", "entrepreneur"],
+};
+
+function intentSimilarity(userIntent?: string, targetIntent?: string): number {
+  if (!userIntent || !targetIntent) return 0;
+  const uLower = userIntent.toLowerCase();
+  const tLower = targetIntent.toLowerCase();
+
+  // Exact match bonus
+  if (uLower === tLower) return 1.0;
+
+  // Keyword category matching
+  let userCategories = new Set<string>();
+  let targetCategories = new Set<string>();
+  for (const [cat, keywords] of Object.entries(INTENT_KEYWORDS)) {
+    if (keywords.some(k => uLower.includes(k))) userCategories.add(cat);
+    if (keywords.some(k => tLower.includes(k))) targetCategories.add(cat);
+  }
+
+  // Jaccard on categories
+  if (userCategories.size === 0 && targetCategories.size === 0) return 0.2; // both have intents but unknown
+  const intersection = [...userCategories].filter(c => targetCategories.has(c)).length;
+  const union = new Set([...userCategories, ...targetCategories]).size;
+  return union === 0 ? 0.2 : intersection / union;
+}
+
 /**
  * Compute connection score:
- * - 40% personality trait similarity (Big Five proxy)
- * - 35% interest overlap (dating-app style)  
+ * - 35% personality trait similarity (Big Five proxy)
+ * - 25% interest overlap (dating-app style)  
+ * - 15% intent alignment (goal-based matching)
  * - 15% social circle affinity (relational matching)
  * - 10% diversity bonus (complementary skills spark conversation)
  */
@@ -150,7 +184,9 @@ function computeScore(
   userInterests: string[],
   targetInterests: string[],
   targetRelation: string,
-  seed?: number
+  seed?: number,
+  userIntent?: string,
+  targetIntent?: string,
 ): number {
   const userTraits = inferTraits(userInterests);
   const targetTraits = inferTraits(targetInterests);
@@ -158,6 +194,7 @@ function computeScore(
   const personalitySim = traitSimilarity(userTraits, targetTraits); // 0-1
   const interestSim = interestOverlap(userInterests, targetInterests); // 0-1
   const relationAffinity = RELATION_AFFINITY[targetRelation.toLowerCase()] ?? 0.5;
+  const intentSim = intentSimilarity(userIntent, targetIntent); // 0-1
 
   // Diversity bonus: complementary traits create interesting conversations
   const dims = ["openness", "extraversion", "conscientiousness", "agreeableness"] as const;
@@ -168,8 +205,9 @@ function computeScore(
   }
 
   const raw =
-    personalitySim * 0.40 +
-    interestSim * 0.35 +
+    personalitySim * 0.35 +
+    interestSim * 0.25 +
+    intentSim * 0.15 +
     relationAffinity * 0.15 +
     complementary * 0.10;
 
@@ -177,12 +215,19 @@ function computeScore(
 
   // Apply deterministic per-person variation so demo shows a visible spread
   if (seed !== undefined) {
-    // Simple hash-based spread: push some scores higher and some lower
-    const variation = ((seed * 7 + 13) % 60) - 30; // range -30 to +29
+    const variation = ((seed * 7 + 13) % 60) - 30;
     score = Math.min(100, Math.max(5, score + variation));
   }
 
   return Math.round(score);
+}
+
+/**
+ * Check if two intents are in the same category (shared intent).
+ */
+export function hasSharedIntent(userIntent?: string, targetIntent?: string): boolean {
+  if (!userIntent || !targetIntent) return false;
+  return intentSimilarity(userIntent, targetIntent) >= 0.5;
 }
 
 /**
@@ -207,13 +252,15 @@ export function scoreToColor(score: number): string {
  */
 export function useConnectionScores(
   participants: any[],
-  currentUserInterests?: string[]
+  currentUserInterests?: string[],
+  currentUserIntent?: string,
 ): Map<string, ConnectionScore> {
   return useMemo(() => {
     // Default "you" profile for demo — well-rounded interests
     const userInterests = currentUserInterests ?? [
       "Tech", "Music", "Travel", "Cooking", "Photography"
     ];
+    const userIntent = currentUserIntent ?? "Networking with founders";
 
     const scores = new Map<string, ConnectionScore>();
 
@@ -221,7 +268,8 @@ export function useConnectionScores(
       const p = participants[i];
       const targetInterests: string[] = p.profiles?.interests ?? [];
       const relation: string = p.relation_to_couple ?? "other";
-      const score = computeScore(userInterests, targetInterests, relation, i);
+      const targetIntent: string | undefined = p.profiles?.intent;
+      const score = computeScore(userInterests, targetInterests, relation, i, userIntent, targetIntent);
 
       scores.set(p.id, {
         participantId: p.id,
@@ -231,5 +279,5 @@ export function useConnectionScores(
     }
 
     return scores;
-  }, [participants, currentUserInterests]);
+  }, [participants, currentUserInterests, currentUserIntent]);
 }

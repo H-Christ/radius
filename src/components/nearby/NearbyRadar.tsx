@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SocialIcons } from "./SocialIcons";
 import { ConnectivityScale } from "./ConnectivityScale";
-import { ConnectionScore } from "@/hooks/use-connection-scores";
+import { ConnectionScore, hasSharedIntent } from "@/hooks/use-connection-scores";
 import { Target, Sparkles } from "lucide-react";
 
 type BlipStatus = "normal" | "warning" | "critical";
@@ -21,6 +21,7 @@ type RadarBlip = {
 interface NearbyRadarProps {
   participants: any[];
   connectionScores?: Map<string, ConnectionScore>;
+  currentUserIntent?: string;
   onBlipClick?: (participant: any) => void;
   className?: string;
 }
@@ -48,7 +49,7 @@ function getInitials(name: string): string {
     .slice(0, 2);
 }
 
-export function NearbyRadar({ participants, connectionScores, onBlipClick, className = "" }: NearbyRadarProps) {
+export function NearbyRadar({ participants, connectionScores, currentUserIntent = "Networking with founders", onBlipClick, className = "" }: NearbyRadarProps) {
   const [sweepAngle, setSweepAngle] = useState(0);
   const [highlightedBlips, setHighlightedBlips] = useState<Set<string>>(new Set());
   const [selectedBlip, setSelectedBlip] = useState<RadarBlip | null>(null);
@@ -237,6 +238,8 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
           <AnimatePresence>
             {blipPositions.map((blip) => {
               const score = getBlipScore(blip.id);
+              const participant = (blip as any).participant;
+              const isIntentMatch = hasSharedIntent(currentUserIntent, participant?.profiles?.intent);
               // Higher spark = bigger pulse, faster animation, more opacity
               const pulseMaxR = 3 + (score / 100) * 4; // 3-7
               const pulseDuration = 3 - (score / 100) * 1.5; // 3s (low) → 1.5s (high)
@@ -252,6 +255,24 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
                 style={{ cursor: "pointer" }}
                 onClick={() => handleBlipClick(blip)}
               >
+                {/* Shared intent ring — dashed golden ring for intent matches */}
+                {isIntentMatch && (
+                  <motion.circle
+                    cx={blip.x}
+                    cy={blip.y}
+                    r={dotRadius + 2.5}
+                    fill="none"
+                    stroke="hsl(45, 90%, 55%)"
+                    strokeWidth={0.5}
+                    strokeDasharray="1.5 1"
+                    animate={{
+                      r: [dotRadius + 2.5, dotRadius + 4, dotRadius + 2.5],
+                      opacity: [0.7, 0.3, 0.7],
+                    }}
+                    transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                  />
+                )}
+
                 {/* Pulse ring — intensity scales with Spark score */}
                 <motion.circle
                   cx={blip.x}
@@ -279,6 +300,20 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
                   }}
                   transition={{ duration: 0.5 }}
                 />
+
+                {/* Intent match icon — small target icon */}
+                {isIntentMatch && (
+                  <motion.text
+                    x={blip.x + dotRadius + 1.5}
+                    y={blip.y + 1}
+                    fontSize="3"
+                    fill="hsl(45, 90%, 55%)"
+                    animate={{ opacity: [1, 0.5, 1] }}
+                    transition={{ duration: 1.5, repeat: Infinity }}
+                  >
+                    ◎
+                  </motion.text>
+                )}
 
                 {/* Initials label */}
                 <text
@@ -345,11 +380,24 @@ export function NearbyRadar({ participants, connectionScores, onBlipClick, class
 
             {/* Intent */}
             {(selectedBlip as any).participant?.profiles?.intent && (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary/5 border border-primary/10 mb-2">
-                <Target className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+              <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border ${
+                hasSharedIntent(currentUserIntent, (selectedBlip as any).participant.profiles.intent)
+                  ? "bg-amber-500/10 border-amber-500/20"
+                  : "bg-primary/5 border-primary/10"
+              }`}>
+                <Target className={`w-3.5 h-3.5 flex-shrink-0 ${
+                  hasSharedIntent(currentUserIntent, (selectedBlip as any).participant.profiles.intent)
+                    ? "text-amber-500"
+                    : "text-primary"
+                }`} />
                 <span className="text-sm font-semibold text-foreground">
                   {(selectedBlip as any).participant.profiles.intent}
                 </span>
+                {hasSharedIntent(currentUserIntent, (selectedBlip as any).participant.profiles.intent) && (
+                  <span className="ml-auto text-[10px] font-bold text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded-full">
+                    SHARED
+                  </span>
+                )}
               </div>
             )}
 
