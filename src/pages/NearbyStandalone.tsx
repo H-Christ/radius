@@ -1,11 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { MobileButton } from "@/components/ui/MobileButton";
-import { Users, MapPin, Calendar } from "lucide-react";
+import { Chip } from "@/components/ui/Chip";
+import { Users, MapPin, Calendar, Radio, ArrowLeft, Shield } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { ViewToggle } from "@/components/nearby/ViewToggle";
+import { NearbyRadar } from "@/components/nearby/NearbyRadar";
+import { RadarFilters, RADAR_FILTERS } from "@/components/nearby/RadarFilters";
+import { getSimulatedNearbyParticipants } from "@/data/simulatedNearby";
 
 interface CheckedInEvent {
   id: string;
@@ -18,6 +23,32 @@ export default function NearbyStandalone() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [checkedInEvents, setCheckedInEvents] = useState<CheckedInEvent[]>([]);
+  const [viewMode, setViewMode] = useState<"list" | "radar">("list");
+  const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
+
+  // Simulated nearby people for radar view when no event context
+  const simulatedNearby = useMemo(() => getSimulatedNearbyParticipants(), []);
+
+  const filteredNearby = useMemo(() => {
+    if (activeFilters.size === 0) return simulatedNearby;
+    const matchInterests = new Set<string>();
+    RADAR_FILTERS.forEach(f => {
+      if (activeFilters.has(f.id)) f.matchInterests.forEach(i => matchInterests.add(i.toLowerCase()));
+    });
+    return simulatedNearby.filter(person => {
+      const interests: string[] = person.profiles?.interests || [];
+      return interests.some(i => matchInterests.has(i.toLowerCase()));
+    });
+  }, [simulatedNearby, activeFilters]);
+
+  const toggleFilter = (filterId: string) => {
+    setActiveFilters(prev => {
+      const next = new Set(prev);
+      if (next.has(filterId)) next.delete(filterId);
+      else next.add(filterId);
+      return next;
+    });
+  };
 
   useEffect(() => {
     fetchCheckedInEvents();
@@ -32,7 +63,6 @@ export default function NearbyStandalone() {
         return;
       }
 
-      // Get events the user is checked into (checked_in_at is not null)
       const { data: participants, error: participantsError } = await supabase
         .from("event_participants")
         .select(`
@@ -49,7 +79,6 @@ export default function NearbyStandalone() {
       if (participantsError) throw participantsError;
 
       if (participants && participants.length > 0) {
-        // Get nearby counts for each event
         const eventsWithCounts: CheckedInEvent[] = [];
         
         for (const p of participants) {
@@ -83,55 +112,101 @@ export default function NearbyStandalone() {
 
   return (
     <MobileLayout>
-      <div className="px-4 py-6 space-y-6">
-        <div className="space-y-2">
-          <h1 className="text-2xl font-bold text-foreground">Nearby</h1>
-          <p className="text-muted-foreground">
-            See who's at your events
-          </p>
+      <div className="px-5 py-6 space-y-5 max-w-lg mx-auto">
+        {/* Header */}
+        <div className="flex items-start gap-4">
+          <button
+            onClick={() => navigate("/events")}
+            className="w-10 h-10 flex items-center justify-center rounded-lg bg-muted active:scale-95 transition-transform touch-target flex-shrink-0"
+          >
+            <ArrowLeft className="w-5 h-5 text-foreground" />
+          </button>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <Radio className="w-5 h-5 text-primary" />
+              <h1 className="text-xl font-semibold text-foreground">Radius</h1>
+            </div>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              Discover people around you
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 text-success text-xs font-medium bg-success/10 px-2 py-1 rounded-full">
+            <Shield className="w-3 h-3" />
+            <span>Protected</span>
+          </div>
         </div>
 
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        {/* View Toggle */}
+        <div className="flex justify-center">
+          <ViewToggle view={viewMode} onViewChange={setViewMode} />
+        </div>
+
+        {/* Radar or List View */}
+        {viewMode === "radar" ? (
+          <div className="space-y-4">
+            <RadarFilters activeFilters={activeFilters} onToggle={toggleFilter} />
+            <NearbyRadar
+              participants={filteredNearby}
+              connectionScores={new Map()}
+              highlightBlipId={null}
+              onSaveContact={() => {}}
+              isSaved={() => false}
+              isSaving={() => false}
+              className="mt-2"
+            />
           </div>
-        ) : checkedInEvents.length === 0 ? (
-          <MobileCard className="text-center py-8">
-            <Users className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
-            <h3 className="font-semibold text-lg mb-2">No Active Check-ins</h3>
-            <p className="text-muted-foreground text-sm mb-4">
-              Check in to an event to see who's nearby
-            </p>
-            <MobileButton onClick={() => navigate("/events")}>
-              <Calendar className="w-4 h-4 mr-2" />
-              Browse Events
-            </MobileButton>
-          </MobileCard>
         ) : (
-          <div className="space-y-3">
-            {checkedInEvents.map((event) => (
-              <MobileCard
-                key={event.id}
-                className="cursor-pointer active:scale-[0.98] transition-transform"
-                onClick={() => navigate(`/event/${event.id}/nearby`)}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="space-y-1">
-                    <h3 className="font-semibold">{event.name}</h3>
-                    {event.venue && (
-                      <p className="text-sm text-muted-foreground flex items-center gap-1">
-                        <MapPin className="w-3 h-3" />
-                        {event.venue}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2 text-primary">
-                    <Users className="w-5 h-5" />
-                    <span className="font-semibold">{event.nearby_count}</span>
-                  </div>
+          <div className="space-y-5">
+            {/* See Who's at Your Events */}
+            <div className="space-y-3">
+              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+                See Who's at Your Events
+              </h2>
+
+              {loading ? (
+                <div className="flex items-center justify-center py-12">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
                 </div>
-              </MobileCard>
-            ))}
+              ) : checkedInEvents.length === 0 ? (
+                <MobileCard className="text-center py-8">
+                  <Users className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                  <h3 className="font-semibold text-lg mb-2">No Active Check-ins</h3>
+                  <p className="text-muted-foreground text-sm mb-4">
+                    Check in to an event to see who's nearby
+                  </p>
+                  <MobileButton onClick={() => navigate("/events")}>
+                    <Calendar className="w-4 h-4 mr-2" />
+                    Browse Events
+                  </MobileButton>
+                </MobileCard>
+              ) : (
+                <div className="space-y-3">
+                  {checkedInEvents.map((event) => (
+                    <MobileCard
+                      key={event.id}
+                      className="cursor-pointer active:scale-[0.98] transition-transform"
+                      onClick={() => navigate(`/event/${event.id}/nearby`)}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="space-y-1">
+                          <h3 className="font-semibold">{event.name}</h3>
+                          {event.venue && (
+                            <p className="text-sm text-muted-foreground flex items-center gap-1">
+                              <MapPin className="w-3 h-3" />
+                              {event.venue}
+                            </p>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 text-primary">
+                          <Users className="w-5 h-5" />
+                          <span className="font-semibold">{event.nearby_count}</span>
+                        </div>
+                      </div>
+                    </MobileCard>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>
