@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useEffect, useRef, useState, useCallback } from "react";
 
 /**
  * Determines sky gradient based on current hour.
@@ -60,6 +60,7 @@ interface CloudProps {
   delay: number;
   opacity: number;
   color: string;
+  parallaxFactor?: number;
 }
 
 function Cloud({ top, size, duration, delay, opacity, color }: CloudProps) {
@@ -123,15 +124,37 @@ export function SkyBackground() {
     return getSkyGradient(hour);
   }, []);
 
+  const [scrollY, setScrollY] = useState(0);
+  const rafRef = useRef<number>(0);
+
+  const handleScroll = useCallback(() => {
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      // Find the scrollable container (MobileLayout's main element)
+      const scrollEl = document.querySelector("main") || document.documentElement;
+      setScrollY(scrollEl.scrollTop || window.scrollY);
+    });
+  }, []);
+
+  useEffect(() => {
+    const scrollEl = document.querySelector("main");
+    const target = scrollEl || window;
+    target.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      target.removeEventListener("scroll", handleScroll);
+      cancelAnimationFrame(rafRef.current);
+    };
+  }, [handleScroll]);
+
   const clouds = useMemo<CloudProps[]>(() => [
-    { top: "6%", size: 240, duration: 90, delay: 0, opacity: 0.5, color: sky.cloudColor },
-    { top: "14%", size: 160, duration: 120, delay: -30, opacity: 0.35, color: sky.cloudColor },
-    { top: "3%", size: 300, duration: 100, delay: -50, opacity: 0.25, color: sky.cloudColor },
-    { top: "20%", size: 180, duration: 140, delay: -15, opacity: 0.4, color: sky.cloudColor },
-    { top: "10%", size: 130, duration: 110, delay: -70, opacity: 0.2, color: sky.cloudColor },
-    { top: "28%", size: 260, duration: 150, delay: -40, opacity: 0.18, color: sky.cloudColor },
-    { top: "16%", size: 150, duration: 105, delay: -85, opacity: 0.3, color: sky.cloudColor },
-    { top: "35%", size: 200, duration: 160, delay: -60, opacity: 0.12, color: sky.cloudColor },
+    { top: "6%", size: 240, duration: 90, delay: 0, opacity: 0.5, color: sky.cloudColor, parallaxFactor: 0.15 },
+    { top: "14%", size: 160, duration: 120, delay: -30, opacity: 0.35, color: sky.cloudColor, parallaxFactor: 0.08 },
+    { top: "3%", size: 300, duration: 100, delay: -50, opacity: 0.25, color: sky.cloudColor, parallaxFactor: 0.2 },
+    { top: "20%", size: 180, duration: 140, delay: -15, opacity: 0.4, color: sky.cloudColor, parallaxFactor: 0.1 },
+    { top: "10%", size: 130, duration: 110, delay: -70, opacity: 0.2, color: sky.cloudColor, parallaxFactor: 0.05 },
+    { top: "28%", size: 260, duration: 150, delay: -40, opacity: 0.18, color: sky.cloudColor, parallaxFactor: 0.18 },
+    { top: "16%", size: 150, duration: 105, delay: -85, opacity: 0.3, color: sky.cloudColor, parallaxFactor: 0.12 },
+    { top: "35%", size: 200, duration: 160, delay: -60, opacity: 0.12, color: sky.cloudColor, parallaxFactor: 0.22 },
   ], [sky.cloudColor]);
 
   return (
@@ -164,10 +187,21 @@ export function SkyBackground() {
         }}
       />
 
-      {/* Floating clouds */}
-      {clouds.map((cloud, i) => (
-        <Cloud key={i} {...cloud} />
-      ))}
+      {/* Floating clouds with parallax */}
+      {clouds.map((cloud, i) => {
+        const parallaxOffset = scrollY * (cloud.parallaxFactor || 0.1);
+        return (
+          <div
+            key={i}
+            style={{
+              transform: `translateY(${-parallaxOffset}px)`,
+              willChange: "transform",
+            }}
+          >
+            <Cloud {...cloud} />
+          </div>
+        );
+      })}
     </div>
   );
 }
