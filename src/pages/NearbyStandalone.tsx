@@ -4,7 +4,7 @@ import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { MobileButton } from "@/components/ui/MobileButton";
 import { Chip } from "@/components/ui/Chip";
-import { Users, MapPin, Calendar, Radio, ArrowLeft, Shield } from "lucide-react";
+import { Users, MapPin, Calendar, Radio, ArrowLeft, Shield, Radar, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ViewToggle } from "@/components/nearby/ViewToggle";
@@ -25,6 +25,7 @@ export default function NearbyStandalone() {
   const [checkedInEvents, setCheckedInEvents] = useState<CheckedInEvent[]>([]);
   const [viewMode, setViewMode] = useState<"list" | "radar">("list");
   const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
+  const [radiusOn, setRadiusOn] = useState(false);
 
   // Simulated nearby people for radar view when no event context
   const simulatedNearby = useMemo(() => getSimulatedNearbyParticipants(), []);
@@ -139,6 +140,51 @@ export default function NearbyStandalone() {
         {/* View Toggle */}
         <div className="flex justify-center">
           <ViewToggle view={viewMode} onViewChange={setViewMode} />
+        </div>
+
+        {/* Turn on/off Radius */}
+        <div className="flex justify-center">
+          <button
+            onClick={() => setRadiusOn(!radiusOn)}
+            className={`group relative overflow-hidden rounded-full active:scale-[0.98] transition-all touch-target shadow-sm ${
+              radiusOn
+                ? "bg-white border border-border"
+                : "bg-charcoal animate-glow-pulse"
+            }`}
+          >
+            <div className={`relative flex items-center justify-center gap-2.5 rounded-full px-6 py-3 overflow-hidden ${
+              radiusOn ? "bg-white" : "bg-charcoal"
+            }`}>
+              {/* Texture overlay - only when off */}
+              {!radiusOn && (
+                <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")', backgroundSize: '128px 128px' }} />
+              )}
+
+              {/* Shimmer - only when off */}
+              {!radiusOn && (
+                <div className="absolute inset-0 z-10 pointer-events-none">
+                  <div className="absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/8 to-transparent -skew-x-20 animate-shimmer" style={{ animationDuration: '4s' }} />
+                </div>
+              )}
+
+              {/* Radar pulse - only when off */}
+              {!radiusOn && (
+                <div className="absolute inset-0 opacity-[0.07]">
+                  <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-white/30 animate-ping" style={{ animationDuration: '3s' }} />
+                </div>
+              )}
+
+              <div className="relative z-20 flex items-center gap-1">
+                <Radar className={`w-5 h-5 ${radiusOn ? "text-foreground" : "text-charcoal-foreground"}`} />
+                <UserRound className={`w-4 h-4 -ml-1 ${radiusOn ? "text-foreground" : "text-charcoal-foreground"}`} />
+              </div>
+              <span className={`relative z-20 text-base font-serif font-normal tracking-wide ${
+                radiusOn ? "text-foreground" : "text-charcoal-foreground"
+              }`}>
+                {radiusOn ? "Turn off Radius" : "Turn on Radius"}
+              </span>
+            </div>
+          </button>
         </div>
 
         {/* Radar or List View */}
