@@ -72,7 +72,7 @@ function Cloud({ top, size, duration, delay, opacity, color }: CloudProps) {
     borderRadius: "50%",
     background: color,
     opacity,
-    filter: "blur(8px)",
+    filter: `blur(${size > 200 ? 12 : 6}px)`,
     animation: `cloud-drift ${duration}s linear ${delay}s infinite`,
     willChange: "transform",
   };
@@ -124,13 +124,14 @@ export function SkyBackground() {
   }, []);
 
   const clouds = useMemo<CloudProps[]>(() => [
-    { top: "8%", size: 220, duration: 80, delay: 0, opacity: 0.6, color: sky.cloudColor },
-    { top: "15%", size: 160, duration: 110, delay: -30, opacity: 0.4, color: sky.cloudColor },
-    { top: "5%", size: 280, duration: 95, delay: -50, opacity: 0.35, color: sky.cloudColor },
-    { top: "22%", size: 190, duration: 120, delay: -15, opacity: 0.45, color: sky.cloudColor },
-    { top: "12%", size: 140, duration: 100, delay: -70, opacity: 0.3, color: sky.cloudColor },
-    { top: "30%", size: 250, duration: 130, delay: -40, opacity: 0.25, color: sky.cloudColor },
-    { top: "18%", size: 170, duration: 90, delay: -85, opacity: 0.4, color: sky.cloudColor },
+    { top: "6%", size: 240, duration: 90, delay: 0, opacity: 0.5, color: sky.cloudColor },
+    { top: "14%", size: 160, duration: 120, delay: -30, opacity: 0.35, color: sky.cloudColor },
+    { top: "3%", size: 300, duration: 100, delay: -50, opacity: 0.25, color: sky.cloudColor },
+    { top: "20%", size: 180, duration: 140, delay: -15, opacity: 0.4, color: sky.cloudColor },
+    { top: "10%", size: 130, duration: 110, delay: -70, opacity: 0.2, color: sky.cloudColor },
+    { top: "28%", size: 260, duration: 150, delay: -40, opacity: 0.18, color: sky.cloudColor },
+    { top: "16%", size: 150, duration: 105, delay: -85, opacity: 0.3, color: sky.cloudColor },
+    { top: "35%", size: 200, duration: 160, delay: -60, opacity: 0.12, color: sky.cloudColor },
   ], [sky.cloudColor]);
 
   return (
