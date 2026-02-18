@@ -90,7 +90,7 @@ export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
                         className="absolute bottom-0 left-0 w-full rounded-full"
                         style={{
                           height: `${((30 - (distanceFt || 0)) / 30) * 100}%`,
-                          background: `linear-gradient(to top, hsl(270, 55%, 65%), hsl(300, 70%, 75%))`,
+                          background: `linear-gradient(to top, hsl(270, 40%, 60%), hsl(300, 50%, 65%))`,
                           opacity: 0.85,
                         }}
                       />
