@@ -37,7 +37,7 @@ export default function Index() {
             <RadiusLogo size="xl" className="text-brand" />
           </div>
           <p className="text-foreground/70 text-base leading-relaxed px-4 drop-shadow-sm mt-1">
-            Consent-first proximity networking for events
+            Consent-first proximity networking.
           </p>
         </div>
 
