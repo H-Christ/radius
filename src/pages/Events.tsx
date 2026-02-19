@@ -176,8 +176,8 @@ export default function Events() {
                 <Radar className="w-5 h-5 text-charcoal-foreground" />
                 <UserRound className="w-4 h-4 text-charcoal-foreground -ml-1" />
               </div>
-              <span className="relative z-20 text-base font-serif font-normal text-charcoal-foreground tracking-wide">
-                Turn on Radius
+              <span className="relative z-20 text-base font-serif font-medium text-charcoal-foreground tracking-[0.06em] uppercase">
+                Radius
               </span>
             </div>
           </button>
