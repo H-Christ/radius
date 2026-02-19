@@ -15,7 +15,7 @@ export function RadiusLogo({ className = "", size = "lg", color }: RadiusLogoPro
   return (
     <span
       className={`select-none ${sizes[size]} ${className}`}
-      style={{ color: color || undefined, fontFamily: "'Pinyon Script', cursive", letterSpacing: '0.06em' }}
+      style={{ color: color || undefined, fontFamily: "'Ballet', cursive", letterSpacing: '0.04em' }}
       aria-label="Radius"
     >
       Radius
