@@ -14,11 +14,11 @@ export function RadiusLogo({ className = "", size = "lg", color }: RadiusLogoPro
 
   return (
     <span
-      className={`font-serif font-light tracking-[0.18em] uppercase select-none ${sizes[size]} ${className}`}
-      style={{ color: color || undefined }}
+      className={`select-none ${sizes[size]} ${className}`}
+      style={{ color: color || undefined, fontFamily: "'Pinyon Script', cursive", letterSpacing: '0.06em' }}
       aria-label="Radius"
     >
-      RADIUS
+      Radius
     </span>
   );
 }
