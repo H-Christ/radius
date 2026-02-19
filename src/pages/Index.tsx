@@ -25,7 +25,7 @@ export default function Index() {
     <MobileLayout>
       <div className="px-5 py-6 space-y-8 max-w-lg mx-auto">
         {/* Hero Section */}
-        <div className="text-center space-y-4 pt-6 animate-fade-up">
+        <div className="text-center pt-6 animate-fade-up">
           <div className="relative inline-flex items-center justify-center w-20 h-20 mb-2 animate-[pulse_3s_ease-in-out_infinite]">
             <div className="absolute inset-0 rounded-full opacity-30 blur-xl scale-125" style={{ background: glow.outer }} />
             <div className="absolute inset-0 rounded-full opacity-20 blur-lg" style={{ background: glow.inner }} />
@@ -36,7 +36,7 @@ export default function Index() {
           <div className="flex justify-center mt-10">
             <RadiusLogo size="xl" className="text-brand" />
           </div>
-          <p className="text-foreground/70 text-base leading-relaxed px-4 drop-shadow-sm -mt-5">
+          <p className="text-foreground/70 text-base leading-relaxed px-4 drop-shadow-sm mt-1">
             Consent-first proximity networking for events
           </p>
         </div>
