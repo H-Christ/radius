@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { RadiusLogo } from "@/components/RadiusLogo";
 import { useNavigate } from "react-router-dom";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
@@ -233,11 +234,7 @@ export default function NearbyStandalone() {
                 <Radar className={`w-5 h-5 ${radiusOn ? "text-foreground" : "text-charcoal-foreground"}`} />
                 <UserRound className={`w-4 h-4 -ml-1 ${radiusOn ? "text-foreground" : "text-charcoal-foreground"}`} />
               </div>
-              <span className={`relative z-20 text-base font-serif font-medium tracking-[0.06em] uppercase ${
-                radiusOn ? "text-foreground" : "text-charcoal-foreground"
-              }`}>
-                {radiusOn ? "Radius Off" : "Radius On"}
-              </span>
+              <RadiusLogo size="sm" className={`relative z-20 ${radiusOn ? "text-foreground" : "text-charcoal-foreground"}`} />
             </div>
           </button>
         </div>

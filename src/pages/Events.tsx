@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { RadiusLogo } from "@/components/RadiusLogo";
 import { useNavigate } from "react-router-dom";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileButton } from "@/components/ui/MobileButton";
@@ -176,9 +177,7 @@ export default function Events() {
                 <Radar className="w-5 h-5 text-charcoal-foreground" />
                 <UserRound className="w-4 h-4 text-charcoal-foreground -ml-1" />
               </div>
-              <span className="relative z-20 text-base font-serif font-medium text-charcoal-foreground tracking-[0.06em] uppercase">
-                Radius
-              </span>
+              <RadiusLogo size="sm" className="relative z-20 text-charcoal-foreground" />
             </div>
           </button>
         </div>

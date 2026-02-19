@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { RadiusLogo } from "@/components/RadiusLogo";
 import { useNavigate } from "react-router-dom";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileButton } from "@/components/ui/MobileButton";
@@ -149,7 +150,7 @@ export default function Auth() {
           <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-card border border-primary/30 mb-4 animate-pulse-glow">
             <Shield className="w-10 h-10 text-primary" />
           </div>
-          <h1 className="text-5xl font-medium font-serif text-brand mb-2 tracking-[0.04em] uppercase">Radius</h1>
+          <RadiusLogo size="xl" className="text-brand mb-2" />
           <p className="text-foreground/70 drop-shadow-sm">
             Connect instantly at your next event
           </p>
