@@ -82,7 +82,7 @@ export function ConnectivityScale() {
           </div>
           <p
             className="text-[11px] font-semibold tracking-wide text-foreground"
-            style={{ fontFamily: "'Bodoni Moda', serif" }}
+            style={{ fontFamily: "'Cormorant Garamond', serif" }}
           >
             Spark Score
           </p>
