@@ -6,89 +6,67 @@ interface RadiusLogoProps {
 
 export function RadiusLogo({ className = "", size = "lg", color }: RadiusLogoProps) {
   const sizes = {
-    sm: { width: 100, height: 28 },
-    md: { width: 140, height: 38 },
-    lg: { width: 180, height: 48 },
-    xl: { width: 240, height: 64 },
+    sm: { width: 110, height: 24 },
+    md: { width: 150, height: 32 },
+    lg: { width: 200, height: 42 },
+    xl: { width: 260, height: 54 },
   };
 
   const { width, height } = sizes[size];
   const fill = color || "currentColor";
 
+  // Tighter letter positions: R(10-40) A(42-80) D(82-118) I(122-128) U(132-178) S(182-226)
   return (
     <svg
-      viewBox="0 0 260 60"
+      viewBox="0 0 240 56"
       width={width}
       height={height}
       className={className}
       xmlns="http://www.w3.org/2000/svg"
       aria-label="Radius"
     >
-      {/* R - with sweeping tail that flows rightward */}
-      <path
-        d="M12 48V12h14c7 0 12 4 12 10.5S33 33 26 33l-2 0
-           L36 48h-8L17.5 33H20v-5h6c4 0 7-2.5 7-6s-3-6-7-6H20v27z"
-        fill={fill}
-      />
-      {/* Flowing connector from R's leg — a gentle curve sweeping under the letters */}
-      <path
-        d="M32 46 Q42 54, 56 48 Q68 42, 82 46 Q96 52, 112 46 Q126 40, 140 46 Q154 52, 170 46 Q184 40, 200 44"
-        fill="none"
-        stroke={fill}
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        opacity="0.25"
-      />
+      {/* R */}
+      <rect x="10" y="10" width="5.5" height="36" rx="0.5" fill={fill} />
+      <path d="M15.5 10H26c7 0 11.5 4 11.5 10S33 30 26 30H15.5v-5H26c4 0 6.5-2.2 6.5-5s-2.5-5-6.5-5H15.5z" fill={fill} />
+      <path d="M24 30l12 16h-7L18 30z" fill={fill} />
 
       {/* A */}
-      <path
-        d="M52 48L64 12h8l12 36h-7.5l-2.5-8H62l-2.5 8zm12.5-14h9L68 18.5z"
-        fill={fill}
-      />
+      <path d="M42 46L54 10h5l12 36h-5.5l-3-8.5H50.5L47.5 46zm10.5-14h9L56 17.5z" fill={fill} fillRule="evenodd" />
 
       {/* D */}
-      <path
-        d="M92 48V12h12c10 0 17 7.5 17 18s-7 18-17 18zm8-6h4c6 0 10-5 10-12s-4-12-10-12h-4z"
-        fill={fill}
-      />
+      <rect x="78" y="10" width="5.5" height="36" rx="0.5" fill={fill} />
+      <path d="M83.5 10H92c9.5 0 15.5 7.5 15.5 18S101.5 46 92 46H83.5v-5H92c6.5 0 10.5-5.5 10.5-13S98.5 15 92 15H83.5z" fill={fill} />
 
       {/* I */}
-      <path
-        d="M130 48V12h8v36z"
-        fill={fill}
-      />
+      <rect x="118" y="10" width="5.5" height="36" rx="0.5" fill={fill} />
 
       {/* U */}
-      <path
-        d="M148 12v24c0 7 4.5 12 12 12s12-5 12-12V12h8v24c0 10-7.5 16-20 16s-20-6-20-16V12z"
-        fill={fill}
-      />
+      <path d="M134 10h5.5v22c0 7 3.5 11.5 10.5 11.5s10.5-4.5 10.5-11.5V10h5.5v22c0 10-6 16.5-16 16.5S134 42 134 32z" fill={fill} />
 
       {/* S */}
+      <path d="M182 35.5c0 5 3.5 8.5 9 8.5s9.5-2.5 9.5-6.5c0-4-3.5-5.5-9-6.5-6.5-1.5-11.5-4-11.5-10.5 0-6 5-10 11.5-10s12 4 12 10h-5.5c0-3.5-2.5-5-6.5-5s-6 1.8-6 4.5c0 3.5 3 4.5 8.5 6 6.5 1.8 12 4.5 12 11.5 0 7-5.5 11.5-15 11.5s-14.5-5-14.5-13z" fill={fill} />
+
+      {/* Flowing connector wave */}
       <path
-        d="M198 38c0 6 4 9 10 9s9-2.5 9-6c0-4-3.5-5.5-9-7-7-2-14-4.5-14-12s6-11 14-11 14 5 14 11h-8c0-4-3-5.5-6.5-5.5s-6 1.5-6 4.5c0 3.5 3 5 8.5 6.5 7 2 14.5 4.5 14.5 12.5s-6 12-17 12-17-6-17-14z"
-        fill={fill}
+        d="M18 48 C40 54, 65 44, 90 48 C115 52, 135 44, 160 48 C180 51, 195 46, 210 45"
+        fill="none"
+        stroke={fill}
+        strokeWidth="1"
+        strokeLinecap="round"
+        opacity="0.15"
       />
 
-      {/* Radar blip dots — scattered along the flowing curve and near letters */}
-      {/* Along the sweep curve */}
-      <circle cx="44" cy="50" r="2" fill={fill} opacity="0.5" />
-      <circle cx="68" cy="44" r="1.5" fill={fill} opacity="0.35" />
-      <circle cx="96" cy="50" r="2.2" fill={fill} opacity="0.45" />
-      <circle cx="126" cy="44" r="1.3" fill={fill} opacity="0.3" />
-      <circle cx="155" cy="50" r="1.8" fill={fill} opacity="0.4" />
-      <circle cx="185" cy="44" r="2" fill={fill} opacity="0.35" />
-      <circle cx="210" cy="46" r="1.5" fill={fill} opacity="0.45" />
+      {/* Radar blip nodes */}
+      <circle cx="35" cy="51" r="1.4" fill={fill} opacity="0.2" />
+      <circle cx="78" cy="46" r="1.1" fill={fill} opacity="0.16" />
+      <circle cx="118" cy="51" r="1.4" fill={fill} opacity="0.18" />
+      <circle cx="158" cy="46" r="1.2" fill={fill} opacity="0.16" />
+      <circle cx="200" cy="48" r="1.4" fill={fill} opacity="0.2" />
 
-      {/* Accent blips near top — like radar pings */}
-      <circle cx="38" cy="8" r="1.5" fill={fill} opacity="0.2" />
-      <circle cx="78" cy="6" r="1" fill={fill} opacity="0.15" />
-      <circle cx="135" cy="7" r="1.8" fill={fill} opacity="0.2" />
-      <circle cx="195" cy="5" r="1.2" fill={fill} opacity="0.18" />
-      <circle cx="230" cy="9" r="1.6" fill={fill} opacity="0.22" />
-
-      {/* Key node on R's knee */}
-      <circle cx="30" cy="33" r="2.5" fill={fill} opacity="0.55" />
+      {/* Upper accent blips */}
+      <circle cx="32" cy="5" r="0.9" fill={fill} opacity="0.1" />
+      <circle cx="120" cy="4.5" r="0.7" fill={fill} opacity="0.08" />
+      <circle cx="195" cy="5" r="0.9" fill={fill} opacity="0.1" />
     </svg>
   );
 }
