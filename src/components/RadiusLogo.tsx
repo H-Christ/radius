@@ -17,7 +17,7 @@ export function RadiusLogo({ className = "", size = "lg", color }: RadiusLogoPro
 
   return (
     <svg
-      viewBox="0 0 230 56"
+      viewBox="0 0 220 52"
       width={width}
       height={height}
       className={className}
@@ -26,7 +26,7 @@ export function RadiusLogo({ className = "", size = "lg", color }: RadiusLogoPro
     >
       <defs>
         <filter id="ng" x="-80%" y="-80%" width="260%" height="260%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="b" />
+          <feGaussianBlur in="SourceGraphic" stdDeviation="1.8" result="b" />
           <feMerge>
             <feMergeNode in="b" />
             <feMergeNode in="SourceGraphic" />
@@ -34,63 +34,57 @@ export function RadiusLogo({ className = "", size = "lg", color }: RadiusLogoPro
         </filter>
       </defs>
 
-      {/* R: x=8..36 */}
-      <rect x="8" y="10" width="5" height="36" fill={fill} />
-      <path d="M13 10h11c6 0 10 3.5 10 9s-4 9-10 9H13v-4h11c3.5 0 5.5-2 5.5-5s-2-5-5.5-5H13z" fill={fill} />
-      <polygon points="23,28 34,46 27.5,46 17,28" fill={fill} />
+      {/* R: x=4..32 */}
+      <rect x="4" y="8" width="4.5" height="36" fill={fill} />
+      <path d="M8.5 8h10c6 0 9.5 3.2 9.5 8.5S24.5 25 18.5 25H8.5v-4h10c3.2 0 5-1.8 5-4.5s-1.8-4.5-5-4.5H8.5z" fill={fill} />
+      <polygon points="18,25 30,44 24,44 12.5,25" fill={fill} />
 
-      {/* A: x=38..68 */}
-      <path d="M38 46L49 10h5l11 36h-5.5l-2.8-8H46.3L43.5 46zM48 34h7L51.5 18.5z" fill={fill} fillRule="evenodd" />
+      {/* A: x=32..58 */}
+      <path d="M32 44L42 8h4.5L57 44h-5l-2.5-8H39.5L37 44zM41 32h6.5L44.5 16.5z" fill={fill} fillRule="evenodd" />
 
-      {/* D: x=72..105 */}
-      <rect x="72" y="10" width="5" height="36" fill={fill} />
-      <path d="M77 10h7c9 0 14.5 7 14.5 18s-5.5 18-14.5 18h-7v-4h7c6 0 9.5-5.5 9.5-14s-3.5-14-9.5-14h-7z" fill={fill} />
+      {/* D: x=60..88 */}
+      <rect x="60" y="8" width="4.5" height="36" fill={fill} />
+      <path d="M64.5 8h6.5c8.5 0 13.5 6.5 13.5 18s-5 18-13.5 18h-6.5v-4h6.5c5.5 0 9-5.2 9-14s-3.5-14-9-14h-6.5z" fill={fill} />
 
-      {/* I: x=108..113 */}
-      <rect x="108" y="10" width="5" height="36" fill={fill} />
+      {/* I: x=92..96.5 */}
+      <rect x="92" y="8" width="4.5" height="36" fill={fill} />
 
-      {/* U: x=118..155 */}
-      <path d="M118 10h5v22c0 7 3.5 10.5 9.5 10.5s9.5-3.5 9.5-10.5V10h5v22c0 9.5-5.5 15-14.5 15S118 41.5 118 32z" fill={fill} />
+      {/* U: x=102..132 */}
+      <path d="M102 8h4.5v22c0 6.5 3.2 10 8.5 10s8.5-3.5 8.5-10V8h4.5v22c0 9.5-5 14.5-13 14.5S102 39.5 102 30z" fill={fill} />
 
-      {/* S: x=160..205 */}
-      <path d="M162 35c0 4.5 3 7.5 8.5 7.5 5 0 8-2.2 8-5.5 0-3.8-3-5-8-6.5-6-1.5-10.5-4-10.5-10 0-5.5 4.5-9 10.5-9s10.5 3.5 10.5 9h-5c0-3-2.2-4.5-5.5-4.5s-5.5 1.5-5.5 4c0 3 3 4.2 7.5 5.5 6.5 2 11 4.5 11 11 0 6.5-5 10.5-13.5 10.5S157 42 157 35z" fill={fill} />
+      {/* S: x=134..166 */}
+      <path d="M136 33.5c0 4.2 2.8 7 7.5 7s7.5-2 7.5-5c0-3.5-2.8-4.8-7.5-6.2-5.5-1.5-9.5-3.5-9.5-9.3 0-5 4-8.5 9.5-8.5s9.5 3.2 9.5 8.3h-4.5c0-2.8-2-4.2-5-4.2s-5 1.5-5 3.8c0 2.8 2.8 4 7 5.2 6 1.8 10 4.2 10 10.3 0 6-4.5 9.8-12.5 9.8S131.5 40 131.5 33.5z" fill={fill} />
 
-      {/* === SIGNAL LINE threading through letterforms === */}
+      {/* Signal line flowing through letterforms */}
       <path
-        d="M20 19 C28 18, 33 26, 42 28
-           S56 34, 51.5 34
-           C58 33, 66 28, 77 27
-           C88 26, 95 32, 110.5 31
-           C118 30, 124 34, 132.5 36
-           C141 38, 150 26, 162 24
-           C174 22, 180 30, 190 28"
+        d="M16 17 C24 16, 29 24, 38 26
+           S50 32, 47 32
+           C54 31, 62 26, 72 25
+           C82 24, 88 30, 94 29
+           C100 28, 108 33, 115 35
+           C122 37, 128 24, 136 23
+           C146 22, 152 28, 160 27"
         fill="none"
         stroke={fill}
-        strokeWidth="1.2"
+        strokeWidth="1.1"
         strokeLinecap="round"
-        opacity="0.18"
+        opacity="0.15"
       />
 
-      {/* === GLOWING SIGNAL NODES at letter intersections === */}
-      {/* R bowl joint */}
-      <circle cx="20" cy="19" r="2.5" fill={fill} opacity="0.45" filter="url(#ng)" />
-      {/* A peak */}
-      <circle cx="51.5" cy="14" r="2" fill={fill} opacity="0.35" filter="url(#ng)" />
-      {/* D curve */}
-      <circle cx="91" cy="28" r="2.2" fill={fill} opacity="0.38" filter="url(#ng)" />
-      {/* I center */}
-      <circle cx="110.5" cy="28" r="2.5" fill={fill} opacity="0.45" filter="url(#ng)" />
-      {/* U base */}
-      <circle cx="132.5" cy="40" r="2" fill={fill} opacity="0.35" filter="url(#ng)" />
-      {/* S spine */}
-      <circle cx="170.5" cy="21.5" r="2.2" fill={fill} opacity="0.4" filter="url(#ng)" />
+      {/* Glowing signal nodes at letter intersections */}
+      <circle cx="16" cy="17" r="2.2" fill={fill} opacity="0.4" filter="url(#ng)" />
+      <circle cx="44.5" cy="12" r="1.8" fill={fill} opacity="0.3" filter="url(#ng)" />
+      <circle cx="78" cy="26" r="2" fill={fill} opacity="0.35" filter="url(#ng)" />
+      <circle cx="94" cy="26" r="2.2" fill={fill} opacity="0.4" filter="url(#ng)" />
+      <circle cx="115" cy="38" r="1.8" fill={fill} opacity="0.3" filter="url(#ng)" />
+      <circle cx="146" cy="20" r="2" fill={fill} opacity="0.35" filter="url(#ng)" />
 
-      {/* Smaller satellite pings between main nodes */}
-      <circle cx="33" cy="26" r="1" fill={fill} opacity="0.15" />
-      <circle cx="66" cy="28" r="1" fill={fill} opacity="0.12" />
-      <circle cx="100" cy="30" r="0.9" fill={fill} opacity="0.12" />
-      <circle cx="148" cy="30" r="1" fill={fill} opacity="0.14" />
-      <circle cx="185" cy="27" r="1.1" fill={fill} opacity="0.15" />
+      {/* Satellite pings */}
+      <circle cx="28" cy="24" r="0.9" fill={fill} opacity="0.12" />
+      <circle cx="58" cy="26" r="0.9" fill={fill} opacity="0.1" />
+      <circle cx="86" cy="28" r="0.8" fill={fill} opacity="0.1" />
+      <circle cx="130" cy="28" r="0.9" fill={fill} opacity="0.12" />
+      <circle cx="160" cy="25" r="1" fill={fill} opacity="0.12" />
     </svg>
   );
 }
