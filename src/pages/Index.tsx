@@ -33,10 +33,10 @@ export default function Index() {
             <Shield className="w-10 h-10 text-white/90 absolute" strokeWidth={1.2} style={{ filter: `drop-shadow(0 0 6px ${glow.inner})` }} />
             <UserRound className="w-4 h-4 text-white/90 relative top-[1px]" strokeWidth={1.5} style={{ filter: `drop-shadow(0 0 4px ${glow.inner})` }} />
           </div>
-          <div className="flex justify-center mt-2">
+          <div className="flex justify-center mt-6">
             <RadiusLogo size="xl" className="text-brand" />
           </div>
-          <p className="text-foreground/70 text-base leading-relaxed px-4 drop-shadow-sm -mt-2">
+          <p className="text-foreground/70 text-base leading-relaxed px-4 drop-shadow-sm -mt-3">
             Consent-first proximity networking for events
           </p>
         </div>
