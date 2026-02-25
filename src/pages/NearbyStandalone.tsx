@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { cn } from "@/lib/utils";
 import { RadiusLogo } from "@/components/RadiusLogo";
 import { useNavigate } from "react-router-dom";
 import { MobileLayout } from "@/components/MobileLayout";
@@ -194,53 +195,30 @@ export default function NearbyStandalone() {
 
         {/* Turn on/off Radius */}
         <div className="flex justify-center">
-          <button
-            onClick={handleRadiusToggle}
-            className={`group relative overflow-hidden rounded-full active:scale-[0.98] transition-all touch-target shadow-sm ${
-              radiusOn
-                ? "bg-white border border-border"
-                : "bg-charcoal animate-glow-pulse"
-            }`}
-          >
-            {/* Active state pulse ring */}
-            {radiusOn && (
-              <div className="absolute inset-0 z-0 pointer-events-none">
-                <div className="absolute inset-0 bg-primary/5 animate-pulse" />
-              </div>
-            )}
-            <div className={`relative flex items-center justify-center gap-2.5 rounded-full px-6 py-3 overflow-hidden ${
-              radiusOn ? "bg-white" : "bg-charcoal"
-            }`}>
-              {/* Texture overlay - only when off */}
-              {!radiusOn && (
-                <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")', backgroundSize: '128px 128px' }} />
+          <div className="inline-flex items-center rounded-full border border-border bg-background p-1 shadow-sm">
+            <button
+              onClick={() => !radiusOn && handleRadiusToggle()}
+              className={cn(
+                "px-5 py-1.5 rounded-full text-sm font-medium transition-all duration-200",
+                !radiusOn
+                  ? "bg-foreground text-background shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               )}
-
-              {/* Shimmer - only when off */}
-              {!radiusOn && (
-                <div className="absolute inset-0 z-10 pointer-events-none">
-                  <div className="absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/8 to-transparent -skew-x-20 animate-shimmer" style={{ animationDuration: '4s' }} />
-                </div>
+            >
+              On
+            </button>
+            <button
+              onClick={() => radiusOn && handleRadiusToggle()}
+              className={cn(
+                "px-5 py-1.5 rounded-full text-sm font-medium transition-all duration-200",
+                radiusOn
+                  ? "bg-foreground text-background shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
               )}
-
-              {/* Radar pulse - only when off */}
-              {!radiusOn && (
-                <div className="absolute inset-0 opacity-[0.07]">
-                  <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-white/30 animate-ping" style={{ animationDuration: '3s' }} />
-                </div>
-              )}
-
-              <div className="relative z-20 flex items-center gap-1.5">
-                <div className={`w-10 h-5 rounded-full relative transition-all duration-200 ${radiusOn ? "bg-primary" : "bg-white/20 border border-white/30"}`}>
-                  <div className={`absolute top-0.5 w-4 h-4 rounded-full shadow-sm transition-all duration-200 ${radiusOn ? "left-5.5 bg-white" : "left-0.5 bg-white/80"}`} style={{ left: radiusOn ? '22px' : '2px' }} />
-                </div>
-                <span className={`text-xs font-semibold uppercase tracking-wider ${radiusOn ? "text-foreground" : "text-charcoal-foreground"}`}>
-                  {radiusOn ? "OFF" : "ON"}
-                </span>
-              </div>
-              <RadiusLogo size="sm" className={`relative z-20 ${radiusOn ? "text-foreground" : "text-charcoal-foreground"}`} />
-            </div>
-          </button>
+            >
+              Off
+            </button>
+          </div>
         </div>
 
         {/* Radar or List View */}
