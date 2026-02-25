@@ -226,7 +226,7 @@ export default function NearbyStandalone() {
               )}
 
               {/* Radius label */}
-              <RadiusLogo size="sm" className={cn("relative z-20 leading-none self-center translate-y-[2px]", radiusOn ? "text-foreground" : "text-charcoal-foreground")} />
+              <RadiusLogo size="sm" className={cn("relative z-20 leading-none self-center translate-y-[4px]", radiusOn ? "text-foreground" : "text-charcoal-foreground")} />
 
               {/* Pill toggle */}
               <div className={cn(
