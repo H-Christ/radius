@@ -42,10 +42,10 @@ export function SharedIntentBanner({
         initial={{ opacity: 0, y: -10, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -10 }}
-        className={`rounded-2xl border border-primary/20 overflow-hidden ${className}`}
+        className={`rounded-2xl border border-primary/30 overflow-hidden ${className}`}
         style={{
           background:
-            "linear-gradient(135deg, hsl(var(--primary) / 0.08), hsl(var(--primary) / 0.03))",
+            "linear-gradient(135deg, hsl(var(--primary) / 0.14), hsl(var(--primary) / 0.07))",
         }}
       >
         {/* Header */}
@@ -68,7 +68,7 @@ export function SharedIntentBanner({
             <p className="text-sm font-semibold text-foreground">
               {matches.length} {matches.length === 1 ? "person shares" : "people share"} your intent
             </p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-foreground/60">
               Nearby with a similar purpose
             </p>
           </div>
