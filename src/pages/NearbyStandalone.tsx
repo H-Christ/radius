@@ -5,7 +5,7 @@ import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { MobileButton } from "@/components/ui/MobileButton";
 import { Chip } from "@/components/ui/Chip";
-import { Users, MapPin, Calendar, Radio, ArrowLeft, Shield, Radar, UserRound } from "lucide-react";
+import { Users, MapPin, Calendar, Radio, ArrowLeft, Shield, Radar } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ViewToggle } from "@/components/nearby/ViewToggle";
@@ -230,9 +230,13 @@ export default function NearbyStandalone() {
                 </div>
               )}
 
-              <div className="relative z-20 flex items-center gap-1">
-                <Radar className={`w-5 h-5 ${radiusOn ? "text-foreground" : "text-charcoal-foreground"}`} />
-                <UserRound className={`w-4 h-4 -ml-1 ${radiusOn ? "text-foreground" : "text-charcoal-foreground"}`} />
+              <div className="relative z-20 flex items-center gap-1.5">
+                <div className={`w-10 h-5 rounded-full relative transition-all duration-200 ${radiusOn ? "bg-primary" : "bg-white/20 border border-white/30"}`}>
+                  <div className={`absolute top-0.5 w-4 h-4 rounded-full shadow-sm transition-all duration-200 ${radiusOn ? "left-5.5 bg-white" : "left-0.5 bg-white/80"}`} style={{ left: radiusOn ? '22px' : '2px' }} />
+                </div>
+                <span className={`text-xs font-semibold uppercase tracking-wider ${radiusOn ? "text-foreground" : "text-charcoal-foreground"}`}>
+                  {radiusOn ? "OFF" : "ON"}
+                </span>
               </div>
               <RadiusLogo size="sm" className={`relative z-20 ${radiusOn ? "text-foreground" : "text-charcoal-foreground"}`} />
             </div>
