@@ -69,7 +69,7 @@ export function SharedIntentBanner({
               {matches.length} {matches.length === 1 ? "person shares" : "people share"} your intent
             </p>
             <p className="text-xs text-muted-foreground">
-              These people nearby with similar purpose
+              Nearby with a similar purpose
             </p>
           </div>
         </div>
