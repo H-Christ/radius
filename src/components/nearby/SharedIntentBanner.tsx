@@ -66,10 +66,10 @@ export function SharedIntentBanner({
           </motion.div>
           <div>
             <p className="text-sm font-semibold text-foreground">
-              {matches.length} {matches.length === 1 ? "person shares" : "people share"} your vibe
+              {matches.length} {matches.length === 1 ? "person shares" : "people share"} your intent
             </p>
             <p className="text-xs text-muted-foreground">
-              Nearby with a similar intent
+              These people nearby with similar purpose
             </p>
           </div>
         </div>
