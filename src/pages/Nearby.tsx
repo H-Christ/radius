@@ -220,76 +220,51 @@ export default function Nearby() {
   return (
     <MobileLayout>
       <div className="px-5 py-6 space-y-5 max-w-lg mx-auto">
-        {/* Header */}
-        <div className="flex items-start gap-4">
-          <button
-            onClick={() => navigate("/events")}
-            className="w-10 h-10 flex items-center justify-center rounded-lg bg-muted active:scale-95 transition-transform touch-target flex-shrink-0"
-          >
-            <ArrowLeft className="w-5 h-5 text-foreground" />
-          </button>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <Radio className="w-5 h-5 text-primary" />
-              <h1 className="text-xl font-semibold text-foreground">Nearby</h1>
-            </div>
-            <p className="text-sm text-foreground/70 mt-0.5 truncate drop-shadow-sm">
-              {event?.name || "Discovering attendees..."}
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5 text-success text-xs font-semibold bg-white/90 border border-success/20 px-2.5 py-1 rounded-full shadow-sm">
-            <Shield className="w-3 h-3" />
-            <span>Protected</span>
-          </div>
-          {isSimulatedData && (
-            <div className="flex items-center gap-1.5 text-warning text-xs font-medium bg-warning/10 px-2 py-1 rounded-full">
-              <FlaskConical className="w-3 h-3" />
-              <span>Test</span>
-            </div>
-          )}
-        </div>
-
-        {/* Stats Bar */}
-        <MobileCard variant="default" className="flex items-center justify-between py-3">
-          <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-primary" />
-            <span className="text-sm">
-              <span className="font-semibold text-foreground">{filteredNearby.length}</span>
-              <span className="text-muted-foreground"> nearby</span>
-            </span>
-          </div>
+        {/* Header row: back + badges */}
+        <div className="space-y-3">
           <div className="flex items-center gap-3">
-            <Chip variant="muted" size="sm">
-              <span className="flex items-center gap-1.5">
-                <Timer className="w-3 h-3" />
-                2m visibility
-              </span>
-            </Chip>
-            <Chip variant="success" size="sm">
-              <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-success" />
-                Live
-              </span>
-            </Chip>
+            <button
+              onClick={() => navigate("/events")}
+              className="w-10 h-10 flex items-center justify-center rounded-lg bg-muted active:scale-95 transition-transform touch-target flex-shrink-0"
+            >
+              <ArrowLeft className="w-5 h-5 text-foreground" />
+            </button>
+            <div className="flex-1" />
+            <div className="flex items-center gap-1.5 text-success text-xs font-semibold bg-white/90 border border-success/20 px-2.5 py-1 rounded-full shadow-sm">
+              <Shield className="w-3 h-3" />
+              <span>Protected</span>
+            </div>
+            {isSimulatedData && (
+              <div className="flex items-center gap-1.5 text-warning text-xs font-medium bg-warning/10 px-2 py-1 rounded-full">
+                <FlaskConical className="w-3 h-3" />
+                <span>Test</span>
+              </div>
+            )}
           </div>
-        </MobileCard>
 
-        {/* Filters */}
-        <RadarFilters activeFilters={activeFilters} onToggle={toggleFilter} />
+          {/* Radius Toggle — top-level */}
+          <RadiusToggleButton radiusOn={radiusOn} onToggle={() => setRadiusOn(prev => !prev)} />
 
-        {/* Shared Intent Discovery */}
-        <SharedIntentBanner
-          participants={filteredNearby}
-          onPersonClick={(person) => {
-            setViewMode("radar");
-            setHighlightBlipId(person.id);
-          }}
-        />
+          {/* Subtitle + scanning indicator */}
+          <div className="flex items-center justify-center gap-2">
+            <p className="text-sm text-foreground/70 drop-shadow-sm">
+              {event?.name || "Discover people around you"}
+            </p>
+            {radiusOn && (
+              <div className="flex items-center gap-1.5">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                </span>
+                <span className="text-[10px] font-medium text-primary uppercase tracking-wider animate-pulse">Scanning</span>
+              </div>
+            )}
+          </div>
 
-        {/* Radius Toggle + View Toggle */}
-        <RadiusToggleButton radiusOn={radiusOn} onToggle={() => setRadiusOn(prev => !prev)} />
-        <div className="flex justify-center">
-          <ViewToggle view={viewMode} onViewChange={setViewMode} />
+          {/* View Toggle */}
+          <div className="flex justify-center">
+            <ViewToggle view={viewMode} onViewChange={setViewMode} />
+          </div>
         </div>
 
         {/* People List */}
