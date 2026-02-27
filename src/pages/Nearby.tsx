@@ -17,6 +17,7 @@ import { ExpandedProfileCard } from "@/components/nearby/ExpandedProfileCard";
 import { SparkConnectionSection } from "@/components/nearby/SparkConnectionSection";
 import { RadarFilters, RADAR_FILTERS } from "@/components/nearby/RadarFilters";
 import { SharedIntentBanner } from "@/components/nearby/SharedIntentBanner";
+import { RadiusToggleButton } from "@/components/nearby/RadiusToggleButton";
 import { useConnectionScores, hasSharedIntent, scoreToColor } from "@/hooks/use-connection-scores";
 import { useSavedContacts } from "@/hooks/use-saved-contacts";
 
@@ -28,6 +29,7 @@ export default function Nearby() {
   const [authorized, setAuthorized] = useState(false);
   const [currentParticipantId, setCurrentParticipantId] = useState<string | undefined>();
   const [isSimulatedData, setIsSimulatedData] = useState(false);
+  const [radiusOn, setRadiusOn] = useState(true);
   const [viewMode, setViewMode] = useState<"list" | "radar">("list");
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
   const [activeFilters, setActiveFilters] = useState<Set<string>>(new Set());
@@ -284,7 +286,8 @@ export default function Nearby() {
           }}
         />
 
-        {/* View Toggle */}
+        {/* Radius Toggle + View Toggle */}
+        <RadiusToggleButton radiusOn={radiusOn} onToggle={() => setRadiusOn(prev => !prev)} />
         <div className="flex justify-center">
           <ViewToggle view={viewMode} onViewChange={setViewMode} />
         </div>
