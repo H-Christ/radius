@@ -3,7 +3,8 @@ import { scoreToColor } from "@/hooks/use-connection-scores";
 import { motion, AnimatePresence } from "framer-motion";
 
 function BubbleParticle({ delay, x, size }: { delay: number; x: number; size: number }) {
-  const bubbleSize = size * 1.8;
+  const bubbleSize = size * 2.4;
+  const wobble = 3 + Math.random() * 3;
   return (
     <motion.div
       className="absolute rounded-full"
@@ -17,13 +18,13 @@ function BubbleParticle({ delay, x, size }: { delay: number; x: number; size: nu
         top: 0,
       }}
       animate={{
-        y: [-2, -20 - Math.random() * 14],
-        x: [0, x * 0.6 + (Math.random() - 0.5) * 4],
-        opacity: [0.85, 0],
-        scale: [0.6, 1.1, 0.2],
+        y: [-2, -22 - Math.random() * 16],
+        x: [0, wobble, -wobble, wobble * 0.5, 0],
+        opacity: [0.9, 0],
+        scale: [0.5, 1.15, 0.15],
       }}
       transition={{
-        duration: 1.8 + Math.random() * 1.2,
+        duration: 2.0 + Math.random() * 1.2,
         repeat: Infinity,
         delay,
         ease: "easeOut",
