@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { Chip } from "@/components/ui/Chip";
@@ -268,30 +269,69 @@ export default function Nearby() {
         </div>
 
         {/* People List */}
-        {!radiusOn ? (
-          <MobileCard variant="default" className="text-center py-16">
-            <Radio className="w-12 h-12 mx-auto mb-4 text-muted-foreground/40" />
-            <h3 className="font-semibold text-lg mb-2 text-foreground">Your Radius is Off</h3>
-            <p className="text-sm text-muted-foreground px-4">
-              Turn on your Radius to discover people around you and let them find you too.
-            </p>
-          </MobileCard>
-        ) : loading ? (
-          <div className="flex justify-center py-16">
-            <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-          </div>
-        ) : filteredNearby.length === 0 ? (
-          <MobileCard variant="default" className="text-center py-12">
-            <Users className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-            <h3 className="font-semibold text-lg mb-2 text-foreground">{activeFilters.size > 0 ? "No Matches" : "No One Nearby Yet"}</h3>
-            <p className="text-sm text-muted-foreground px-4">
-              {activeFilters.size > 0 ? "Try removing some filters" : "As people check in, they'll appear here"}
-            </p>
-          </MobileCard>
-        ) : viewMode === "radar" ? (
-          <NearbyRadar participants={filteredNearby} connectionScores={connectionScores} highlightBlipId={highlightBlipId} onSaveContact={saveContact} isSaved={isSaved} isSaving={isSaving} className="mt-4" />
-        ) : (
-          <div className="space-y-3">
+        <AnimatePresence mode="wait">
+          {!radiusOn ? (
+            <motion.div
+              key="radius-off"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+            >
+              <MobileCard variant="default" className="text-center py-16">
+                <Radio className="w-12 h-12 mx-auto mb-4 text-muted-foreground/40" />
+                <h3 className="font-semibold text-lg mb-2 text-foreground">Your Radius is Off</h3>
+                <p className="text-sm text-muted-foreground px-4">
+                  Turn on your Radius to discover people around you and let them find you too.
+                </p>
+              </MobileCard>
+            </motion.div>
+          ) : loading ? (
+            <motion.div
+              key="loading"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="flex justify-center py-16"
+            >
+              <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+            </motion.div>
+          ) : filteredNearby.length === 0 ? (
+            <motion.div
+              key="empty"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.25 }}
+            >
+              <MobileCard variant="default" className="text-center py-12">
+                <Users className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+                <h3 className="font-semibold text-lg mb-2 text-foreground">{activeFilters.size > 0 ? "No Matches" : "No One Nearby Yet"}</h3>
+                <p className="text-sm text-muted-foreground px-4">
+                  {activeFilters.size > 0 ? "Try removing some filters" : "As people check in, they'll appear here"}
+                </p>
+              </MobileCard>
+            </motion.div>
+          ) : viewMode === "radar" ? (
+            <motion.div
+              key="radar"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+            >
+              <NearbyRadar participants={filteredNearby} connectionScores={connectionScores} highlightBlipId={highlightBlipId} onSaveContact={saveContact} isSaved={isSaved} isSaving={isSaving} className="mt-4" />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="list"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.25 }}
+              className="space-y-3"
+            >
             {sortedNearby.map((person) => {
               const profile = person.profiles;
               const settings = person.visibility_settings?.[0];
@@ -487,8 +527,9 @@ export default function Nearby() {
                 </MobileCard>
               );
             })}
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </MobileLayout>
   );
