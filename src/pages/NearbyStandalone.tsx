@@ -120,45 +120,46 @@ export default function NearbyStandalone() {
   return (
     <MobileLayout>
       <div className="px-5 py-6 space-y-5 max-w-lg mx-auto">
-        {/* Header */}
-        <div className="flex items-start gap-4">
-          <button
-            onClick={() => navigate("/events")}
-            className="w-10 h-10 flex items-center justify-center rounded-lg bg-muted active:scale-95 transition-transform touch-target flex-shrink-0"
-          >
-            <ArrowLeft className="w-5 h-5 text-foreground" />
-          </button>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <Radio className={`w-5 h-5 ${radiusOn ? "text-primary animate-pulse" : "text-primary"}`} />
-              <h1 className="text-xl font-semibold text-foreground">Radius</h1>
-              {radiusOn && (
-                <div className="flex items-center gap-1.5 ml-1">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                  </span>
-                  <span className="text-[10px] font-medium text-primary uppercase tracking-wider animate-pulse">Scanning</span>
-                </div>
-              )}
+        {/* Toggle + Subtitle Header */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate("/events")}
+              className="w-10 h-10 flex items-center justify-center rounded-lg bg-muted active:scale-95 transition-transform touch-target flex-shrink-0"
+            >
+              <ArrowLeft className="w-5 h-5 text-foreground" />
+            </button>
+            <div className="flex-1" />
+            <div className="flex items-center gap-1.5 text-success text-xs font-semibold bg-white/90 border border-success/20 px-2.5 py-1 rounded-full shadow-sm">
+              <Shield className="w-3 h-3" />
+              <span>Protected</span>
             </div>
-            <p className="text-sm text-foreground/70 mt-0.5 drop-shadow-sm">
+          </div>
+
+          {/* Radius Toggle — top-level, immediately clickable */}
+          <RadiusToggleButton radiusOn={radiusOn} onToggle={handleRadiusToggle} />
+
+          {/* Subtitle + scanning indicator */}
+          <div className="flex items-center justify-center gap-2">
+            <p className="text-sm text-foreground/70 drop-shadow-sm">
               Discover people around you
             </p>
+            {radiusOn && (
+              <div className="flex items-center gap-1.5">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                </span>
+                <span className="text-[10px] font-medium text-primary uppercase tracking-wider animate-pulse">Scanning</span>
+              </div>
+            )}
           </div>
-          <div className="flex items-center gap-1.5 text-success text-xs font-semibold bg-white/90 border border-success/20 px-2.5 py-1 rounded-full shadow-sm">
-            <Shield className="w-3 h-3" />
-            <span>Protected</span>
+
+          {/* View Toggle — same area */}
+          <div className="flex justify-center">
+            <ViewToggle view={viewMode} onViewChange={setViewMode} />
           </div>
         </div>
-
-        {/* View Toggle */}
-        <div className="flex justify-center">
-          <ViewToggle view={viewMode} onViewChange={setViewMode} />
-        </div>
-
-        {/* Turn on/off Radius */}
-        <RadiusToggleButton radiusOn={radiusOn} onToggle={handleRadiusToggle} />
 
         {/* Radar or List View */}
         {viewMode === "radar" ? (
