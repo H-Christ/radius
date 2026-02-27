@@ -92,9 +92,9 @@ export function RadiusToggleButton({ radiusOn, onToggle, className }: RadiusTogg
                 onClick={() => !radiusOn && handleToggle()}
                 className={cn(
                   "px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-200",
-                  !radiusOn
-                    ? "bg-charcoal-foreground text-charcoal shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                  radiusOn
+                    ? "bg-foreground text-background shadow-sm"
+                    : "text-white/50 hover:text-white/70"
                 )}
               >
                 On
@@ -103,9 +103,9 @@ export function RadiusToggleButton({ radiusOn, onToggle, className }: RadiusTogg
                 onClick={() => radiusOn && handleToggle()}
                 className={cn(
                   "px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-200",
-                  radiusOn
-                    ? "bg-foreground text-background shadow-sm"
-                    : "text-white/50 hover:text-white/70"
+                  !radiusOn
+                    ? "bg-charcoal-foreground text-charcoal shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 Off
