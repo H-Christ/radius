@@ -2,26 +2,28 @@ import { useState, useRef, useEffect } from "react";
 import { scoreToColor } from "@/hooks/use-connection-scores";
 import { motion, AnimatePresence } from "framer-motion";
 
-function SparkParticle({ delay, x, size }: { delay: number; x: number; size: number }) {
+function BubbleParticle({ delay, x, size }: { delay: number; x: number; size: number }) {
+  const bubbleSize = size * 1.8;
   return (
     <motion.div
       className="absolute rounded-full"
       style={{
-        width: size,
-        height: size,
-        background: scoreToColor(85 + Math.random() * 15),
+        width: bubbleSize,
+        height: bubbleSize,
+        background: "radial-gradient(circle at 35% 35%, hsla(45, 90%, 75%, 0.9), hsla(40, 80%, 55%, 0.6))",
+        border: "0.5px solid hsla(45, 85%, 80%, 0.5)",
+        boxShadow: "inset 0 -1px 2px hsla(40, 70%, 40%, 0.2), 0 0 3px hsla(45, 80%, 65%, 0.3)",
         left: `calc(50% + ${x}px)`,
         top: 0,
-        filter: "blur(0.5px)",
       }}
       animate={{
-        y: [-2, -14 - Math.random() * 10],
-        x: [0, x * 0.5],
-        opacity: [0.9, 0],
-        scale: [1, 0.3],
+        y: [-2, -20 - Math.random() * 14],
+        x: [0, x * 0.6 + (Math.random() - 0.5) * 4],
+        opacity: [0.85, 0],
+        scale: [0.6, 1.1, 0.2],
       }}
       transition={{
-        duration: 1.2 + Math.random() * 0.8,
+        duration: 1.8 + Math.random() * 1.2,
         repeat: Infinity,
         delay,
         ease: "easeOut",
@@ -77,7 +79,7 @@ export function ConnectivityScale() {
         <div className="relative">
           <div className="absolute inset-x-0 -top-1 h-4 pointer-events-none">
             {particles.map((p, i) => (
-              <SparkParticle key={i} {...p} />
+              <BubbleParticle key={i} {...p} />
             ))}
           </div>
           <p
