@@ -268,7 +268,15 @@ export default function Nearby() {
         </div>
 
         {/* People List */}
-        {loading ? (
+        {!radiusOn ? (
+          <MobileCard variant="default" className="text-center py-16">
+            <Radio className="w-12 h-12 mx-auto mb-4 text-muted-foreground/40" />
+            <h3 className="font-semibold text-lg mb-2 text-foreground">Your Radius is Off</h3>
+            <p className="text-sm text-muted-foreground px-4">
+              Turn on your Radius to discover people around you and let them find you too.
+            </p>
+          </MobileCard>
+        ) : loading ? (
           <div className="flex justify-center py-16">
             <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
           </div>
