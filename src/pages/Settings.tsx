@@ -355,7 +355,7 @@ function HelpPanel() {
     },
     {
       q: "Can I use Radius without an event?",
-      a: "Radius is designed for event-based interactions. You need to join or create an event to start discovering people nearby.",
+      a: "Yes! Radius can be turned on at any time, letting you control when people nearby can see you. When used with events, Radius focuses only on attendees or registrants and turns off automatically when the event ends. Event mode also adds specific context—like which side of a wedding you're on, or whether you're a vendor or a buyer—so connections are more meaningful.",
     },
     {
       q: "How do I delete my account?",
