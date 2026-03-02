@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { cn } from "@/lib/utils";
 import { RadiusLogo } from "@/components/RadiusLogo";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileButton } from "@/components/ui/MobileButton";
@@ -6,7 +7,7 @@ import { MobileCard } from "@/components/ui/MobileCard";
 import { BentoValueGrid } from "@/components/landing/BentoValueGrid";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Shield, Sparkles, ChevronRight, Radio, Crown, UserRound } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState, useCallback } from "react";
 
 function getGlowColors(hour: number) {
   if (hour >= 5 && hour < 7) return { outer: "hsl(35 75% 55%)", inner: "hsl(25 60% 50%)", shadow: "hsl(35 75% 55%)" };
@@ -20,6 +21,16 @@ function getGlowColors(hour: number) {
 export default function Index() {
   const navigate = useNavigate();
   const glow = useMemo(() => getGlowColors(new Date().getHours()), []);
+  const [radiusOn, setRadiusOn] = useState(false);
+
+  const handleRadiusToggle = useCallback(() => {
+    const next = !radiusOn;
+    setRadiusOn(next);
+    if (next) {
+      // Navigate to standalone nearby when turning on
+      setTimeout(() => navigate("/nearby-standalone"), 600);
+    }
+  }, [radiusOn, navigate]);
 
   return (
     <MobileLayout>
@@ -65,15 +76,41 @@ export default function Index() {
 
         <div className="space-y-3 animate-fade-up stagger-2">
           <div className="grid grid-cols-2 gap-3">
-            <MobileButton
-              variant="primary"
-              size="lg"
-              className="w-full flex-col gap-1 h-auto py-4"
-              onClick={() => navigate("/events")}
+            <div
+              className="w-full flex flex-col items-center justify-center gap-2 h-auto py-4 rounded-xl touch-target bg-card border border-border active:scale-[0.97] transition-all cursor-pointer"
+              onClick={handleRadiusToggle}
             >
-              <Radio className="w-6 h-6" />
-              <span className="text-sm font-semibold">See Your Radius</span>
-            </MobileButton>
+              {/* Mini On/Off pill toggle */}
+              <div className={cn(
+                "inline-flex items-center rounded-full p-0.5 transition-all duration-200",
+                radiusOn ? "bg-primary/15 border border-primary/30" : "bg-muted/60 border border-border/50"
+              )}>
+                <span
+                  className={cn(
+                    "px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider transition-all duration-200",
+                    radiusOn
+                      ? "bg-primary text-primary-foreground shadow-sm"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  On
+                </span>
+                <span
+                  className={cn(
+                    "px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider transition-all duration-200",
+                    !radiusOn
+                      ? "bg-foreground text-background shadow-sm"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  Off
+                </span>
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="text-sm font-semibold text-foreground">See Your</span>
+                <RadiusLogo size="sm" className="text-foreground translate-y-[3px] !text-xl" />
+              </div>
+            </div>
             <MobileButton
               variant="outline"
               size="lg"
