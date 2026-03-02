@@ -6,8 +6,9 @@ import { MobileButton } from "@/components/ui/MobileButton";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { BentoValueGrid } from "@/components/landing/BentoValueGrid";
 import { HowItWorks } from "@/components/landing/HowItWorks";
-import { Shield, Sparkles, ChevronRight, Radio, Crown, UserRound } from "lucide-react";
-import { useMemo, useState, useCallback } from "react";
+import { Shield, Sparkles, ChevronRight, Radio, Crown, UserRound, Search } from "lucide-react";
+import { useMemo, useState, useCallback, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 function getGlowColors(hour: number) {
   if (hour >= 5 && hour < 7) return { outer: "hsl(35 75% 55%)", inner: "hsl(25 60% 50%)", shadow: "hsl(35 75% 55%)" };
@@ -23,12 +24,32 @@ export default function Index() {
   const glow = useMemo(() => getGlowColors(new Date().getHours()), []);
   const [radiusOn, setRadiusOn] = useState(false);
 
-  const handleRadiusToggle = useCallback(() => {
+  const handleRadiusToggle = useCallback(async () => {
     const next = !radiusOn;
     setRadiusOn(next);
     if (next) {
-      // Navigate to standalone nearby when turning on
-      setTimeout(() => navigate("/nearby-standalone"), 600);
+      // Check if user is logged in and has a profile
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        // Not logged in — send to auth/profile creation
+        setRadiusOn(false);
+        navigate("/auth");
+        return;
+      }
+      // Check if they have a profile set up
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("id, display_name")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (!profile) {
+        // Logged in but no profile — send to auth to complete setup
+        setRadiusOn(false);
+        navigate("/auth");
+        return;
+      }
+      // Has profile — proceed to standalone nearby
+      setTimeout(() => navigate("/nearby"), 600);
     }
   }, [radiusOn, navigate]);
 
@@ -125,9 +146,10 @@ export default function Index() {
             variant="outline"
             size="lg"
             className="w-full"
-            onClick={() => navigate("/auth")}
+            onClick={() => navigate("/events")}
           >
-            Sign In
+            <Search className="w-4 h-4" />
+            Search Events
           </MobileButton>
         </div>
 
