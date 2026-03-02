@@ -4,8 +4,8 @@ import { MapPin, Users, MessageCircle } from "lucide-react";
 const steps = [
   {
     icon: MapPin,
-    title: "Check-in",
-    description: "Scan your event QR code",
+    title: "Turn On",
+    description: "Activate Radius or enter an event",
     color: "bg-primary text-primary-foreground",
   },
   {
