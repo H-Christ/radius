@@ -98,20 +98,25 @@ export default function Index() {
         <div className="space-y-3 animate-fade-up stagger-2">
           <div className="grid grid-cols-2 gap-3">
             <div
-              className="w-full flex flex-col items-center justify-center gap-2 h-auto py-4 rounded-xl touch-target bg-card border border-border active:scale-[0.97] transition-all cursor-pointer"
+              className={cn(
+                "w-full flex flex-col items-center justify-center gap-2 h-auto py-4 rounded-xl touch-target active:scale-[0.97] transition-all duration-200 cursor-pointer",
+                radiusOn
+                  ? "bg-card border border-border"
+                  : "bg-charcoal border border-charcoal"
+              )}
               onClick={handleRadiusToggle}
             >
               {/* Mini On/Off pill toggle */}
               <div className={cn(
                 "inline-flex items-center rounded-full p-0.5 transition-all duration-200",
-                radiusOn ? "bg-primary/15 border border-primary/30" : "bg-muted/60 border border-border/50"
+                radiusOn ? "bg-muted/60 border border-border/50" : "bg-white/10 border border-white/15"
               )}>
                 <span
                   className={cn(
                     "px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider transition-all duration-200",
                     radiusOn
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground"
+                      ? "bg-foreground text-background shadow-sm"
+                      : "text-white/50"
                   )}
                 >
                   On
@@ -120,7 +125,7 @@ export default function Index() {
                   className={cn(
                     "px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider transition-all duration-200",
                     !radiusOn
-                      ? "bg-foreground text-background shadow-sm"
+                      ? "bg-charcoal-foreground text-charcoal shadow-sm"
                       : "text-muted-foreground"
                   )}
                 >
@@ -128,8 +133,8 @@ export default function Index() {
                 </span>
               </div>
               <div className="flex items-center gap-1">
-                <span className="text-sm font-semibold text-foreground">See Your</span>
-                <RadiusLogo size="sm" className="text-foreground translate-y-[3px] !text-xl" />
+                <span className={cn("text-sm font-semibold", radiusOn ? "text-foreground" : "text-charcoal-foreground")}>See Your</span>
+                <RadiusLogo size="sm" className={cn("translate-y-[3px] !text-xl", radiusOn ? "text-foreground" : "text-charcoal-foreground")} />
               </div>
             </div>
             <MobileButton
