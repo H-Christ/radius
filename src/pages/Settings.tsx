@@ -355,7 +355,7 @@ function HelpPanel() {
     },
     {
       q: "Can I use Radius without an event?",
-      a: "Yes! Radius can be turned on at any time, letting you control when people nearby can see you. When used with events, Radius focuses only on attendees or registrants and turns off automatically when the event ends. Event mode also adds specific context—like which side of a wedding you're on, or whether you're a vendor or a buyer—so connections are more meaningful.",
+      a: "Radius serves a dual purpose: it can be used with events to focus only on people who are at or registered for the event, and it automatically turns off when the event ends. It can also be turned on at any point in time so you can control when people can see you. Event focus: when used for events, Radius only shows people at that event or registered for it. Specific context: event sign-in can include context like which side of a wedding you’re on, or whether you’re a vendor or a buyer.",
     },
     {
       q: "How do I delete my account?",
