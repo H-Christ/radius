@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { Chip } from "@/components/ui/Chip";
-import { ArrowLeft, Radio, Users, Shield, Sparkles, Timer, FlaskConical, ChevronDown, ChevronUp, Target, Zap, Bookmark, BookmarkCheck } from "lucide-react";
+import { ArrowLeft, Radio, Users, Shield, Sparkles, Timer, FlaskConical, ChevronDown, ChevronUp, Target, Zap, Bookmark, BookmarkCheck, Bluetooth, BluetoothOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getUserFriendlyError } from "@/lib/errorHandler";
@@ -21,8 +21,11 @@ import { SharedIntentBanner } from "@/components/nearby/SharedIntentBanner";
 import { RadiusToggleButton } from "@/components/nearby/RadiusToggleButton";
 import { useConnectionScores, hasSharedIntent, scoreToColor } from "@/hooks/use-connection-scores";
 import { useSavedContacts } from "@/hooks/use-saved-contacts";
+import { useDemoMode } from "@/contexts/DemoModeContext";
+import { useBluetoothProximity } from "@/hooks/use-bluetooth-proximity";
 
 export default function Nearby() {
+  const { isDemoMode } = useDemoMode();
   const { eventId } = useParams();
   const [nearby, setNearby] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -235,10 +238,16 @@ export default function Nearby() {
               <Shield className="w-3 h-3" />
               <span>Protected</span>
             </div>
-            {isSimulatedData && (
+            {isSimulatedData && isDemoMode && (
               <div className="flex items-center gap-1.5 text-warning text-xs font-medium bg-warning/10 px-2 py-1 rounded-full">
                 <FlaskConical className="w-3 h-3" />
-                <span>Test</span>
+                <span>Demo</span>
+              </div>
+            )}
+            {!isDemoMode && radiusOn && (
+              <div className="flex items-center gap-1.5 text-primary text-xs font-medium bg-primary/10 px-2 py-1 rounded-full">
+                <Bluetooth className="w-3 h-3" />
+                <span>BLE</span>
               </div>
             )}
           </div>
