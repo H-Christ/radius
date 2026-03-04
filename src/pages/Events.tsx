@@ -63,23 +63,27 @@ export default function Events() {
 
   const fetchEvents = async () => {
     try {
-      const { data: eventsData, error: eventsError } = await supabase
-        .from("events")
-        .select("*")
-        .eq("is_active", true)
-        .order("date", { ascending: true });
-
-      if (eventsError) throw eventsError;
-
+      // First get the user's participations
       const { data: participantsData, error: participantsError } = await supabase
         .from("event_participants")
         .select("event_id, checked_in_at, intent")
         .eq("user_id", user.id);
 
       if (participantsError) throw participantsError;
-
-      setEvents(eventsData || []);
       setParticipants(participantsData || []);
+
+      // Only fetch events the user is a participant of or hosts
+      const participantEventIds = (participantsData || []).map(p => p.event_id);
+      
+      const { data: eventsData, error: eventsError } = await supabase
+        .from("events")
+        .select("*")
+        .eq("is_active", true)
+        .or(`host_id.eq.${user.id}${participantEventIds.length > 0 ? `,id.in.(${participantEventIds.join(",")})` : ""}`)
+        .order("date", { ascending: true });
+
+      if (eventsError) throw eventsError;
+      setEvents(eventsData || []);
     } catch (error) {
       toast.error(getUserFriendlyError(error));
     } finally {
@@ -124,19 +128,13 @@ export default function Events() {
     setJoiningEvent(true);
     
     try {
-      // Check if it's a UUID (direct event ID) or short code
-      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(trimmedCode);
-      
-      // Verify event exists before navigating - search by ID or event_code
-      const { data: event, error } = await supabase
-        .from("events")
-        .select("id")
-        .eq(isUUID ? "id" : "event_code", trimmedCode)
-        .eq("is_active", true)
-        .maybeSingle();
+      // Use secure RPC function for event code lookup
+      const { data: events, error } = await supabase
+        .rpc("get_event_by_code", { p_code: trimmedCode });
       
       if (error) throw error;
       
+      const event = events?.[0];
       if (!event) {
         toast.error("Event not found or is no longer active");
         return;
