@@ -532,6 +532,14 @@ export type Database = {
         Args: { target_user_id: string }
         Returns: boolean
       }
+      get_event_by_code: {
+        Args: { p_code: string }
+        Returns: {
+          id: string
+          is_active: boolean
+          name: string
+        }[]
+      }
       is_event_participant: {
         Args: { check_event_id: string }
         Returns: boolean
