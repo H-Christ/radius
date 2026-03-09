@@ -555,6 +555,10 @@ export type Database = {
         Args: { check_event_id: string }
         Returns: boolean
       }
+      is_participant_visible: {
+        Args: { p_participant_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "host" | "guest" | "admin"
