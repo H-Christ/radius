@@ -71,17 +71,18 @@ export default function CheckIn() {
       }
 
       const [eventResult, profileResult] = await Promise.all([
-        supabase.from("events").select("*").eq("id", eventId).maybeSingle(),
+        supabase.rpc("get_event_for_checkin", { p_event_id: eventId }),
         supabase.from("profiles").select("*").eq("id", user.id).maybeSingle()
       ]);
 
       if (eventResult.error) throw eventResult.error;
-      if (!eventResult.data) {
+      const eventData = (eventResult.data as any)?.[0];
+      if (!eventData) {
         toast.error("Event not found");
         navigate("/events");
         return;
       }
-      setEvent(eventResult.data);
+      setEvent(eventData);
 
       if (profileResult.data) {
         setDisplayName(profileResult.data.display_name || "");

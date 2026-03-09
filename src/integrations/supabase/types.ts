@@ -540,6 +540,17 @@ export type Database = {
           name: string
         }[]
       }
+      get_event_for_checkin: {
+        Args: { p_event_id: string }
+        Returns: {
+          date: string
+          event_type: string
+          id: string
+          is_active: boolean
+          name: string
+          venue: string
+        }[]
+      }
       is_event_participant: {
         Args: { check_event_id: string }
         Returns: boolean
