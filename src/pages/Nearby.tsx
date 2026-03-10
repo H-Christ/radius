@@ -157,34 +157,39 @@ export default function Nearby() {
         return;
       }
 
-      // For real events, fetch participants with separate profile query
-      const participantsResult = await supabase
-        .from("event_participants")
-        .select(`
-          *,
-          visibility_settings (*)
-        `)
-        .eq("event_id", eventId)
-        .not("checked_in_at", "is", null);
+      // For real events, use server-side visibility masking RPC
+      const { data: visibleProfiles, error: rpcError } = await supabase
+        .rpc('get_visible_profiles_for_event', { p_event_id: eventId });
 
-      if (participantsResult.error) throw participantsResult.error;
+      if (rpcError) throw rpcError;
 
-      // Fetch profiles separately for each participant
-      const participants = participantsResult.data || [];
-      const participantsWithProfiles = await Promise.all(
-        participants.map(async (participant) => {
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("display_name, phonetic_name, short_bio, interests, photo_url, intent")
-            .eq("id", participant.user_id)
-            .maybeSingle();
-          
-          return {
-            ...participant,
-            profiles: profile,
-          };
-        })
-      );
+      // Map RPC results to the shape expected by the UI
+      const participantsWithProfiles = (visibleProfiles || []).map((row: any) => ({
+        id: row.participant_id,
+        user_id: row.user_id,
+        relation_to_couple: row.relation_to_couple,
+        table_number: row.table_number,
+        last_proximity_at: row.last_proximity_at,
+        checked_in_at: row.checked_in_at,
+        profiles: {
+          display_name: row.display_name,
+          first_name: row.first_name,
+          phonetic_name: row.phonetic_name,
+          short_bio: row.short_bio,
+          interests: row.interests,
+          photo_url: row.photo_url,
+          intent: row.intent,
+        },
+        visibility_settings: [{
+          show_full_name: row.show_full_name,
+          show_bio: row.show_bio,
+          show_interests: row.show_interests,
+          show_photo: row.show_photo,
+          show_relation: row.show_relation,
+          show_table: row.show_table,
+          ghost_mode: row.ghost_mode,
+        }],
+      }));
 
       setNearby(participantsWithProfiles);
       setIsSimulatedData(false);
