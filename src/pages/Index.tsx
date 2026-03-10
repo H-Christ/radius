@@ -92,7 +92,7 @@ export default function Index() {
         </div>
 
         {/* Bento Value Grid Section */}
-        <BentoValueGrid />
+        <BentoValueGrid isNight={isNight} />
 
         {/* How It Works Section */}
         <HowItWorks />

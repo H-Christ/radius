@@ -24,7 +24,12 @@ const cellVariants = {
   },
 };
 
-export function BentoValueGrid() {
+export function BentoValueGrid({ isNight = false }: { isNight?: boolean }) {
+  const cardBg = isNight ? "bg-white/10 border-white/15" : "bg-card border-border";
+  const featureBg = isNight ? "bg-white/10 border-white/20" : "border-primary/20 bg-primary/5";
+  const headingColor = isNight ? "text-white" : "text-foreground";
+  const subColor = isNight ? "text-white/70" : "text-muted-foreground";
+  const bodyColor = isNight ? "text-white/70" : "text-foreground/70";
   return (
     <motion.section
       className="w-full"
