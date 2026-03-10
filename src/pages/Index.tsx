@@ -95,7 +95,7 @@ export default function Index() {
         <BentoValueGrid isNight={isNight} />
 
         {/* How It Works Section */}
-        <HowItWorks />
+        <HowItWorks isNight={isNight} />
 
         <div className="space-y-3 animate-fade-up stagger-2">
           <div className="grid grid-cols-2 gap-3">
