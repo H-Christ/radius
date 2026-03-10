@@ -21,7 +21,9 @@ function getGlowColors(hour: number) {
 
 export default function Index() {
   const navigate = useNavigate();
-  const glow = useMemo(() => getGlowColors(new Date().getHours()), []);
+  const hour = useMemo(() => new Date().getHours(), []);
+  const glow = useMemo(() => getGlowColors(hour), [hour]);
+  const isNight = hour >= 20 || hour < 5;
   const [radiusOn, setRadiusOn] = useState(false);
 
   const handleRadiusToggle = useCallback(async () => {
