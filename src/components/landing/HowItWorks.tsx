@@ -113,8 +113,8 @@ export function HowItWorks({ isNight = false }: { isNight?: boolean }) {
                   </motion.div>
 
                   {/* Step number badge */}
-                  <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-card border border-border flex items-center justify-center shadow-sm">
-                    <span className="text-xs font-semibold text-foreground">{index + 1}</span>
+                  <div className={`absolute -top-1 -right-1 w-5 h-5 rounded-full ${stepColor} flex items-center justify-center shadow-sm`}>
+                    <span className={`text-xs font-semibold ${headingColor}`}>{index + 1}</span>
                   </div>
                 </div>
 
