@@ -85,7 +85,7 @@ export function HowItWorks({ isNight = false }: { isNight?: boolean }) {
       >
         {/* Section header */}
         <motion.h2 
-          className="text-center text-lg font-semibold text-foreground mb-6"
+          className={`text-center text-lg font-semibold ${headingColor} mb-6`}
           variants={stepVariants}
         >
           How It Works
