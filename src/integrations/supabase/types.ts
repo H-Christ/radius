@@ -551,6 +551,31 @@ export type Database = {
           venue: string
         }[]
       }
+      get_visible_profiles_for_event: {
+        Args: { p_event_id: string }
+        Returns: {
+          checked_in_at: string
+          display_name: string
+          first_name: string
+          ghost_mode: boolean
+          intent: string
+          interests: string[]
+          last_proximity_at: string
+          participant_id: string
+          phonetic_name: string
+          photo_url: string
+          relation_to_couple: string
+          short_bio: string
+          show_bio: boolean
+          show_full_name: boolean
+          show_interests: boolean
+          show_photo: boolean
+          show_relation: boolean
+          show_table: boolean
+          table_number: string
+          user_id: string
+        }[]
+      }
       is_event_participant: {
         Args: { check_event_id: string }
         Returns: boolean
