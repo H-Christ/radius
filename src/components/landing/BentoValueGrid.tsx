@@ -41,14 +41,14 @@ export function BentoValueGrid({ isNight = false }: { isNight?: boolean }) {
         {/* Row 1: Core Identity + Why Use It (spans 2 rows) */}
         <motion.div
           variants={cellVariants}
-          className="group relative overflow-hidden rounded-lg bg-card border border-border p-4 shadow-card"
+          className={`group relative overflow-hidden rounded-lg ${cardBg} p-4 shadow-card`}
         >
           <div className="relative z-10">
             <div className="flex items-center gap-2 text-primary mb-2">
               <Target className="w-3.5 h-3.5" />
               <span className="text-[10px] font-medium uppercase tracking-wider">What It Is</span>
             </div>
-            <p className="text-sm font-medium text-foreground leading-snug">
+            <p className={`text-sm font-medium ${headingColor} leading-snug`}>
               Proximity networking that respects your boundaries.
             </p>
           </div>
@@ -56,7 +56,7 @@ export function BentoValueGrid({ isNight = false }: { isNight?: boolean }) {
 
         <motion.div
           variants={cellVariants}
-          className="row-span-2 group relative overflow-hidden rounded-lg border border-primary/20 p-4 bg-primary/5 shadow-card"
+          className={`row-span-2 group relative overflow-hidden rounded-lg ${featureBg} p-4 shadow-card`}
         >
           <div className="relative z-10 h-full flex flex-col">
             <div className="flex items-center gap-2 text-primary mb-2">
