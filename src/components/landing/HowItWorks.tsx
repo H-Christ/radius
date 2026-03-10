@@ -64,7 +64,12 @@ const connectorVariants: Variants = {
   },
 };
 
-export function HowItWorks() {
+export function HowItWorks({ isNight = false }: { isNight?: boolean }) {
+  const cardBg = isNight ? "bg-white/10 border-white/15" : "bg-card border border-border";
+  const headingColor = isNight ? "text-white" : "text-foreground";
+  const subColor = isNight ? "text-white/70" : "text-muted-foreground";
+  const stepColor = isNight ? "bg-white/10 border-white/20" : "bg-card border border-border";
+
   return (
     <motion.section
       className="relative"
@@ -74,13 +79,13 @@ export function HowItWorks() {
     >
       {/* Floating card container */}
       <motion.div 
-        className="relative bg-card border border-border rounded-lg p-6 shadow-card"
+        className={`relative rounded-lg p-6 shadow-card ${cardBg}`}
         whileHover={{ y: -1 }}
         transition={{ duration: 0.3 }}
       >
         {/* Section header */}
         <motion.h2 
-          className="text-center text-lg font-semibold text-foreground mb-6"
+          className={`text-center text-lg font-semibold ${headingColor} mb-6`}
           variants={stepVariants}
         >
           How It Works
@@ -108,16 +113,16 @@ export function HowItWorks() {
                   </motion.div>
 
                   {/* Step number badge */}
-                  <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-card border border-border flex items-center justify-center shadow-sm">
-                    <span className="text-xs font-semibold text-foreground">{index + 1}</span>
+                  <div className={`absolute -top-1 -right-1 w-5 h-5 rounded-full ${stepColor} flex items-center justify-center shadow-sm`}>
+                    <span className={`text-xs font-semibold ${headingColor}`}>{index + 1}</span>
                   </div>
                 </div>
 
                 {/* Text content */}
-                <h3 className="text-sm font-semibold text-foreground mb-0.5">
+                <h3 className={`text-sm font-semibold ${headingColor} mb-0.5`}>
                   {step.title}
                 </h3>
-                <p className="text-xs text-muted-foreground text-center leading-tight">
+                <p className={`text-xs ${subColor} text-center leading-tight`}>
                   {step.description}
                 </p>
               </motion.div>
