@@ -18,6 +18,7 @@ import HostDashboard from "./pages/HostDashboard";
 import EventCreate from "./pages/EventCreate";
 import EventManage from "./pages/EventManage";
 import NotFound from "./pages/NotFound";
+import Onboarding from "./pages/Onboarding";
 
 const queryClient = new QueryClient();
 
@@ -42,6 +43,7 @@ const App = () => (
           <Route path="/host" element={<HostDashboard />} />
           <Route path="/host/create" element={<EventCreate />} />
           <Route path="/host/event/:eventId" element={<EventManage />} />
+          <Route path="/onboarding" element={<Onboarding />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

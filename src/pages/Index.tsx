@@ -30,27 +30,19 @@ export default function Index() {
     const next = !radiusOn;
     setRadiusOn(next);
     if (next) {
-      // Check if user is logged in and has a profile
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        // Not logged in — send to auth/profile creation
         setRadiusOn(false);
         navigate("/auth");
         return;
       }
-      // Check if they have a profile set up
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("id, display_name")
-        .eq("id", user.id)
-        .maybeSingle();
-      if (!profile) {
-        // Logged in but no profile — send to auth to complete setup
+      // Check if onboarding has been completed
+      const onboarded = localStorage.getItem("radius-onboarded");
+      if (!onboarded) {
         setRadiusOn(false);
-        navigate("/auth");
+        navigate("/onboarding");
         return;
       }
-      // Has profile — proceed to standalone nearby
       setTimeout(() => navigate("/nearby"), 600);
     }
   }, [radiusOn, navigate]);
