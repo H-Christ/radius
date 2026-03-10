@@ -64,22 +64,22 @@ export function BentoValueGrid({ isNight = false }: { isNight?: boolean }) {
               <span className="text-[10px] font-semibold uppercase tracking-wider">Why Use It</span>
             </div>
             
-            <h3 className="text-base font-semibold text-foreground mb-1 leading-tight">
+            <h3 className={`text-base font-semibold ${headingColor} mb-1 leading-tight`}>
               Meet the right people,
               <span className="text-primary block">without the awkward.</span>
             </h3>
-            <p className="text-xs text-foreground/70 font-medium leading-relaxed mt-1">
+            <p className={`text-xs ${bodyColor} font-medium leading-relaxed mt-1`}>
               No more wandering rooms hoping for conversation. See who's nearby and break the ice naturally.
             </p>
           </div>
         </motion.div>
 
-        {/* Row 2: Weddings (left column, Why Use It continues on right) */}
+        {/* Row 2: Weddings */}
         <motion.div
           variants={cellVariants}
           whileHover={{ scale: 1.01 }}
           transition={{ type: "spring", stiffness: 400, damping: 25 }}
-          className="group relative overflow-hidden rounded-lg bg-card border border-border p-4 shadow-card"
+          className={`group relative overflow-hidden rounded-lg ${cardBg} p-4 shadow-card`}
         >
           <div className="relative z-10 flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-destructive/10 flex items-center justify-center flex-shrink-0">
