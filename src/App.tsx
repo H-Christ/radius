@@ -18,6 +18,7 @@ import HostDashboard from "./pages/HostDashboard";
 import EventCreate from "./pages/EventCreate";
 import EventManage from "./pages/EventManage";
 import NotFound from "./pages/NotFound";
+import Onboarding from "./pages/Onboarding";
 
 const queryClient = new QueryClient();
 
