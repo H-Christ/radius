@@ -64,7 +64,12 @@ const connectorVariants: Variants = {
   },
 };
 
-export function HowItWorks() {
+export function HowItWorks({ isNight = false }: { isNight?: boolean }) {
+  const cardBg = isNight ? "bg-white/10 border-white/15" : "bg-card border border-border";
+  const headingColor = isNight ? "text-white" : "text-foreground";
+  const subColor = isNight ? "text-white/70" : "text-muted-foreground";
+  const stepColor = isNight ? "bg-white/10 border-white/20" : "bg-card border border-border";
+
   return (
     <motion.section
       className="relative"
@@ -74,7 +79,7 @@ export function HowItWorks() {
     >
       {/* Floating card container */}
       <motion.div 
-        className="relative bg-card border border-border rounded-lg p-6 shadow-card"
+        className={`relative rounded-lg p-6 shadow-card ${cardBg}`}
         whileHover={{ y: -1 }}
         transition={{ duration: 0.3 }}
       >
