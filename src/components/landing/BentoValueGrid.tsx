@@ -86,8 +86,8 @@ export function BentoValueGrid({ isNight = false }: { isNight?: boolean }) {
               <Heart className="w-4 h-4 text-destructive" />
             </div>
             <div className="min-w-0">
-              <h4 className="text-sm font-semibold text-foreground">Weddings</h4>
-              <p className="text-xs text-muted-foreground">Connect both sides</p>
+              <h4 className={`text-sm font-semibold ${headingColor}`}>Weddings</h4>
+              <p className={`text-xs ${subColor}`}>Connect both sides</p>
             </div>
           </div>
         </motion.div>
