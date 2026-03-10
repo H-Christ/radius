@@ -21,7 +21,9 @@ function getGlowColors(hour: number) {
 
 export default function Index() {
   const navigate = useNavigate();
-  const glow = useMemo(() => getGlowColors(new Date().getHours()), []);
+  const hour = useMemo(() => new Date().getHours(), []);
+  const glow = useMemo(() => getGlowColors(hour), [hour]);
+  const isNight = hour >= 20 || hour < 5;
   const [radiusOn, setRadiusOn] = useState(false);
 
   const handleRadiusToggle = useCallback(async () => {
@@ -66,7 +68,7 @@ export default function Index() {
             <UserRound className="w-4 h-4 text-white/90 relative top-[1px]" strokeWidth={1.5} style={{ filter: `drop-shadow(0 0 4px ${glow.inner})` }} />
           </div>
           <div className="flex justify-center mt-10">
-            <RadiusLogo size="xl" className="text-brand" />
+            <RadiusLogo size="xl" className={isNight ? "text-white" : "text-brand"} />
           </div>
           <p className="text-foreground/70 text-base leading-relaxed px-4 drop-shadow-sm mt-1">
             Consent-first proximity networking.
