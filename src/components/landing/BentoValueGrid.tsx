@@ -114,15 +114,15 @@ export function BentoValueGrid({ isNight = false }: { isNight?: boolean }) {
           variants={cellVariants}
           whileHover={{ scale: 1.01 }}
           transition={{ type: "spring", stiffness: 400, damping: 25 }}
-          className="group relative overflow-hidden rounded-lg bg-card border border-border p-4 shadow-card"
+          className={`group relative overflow-hidden rounded-lg ${cardBg} p-4 shadow-card`}
         >
           <div className="relative z-10 flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-success/10 flex items-center justify-center flex-shrink-0">
               <PartyPopper className="w-4 h-4 text-success" />
             </div>
             <div className="min-w-0 flex-1">
-              <h4 className="text-sm font-semibold text-foreground">Events</h4>
-              <p className="text-xs text-muted-foreground">Meet with purpose</p>
+              <h4 className={`text-sm font-semibold ${headingColor}`}>Events</h4>
+              <p className={`text-xs ${subColor}`}>Meet with purpose</p>
             </div>
           </div>
         </motion.div>
