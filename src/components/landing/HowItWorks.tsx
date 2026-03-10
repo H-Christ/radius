@@ -119,10 +119,10 @@ export function HowItWorks({ isNight = false }: { isNight?: boolean }) {
                 </div>
 
                 {/* Text content */}
-                <h3 className="text-sm font-semibold text-foreground mb-0.5">
+                <h3 className={`text-sm font-semibold ${headingColor} mb-0.5`}>
                   {step.title}
                 </h3>
-                <p className="text-xs text-muted-foreground text-center leading-tight">
+                <p className={`text-xs ${subColor} text-center leading-tight`}>
                   {step.description}
                 </p>
               </motion.div>

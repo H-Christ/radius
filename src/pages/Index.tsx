@@ -162,10 +162,10 @@ export default function Index() {
 
 
         {/* Bottom CTA */}
-        <MobileCard variant="elevated" className="text-center py-6">
+        <MobileCard variant="elevated" className={cn("text-center py-6", isNight && "!bg-white/10 !border-white/15")}>
           <Sparkles className="w-6 h-6 text-primary mx-auto mb-3" />
-          <h3 className="font-semibold text-lg mb-2 text-foreground">Ready to Connect?</h3>
-          <p className="text-sm text-muted-foreground mb-4 px-4">
+          <h3 className={cn("font-semibold text-lg mb-2", isNight ? "text-white" : "text-foreground")}>Ready to Connect?</h3>
+          <p className={cn("text-sm mb-4 px-4", isNight ? "text-white/70" : "text-muted-foreground")}>
             Join Radius and experience event networking that respects your privacy.
           </p>
           <div className="flex justify-center">
