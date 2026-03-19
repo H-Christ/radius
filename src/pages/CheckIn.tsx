@@ -170,10 +170,10 @@ export default function CheckIn() {
         participant = data;
       }
 
-      // Create visibility settings
+      // Upsert visibility settings
       const { error: visibilityError } = await supabase
         .from("visibility_settings")
-        .insert({
+        .upsert({
           participant_id: participant.id,
           show_full_name: showFullName,
           show_photo: showPhoto,
@@ -182,7 +182,7 @@ export default function CheckIn() {
           show_table: showTable,
           show_relation: showRelation,
           ghost_mode: ghostMode,
-        });
+        }, { onConflict: "participant_id" });
 
       if (visibilityError) throw visibilityError;
 
