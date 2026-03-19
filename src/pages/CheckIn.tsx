@@ -128,23 +128,47 @@ export default function CheckIn() {
 
       if (profileError) throw profileError;
 
-      // Create participant record
-      const { data: participant, error: participantError } = await supabase
+      // Create or update participant record (handles re-check-in)
+      const { data: existing } = await supabase
         .from("event_participants")
-        .insert([{
-          event_id: eventId,
-          user_id: user.id,
-          relation_to_couple: relation ? (relation as any) : null,
-          table_number: tableNumber || null,
-          checked_in_at: new Date().toISOString(),
-          consent_granted_at: new Date().toISOString(),
-          visibility_radius: visibilityRadius,
-          is_visible: !ghostMode,
-        }])
-        .select()
-        .single();
+        .select("id")
+        .eq("event_id", eventId!)
+        .eq("user_id", user.id)
+        .maybeSingle();
 
-      if (participantError) throw participantError;
+      let participant;
+      if (existing) {
+        const { data, error: updateError } = await supabase
+          .from("event_participants")
+          .update({
+            relation_to_couple: relation ? (relation as any) : null,
+            table_number: tableNumber || null,
+            visibility_radius: visibilityRadius,
+            is_visible: !ghostMode,
+          })
+          .eq("id", existing.id)
+          .select()
+          .single();
+        if (updateError) throw updateError;
+        participant = data;
+      } else {
+        const { data, error: insertError } = await supabase
+          .from("event_participants")
+          .insert([{
+            event_id: eventId,
+            user_id: user.id,
+            relation_to_couple: relation ? (relation as any) : null,
+            table_number: tableNumber || null,
+            checked_in_at: new Date().toISOString(),
+            consent_granted_at: new Date().toISOString(),
+            visibility_radius: visibilityRadius,
+            is_visible: !ghostMode,
+          }])
+          .select()
+          .single();
+        if (insertError) throw insertError;
+        participant = data;
+      }
 
       // Create visibility settings
       const { error: visibilityError } = await supabase
