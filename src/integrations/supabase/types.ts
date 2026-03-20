@@ -52,33 +52,54 @@ export type Database = {
       consent_ledger: {
         Row: {
           action: string
+          consent_type: string | null
           created_at: string | null
+          entry_hash: string | null
+          event_context: Json | null
           id: string
           ip_address: string | null
           participant_id: string
           policy_version: string | null
+          prev_hash: string | null
           scopes: string[] | null
+          status: string | null
+          target_user_id: string | null
           user_agent: string | null
+          user_id: string | null
         }
         Insert: {
           action: string
+          consent_type?: string | null
           created_at?: string | null
+          entry_hash?: string | null
+          event_context?: Json | null
           id?: string
           ip_address?: string | null
           participant_id: string
           policy_version?: string | null
+          prev_hash?: string | null
           scopes?: string[] | null
+          status?: string | null
+          target_user_id?: string | null
           user_agent?: string | null
+          user_id?: string | null
         }
         Update: {
           action?: string
+          consent_type?: string | null
           created_at?: string | null
+          entry_hash?: string | null
+          event_context?: Json | null
           id?: string
           ip_address?: string | null
           participant_id?: string
           policy_version?: string | null
+          prev_hash?: string | null
           scopes?: string[] | null
+          status?: string | null
+          target_user_id?: string | null
           user_agent?: string | null
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -584,9 +605,40 @@ export type Database = {
         Args: { p_participant_id: string }
         Returns: boolean
       }
+      record_consent_event: {
+        Args: {
+          p_consent_type?: string
+          p_event_context?: Json
+          p_participant_id?: string
+          p_policy_version?: string
+          p_scopes?: string[]
+          p_status?: string
+          p_target_user_id?: string
+          p_user_id: string
+        }
+        Returns: string
+      }
+      verify_consent_chain: {
+        Args: { p_user_id?: string }
+        Returns: {
+          chain_intact: boolean
+          total_entries: number
+          valid_entries: number
+        }[]
+      }
     }
     Enums: {
       app_role: "host" | "guest" | "admin"
+      consent_status: "GRANTED" | "REVOKED"
+      consent_type:
+        | "PROXIMITY_TRACKING"
+        | "PROFILE_SHARING"
+        | "CONNECTION_REQUEST"
+        | "EVENT_CHECKIN"
+        | "PROFILE_VISIBILITY"
+        | "PROXIMITY_DISCOVERY"
+        | "DATA_EXPORT"
+        | "ACCOUNT_DELETION"
       event_status: "draft" | "pre_event" | "live" | "wrapped" | "archived"
       event_type: "wedding" | "conference" | "social" | "custom"
       guest_source: "linkedin" | "instagram" | "facebook" | "csv" | "manual"
@@ -735,6 +787,17 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["host", "guest", "admin"],
+      consent_status: ["GRANTED", "REVOKED"],
+      consent_type: [
+        "PROXIMITY_TRACKING",
+        "PROFILE_SHARING",
+        "CONNECTION_REQUEST",
+        "EVENT_CHECKIN",
+        "PROFILE_VISIBILITY",
+        "PROXIMITY_DISCOVERY",
+        "DATA_EXPORT",
+        "ACCOUNT_DELETION",
+      ],
       event_status: ["draft", "pre_event", "live", "wrapped", "archived"],
       event_type: ["wedding", "conference", "social", "custom"],
       guest_source: ["linkedin", "instagram", "facebook", "csv", "manual"],
