@@ -453,6 +453,11 @@ export default function EventManage() {
             <ConsentAuditPanel eventId={eventId!} />
           </TabsContent>
 
+          {/* Insights Tab */}
+          <TabsContent value="insights" className="space-y-4 mt-4">
+            <InsightsPanel eventId={eventId!} />
+          </TabsContent>
+
           {/* Stats Tab */}
           <TabsContent value="stats" className="space-y-4 mt-4">
             {event.status === "wrapped" ? (
