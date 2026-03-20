@@ -561,6 +561,23 @@ export type Database = {
           name: string
         }[]
       }
+      get_event_consent_ledger: {
+        Args: { p_event_id: string }
+        Returns: {
+          action: string
+          consent_type: string
+          created_at: string
+          display_name: string
+          entry_hash: string
+          event_context: Json
+          id: string
+          prev_hash: string
+          scopes: string[]
+          status: string
+          target_user_id: string
+          user_id: string
+        }[]
+      }
       get_event_for_checkin: {
         Args: { p_event_id: string }
         Returns: {
@@ -620,6 +637,14 @@ export type Database = {
       }
       verify_consent_chain: {
         Args: { p_user_id?: string }
+        Returns: {
+          chain_intact: boolean
+          total_entries: number
+          valid_entries: number
+        }[]
+      }
+      verify_event_consent_chain: {
+        Args: { p_event_id: string }
         Returns: {
           chain_intact: boolean
           total_entries: number
