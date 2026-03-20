@@ -186,13 +186,25 @@ export default function CheckIn() {
 
       if (visibilityError) throw visibilityError;
 
-      // Log consent
-      await supabase.from("consent_ledger").insert({
-        participant_id: participant.id,
-        action: "granted",
-        scopes: ["profile_visibility", "proximity_discovery"],
-        policy_version: "1.0",
+      // Log consent via immutable hash-chained ledger
+      const { error: consentError } = await supabase.rpc("record_consent_event", {
+        p_user_id: user.id,
+        p_consent_type: "EVENT_CHECKIN",
+        p_status: "GRANTED",
+        p_event_context: {
+          event_id: eventId,
+          participant_id: participant.id,
+          scopes: ["profile_visibility", "proximity_discovery"],
+        },
+        p_participant_id: participant.id,
+        p_scopes: ["profile_visibility", "proximity_discovery"],
+        p_policy_version: "1.0",
       });
+
+      if (consentError) {
+        console.error("Consent ledger error:", consentError);
+        // Non-blocking — check-in still succeeds even if ledger write fails
+      }
 
       toast.success("Check-in complete! You're now discoverable.");
       navigate(`/event/${eventId}/nearby`);
