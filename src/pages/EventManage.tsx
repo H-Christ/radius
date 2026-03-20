@@ -319,6 +319,9 @@ export default function EventManage() {
             <TabsTrigger value="share" className="flex-1">
               <Link2 className="w-4 h-4 mr-1" /> Share
             </TabsTrigger>
+            <TabsTrigger value="consent" className="flex-1">
+              <ShieldCheck className="w-4 h-4 mr-1" /> Consent
+            </TabsTrigger>
             <TabsTrigger value="stats" className="flex-1">
               <BarChart3 className="w-4 h-4 mr-1" /> Stats
             </TabsTrigger>
