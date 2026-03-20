@@ -10,8 +10,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ArrowLeft, Users, Send, QrCode, Copy, Play, Square, UserPlus,
   FileSpreadsheet, X, Plus, Link2, BarChart3, MessageSquare,
-  Calendar, MapPin, Clock, CheckCircle2, AlertCircle, Mail, Phone, Sparkles
+  Calendar, MapPin, Clock, CheckCircle2, AlertCircle, Mail, Phone, Sparkles,
+  ShieldCheck
 } from "lucide-react";
+import { ConsentAuditPanel } from "@/components/host/ConsentAuditPanel";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
