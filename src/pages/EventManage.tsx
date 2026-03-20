@@ -10,8 +10,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ArrowLeft, Users, Send, QrCode, Copy, Play, Square, UserPlus,
   FileSpreadsheet, X, Plus, Link2, BarChart3, MessageSquare,
-  Calendar, MapPin, Clock, CheckCircle2, AlertCircle, Mail, Phone, Sparkles
+  Calendar, MapPin, Clock, CheckCircle2, AlertCircle, Mail, Phone, Sparkles,
+  ShieldCheck
 } from "lucide-react";
+import { ConsentAuditPanel } from "@/components/host/ConsentAuditPanel";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -317,6 +319,9 @@ export default function EventManage() {
             <TabsTrigger value="share" className="flex-1">
               <Link2 className="w-4 h-4 mr-1" /> Share
             </TabsTrigger>
+            <TabsTrigger value="consent" className="flex-1">
+              <ShieldCheck className="w-4 h-4 mr-1" /> Consent
+            </TabsTrigger>
             <TabsTrigger value="stats" className="flex-1">
               <BarChart3 className="w-4 h-4 mr-1" /> Stats
             </TabsTrigger>
@@ -437,6 +442,11 @@ export default function EventManage() {
                 )}
               </MobileCard>
             )}
+          </TabsContent>
+
+          {/* Consent Audit Tab */}
+          <TabsContent value="consent" className="space-y-4 mt-4">
+            <ConsentAuditPanel eventId={eventId!} />
           </TabsContent>
 
           {/* Stats Tab */}
