@@ -413,6 +413,56 @@ export type Database = {
           },
         ]
       }
+      match_recommendations: {
+        Row: {
+          acted_on_at: string | null
+          created_at: string | null
+          event_id: string
+          id: string
+          match_reasons: Json | null
+          outcome: string | null
+          recommended_at: string
+          source_user_id: string
+          spark_score: number
+          target_user_id: string
+          viewed_at: string | null
+        }
+        Insert: {
+          acted_on_at?: string | null
+          created_at?: string | null
+          event_id: string
+          id?: string
+          match_reasons?: Json | null
+          outcome?: string | null
+          recommended_at?: string
+          source_user_id: string
+          spark_score?: number
+          target_user_id: string
+          viewed_at?: string | null
+        }
+        Update: {
+          acted_on_at?: string | null
+          created_at?: string | null
+          event_id?: string
+          id?: string
+          match_reasons?: Json | null
+          outcome?: string | null
+          recommended_at?: string
+          source_user_id?: string
+          spark_score?: number
+          target_user_id?: string
+          viewed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_recommendations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string | null
@@ -452,6 +502,60 @@ export type Database = {
         }
         Relationships: []
       }
+      proximity_encounters: {
+        Row: {
+          created_at: string | null
+          distance_estimate_m: number | null
+          ended_at: string | null
+          event_id: string
+          id: string
+          rssi_avg: number | null
+          started_at: string
+          user_a_id: string
+          user_b_id: string
+          zone_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          distance_estimate_m?: number | null
+          ended_at?: string | null
+          event_id: string
+          id?: string
+          rssi_avg?: number | null
+          started_at?: string
+          user_a_id: string
+          user_b_id: string
+          zone_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          distance_estimate_m?: number | null
+          ended_at?: string | null
+          event_id?: string
+          id?: string
+          rssi_avg?: number | null
+          started_at?: string
+          user_a_id?: string
+          user_b_id?: string
+          zone_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proximity_encounters_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "proximity_encounters_zone_id_fkey"
+            columns: ["zone_id"]
+            isOneToOne: false
+            referencedRelation: "venue_zones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       saved_contacts: {
         Row: {
           created_at: string
@@ -490,6 +594,44 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      venue_zones: {
+        Row: {
+          created_at: string | null
+          display_order: number | null
+          event_id: string
+          id: string
+          zone_color: string | null
+          zone_label: string | null
+          zone_name: string
+        }
+        Insert: {
+          created_at?: string | null
+          display_order?: number | null
+          event_id: string
+          id?: string
+          zone_color?: string | null
+          zone_label?: string | null
+          zone_name: string
+        }
+        Update: {
+          created_at?: string | null
+          display_order?: number | null
+          event_id?: string
+          id?: string
+          zone_color?: string | null
+          zone_label?: string | null
+          zone_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "venue_zones_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       visibility_settings: {
         Row: {
@@ -553,6 +695,7 @@ export type Database = {
         Args: { target_user_id: string }
         Returns: boolean
       }
+      get_connection_velocity: { Args: { p_event_id: string }; Returns: Json }
       get_event_by_code: {
         Args: { p_code: string }
         Returns: {
@@ -588,6 +731,14 @@ export type Database = {
           name: string
           venue: string
         }[]
+      }
+      get_proximity_density: {
+        Args: { p_event_id: string; p_interval_minutes?: number }
+        Returns: Json
+      }
+      get_spark_conversion: {
+        Args: { p_event_id: string; p_min_score?: number }
+        Returns: Json
       }
       get_visible_profiles_for_event: {
         Args: { p_event_id: string }
