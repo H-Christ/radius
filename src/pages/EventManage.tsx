@@ -323,6 +323,9 @@ export default function EventManage() {
             <TabsTrigger value="consent" className="flex-1">
               <ShieldCheck className="w-4 h-4 mr-1" /> Consent
             </TabsTrigger>
+            <TabsTrigger value="insights" className="flex-1">
+              <Activity className="w-4 h-4 mr-1" /> Insights
+            </TabsTrigger>
             <TabsTrigger value="stats" className="flex-1">
               <BarChart3 className="w-4 h-4 mr-1" /> Stats
             </TabsTrigger>
