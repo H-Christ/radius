@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { ConsentAuditPanel } from "@/components/host/ConsentAuditPanel";
 import { InsightsPanel } from "@/components/host/InsightsPanel";
+import { EncounterVerificationToggle } from "@/components/host/EncounterVerificationToggle";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
