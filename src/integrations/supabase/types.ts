@@ -143,6 +143,41 @@ export type Database = {
           },
         ]
       }
+      encounter_verifications: {
+        Row: {
+          created_at: string | null
+          encounter_id: string
+          id: string
+          rssi_at_verification: number | null
+          user_id: string
+          verified_at: string
+        }
+        Insert: {
+          created_at?: string | null
+          encounter_id: string
+          id?: string
+          rssi_at_verification?: number | null
+          user_id: string
+          verified_at?: string
+        }
+        Update: {
+          created_at?: string | null
+          encounter_id?: string
+          id?: string
+          rssi_at_verification?: number | null
+          user_id?: string
+          verified_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "encounter_verifications_encounter_id_fkey"
+            columns: ["encounter_id"]
+            isOneToOne: false
+            referencedRelation: "proximity_encounters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_analytics: {
         Row: {
           avg_proximity_to_first_view: number | null
@@ -287,6 +322,7 @@ export type Database = {
           name: string
           post_event_retention_hours: number | null
           qr_code_url: string | null
+          require_encounter_verification: boolean | null
           share_url: string | null
           status: Database["public"]["Enums"]["event_status"] | null
           theme_config: Json | null
@@ -309,6 +345,7 @@ export type Database = {
           name: string
           post_event_retention_hours?: number | null
           qr_code_url?: string | null
+          require_encounter_verification?: boolean | null
           share_url?: string | null
           status?: Database["public"]["Enums"]["event_status"] | null
           theme_config?: Json | null
@@ -331,6 +368,7 @@ export type Database = {
           name?: string
           post_event_retention_hours?: number | null
           qr_code_url?: string | null
+          require_encounter_verification?: boolean | null
           share_url?: string | null
           status?: Database["public"]["Enums"]["event_status"] | null
           theme_config?: Json | null
@@ -513,6 +551,11 @@ export type Database = {
           started_at: string
           user_a_id: string
           user_b_id: string
+          verification_expires_at: string | null
+          verification_token: string | null
+          verified_at: string | null
+          verified_by_a: boolean | null
+          verified_by_b: boolean | null
           zone_id: string | null
         }
         Insert: {
@@ -525,6 +568,11 @@ export type Database = {
           started_at?: string
           user_a_id: string
           user_b_id: string
+          verification_expires_at?: string | null
+          verification_token?: string | null
+          verified_at?: string | null
+          verified_by_a?: boolean | null
+          verified_by_b?: boolean | null
           zone_id?: string | null
         }
         Update: {
@@ -537,6 +585,11 @@ export type Database = {
           started_at?: string
           user_a_id?: string
           user_b_id?: string
+          verification_expires_at?: string | null
+          verification_token?: string | null
+          verified_at?: string | null
+          verified_by_a?: boolean | null
+          verified_by_b?: boolean | null
           zone_id?: string | null
         }
         Relationships: [
@@ -793,6 +846,10 @@ export type Database = {
           total_entries: number
           valid_entries: number
         }[]
+      }
+      verify_encounter: {
+        Args: { p_encounter_id: string; p_rssi?: number }
+        Returns: Json
       }
       verify_event_consent_chain: {
         Args: { p_event_id: string }
