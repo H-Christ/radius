@@ -26,7 +26,7 @@ interface PeopleAroundYouProps {
   verifiedEncounters?: Set<string>; // encounter_ids that are verified
 }
 
-export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
+export function PeopleAroundYou({ people, radiusOn, verificationEnabled, encounterIds, verifiedEncounters }: PeopleAroundYouProps) {
   const connectionScores = useConnectionScores(people as any[]);
 
   const sortedPeople = useMemo(() => {
