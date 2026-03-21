@@ -63,9 +63,8 @@ export function EncounterVerificationToggle({
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">Bump to Verify™</h3>
             <MobileToggle
-              onChange={handleToggle}
               checked={enabled}
-              onCheckedChange={handleToggle}
+              onChange={handleToggle}
               disabled={saving}
             />
           </div>
