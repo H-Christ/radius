@@ -3,6 +3,8 @@ import { Chip } from "@/components/ui/Chip";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { Users, Sparkles, Zap } from "lucide-react";
 import { useConnectionScores, scoreToColor } from "@/hooks/use-connection-scores";
+import { BumpToVerify } from "@/components/nearby/BumpToVerify";
+import { VerificationBadge } from "@/components/nearby/VerificationBadge";
 
 interface NearbyPerson {
   id: string;
@@ -19,9 +21,12 @@ interface NearbyPerson {
 interface PeopleAroundYouProps {
   people: NearbyPerson[];
   radiusOn: boolean;
+  verificationEnabled?: boolean;
+  encounterIds?: Map<string, string>; // person.id -> encounter_id
+  verifiedEncounters?: Set<string>; // encounter_ids that are verified
 }
 
-export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
+export function PeopleAroundYou({ people, radiusOn, verificationEnabled, encounterIds, verifiedEncounters }: PeopleAroundYouProps) {
   const connectionScores = useConnectionScores(people as any[]);
 
   const sortedPeople = useMemo(() => {
@@ -164,6 +169,23 @@ export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
                   </div>
                 </div>
                 </div>
+
+                {/* Bump to Verify */}
+                {verificationEnabled && encounterIds?.has(person.id) && (
+                  <div className="px-4 pb-3 -mt-1">
+                    <BumpToVerify
+                      encounterId={encounterIds.get(person.id)!}
+                      otherPersonName={person.profiles.display_name}
+                    />
+                  </div>
+                )}
+
+                {/* Verification badge */}
+                {verificationEnabled && verifiedEncounters?.has(encounterIds?.get(person.id) ?? "") && (
+                  <div className="px-4 pb-2">
+                    <VerificationBadge verified={true} />
+                  </div>
+                )}
               </div>
             </MobileCard>
           );

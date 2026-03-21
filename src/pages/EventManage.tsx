@@ -11,10 +11,11 @@ import {
   ArrowLeft, Users, Send, QrCode, Copy, Play, Square, UserPlus,
   FileSpreadsheet, X, Plus, Link2, BarChart3, MessageSquare,
   Calendar, MapPin, Clock, CheckCircle2, AlertCircle, Mail, Phone, Sparkles,
-  ShieldCheck, Activity
+  ShieldCheck, Activity, Fingerprint
 } from "lucide-react";
 import { ConsentAuditPanel } from "@/components/host/ConsentAuditPanel";
 import { InsightsPanel } from "@/components/host/InsightsPanel";
+import { EncounterVerificationToggle } from "@/components/host/EncounterVerificationToggle";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -295,7 +296,12 @@ export default function EventManage() {
           </div>
         </MobileCard>
 
-        {/* Key Metrics */}
+        {/* Encounter Verification */}
+        <EncounterVerificationToggle
+          eventId={event.id}
+          initialEnabled={false}
+        />
+
         <div className="grid grid-cols-3 gap-3">
           <MobileCard variant="glass" className="text-center py-3">
             <p className="text-2xl font-bold text-foreground">{guests.length}</p>
