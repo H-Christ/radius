@@ -11,7 +11,7 @@ import {
   ArrowLeft, Users, Send, QrCode, Copy, Play, Square, UserPlus,
   FileSpreadsheet, X, Plus, Link2, BarChart3, MessageSquare,
   Calendar, MapPin, Clock, CheckCircle2, AlertCircle, Mail, Phone, Sparkles,
-  ShieldCheck, Activity
+  ShieldCheck, Activity, Fingerprint
 } from "lucide-react";
 import { ConsentAuditPanel } from "@/components/host/ConsentAuditPanel";
 import { InsightsPanel } from "@/components/host/InsightsPanel";
