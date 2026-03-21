@@ -212,51 +212,38 @@ export function useBluetoothProximity(
     if (!eventId) return [];
 
     try {
-      const { data: participants, error } = await supabase
-        .from("event_participants")
-        .select(`
-          *,
-          visibility_settings (*)
-        `)
-        .eq("event_id", eventId)
-        .not("checked_in_at", "is", null)
-        .not("last_proximity_at", "is", null)
-        .gte("last_proximity_at", new Date(Date.now() - PROXIMITY_EXPIRY).toISOString());
+      // Use the server-side RPC that enforces visibility settings and field masking
+      const { data: visibleProfiles, error } = await supabase
+        .rpc('get_visible_profiles_for_event', { p_event_id: eventId });
 
       if (error) throw error;
 
-      // Fetch profiles for each participant
-      const withProfiles = await Promise.all(
-        (participants || [])
-          .filter(p => p.user_id !== userId) // Exclude self
-          .map(async (participant) => {
-            const { data: profile } = await supabase
-              .from("profiles")
-              .select("display_name, phonetic_name, short_bio, interests, photo_url, intent")
-              .eq("id", participant.user_id)
-              .maybeSingle();
+      return (visibleProfiles || []).map((profile: any) => {
+        // Map BLE device data if we have it
+        const bleDevice = [...devicesRef.current.values()].find(
+          d => d.userId === profile.user_id
+        );
 
-            // Map BLE device data if we have it
-            const bleDevice = [...devicesRef.current.values()].find(
-              d => d.userId === participant.user_id
-            );
-
-            return {
-              ...participant,
-              profiles: profile,
-              distance: bleDevice ? bleDevice.distance / 9.144 : Math.random(), // Normalize to 0-1 (30ft = 9.144m)
-              rssi: bleDevice?.rssi ?? null,
-              bleDetected: !!bleDevice,
-            };
-          })
-      );
-
-      return withProfiles;
+        return {
+          ...profile,
+          profiles: {
+            display_name: profile.display_name,
+            phonetic_name: profile.phonetic_name,
+            short_bio: profile.short_bio,
+            interests: profile.interests,
+            photo_url: profile.photo_url,
+            intent: profile.intent,
+          },
+          distance: bleDevice ? bleDevice.distance / 9.144 : Math.random(),
+          rssi: bleDevice?.rssi ?? null,
+          bleDetected: !!bleDevice,
+        };
+      });
     } catch (error) {
       console.error("Failed to fetch nearby from backend:", error);
       return [];
     }
-  }, [eventId, userId]);
+  }, [eventId]);
 
   // Start scanning cycle
   useEffect(() => {
