@@ -21,6 +21,9 @@ interface NearbyPerson {
 interface PeopleAroundYouProps {
   people: NearbyPerson[];
   radiusOn: boolean;
+  verificationEnabled?: boolean;
+  encounterIds?: Map<string, string>; // person.id -> encounter_id
+  verifiedEncounters?: Set<string>; // encounter_ids that are verified
 }
 
 export function PeopleAroundYou({ people, radiusOn }: PeopleAroundYouProps) {
