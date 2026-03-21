@@ -169,6 +169,23 @@ export function PeopleAroundYou({ people, radiusOn, verificationEnabled, encount
                   </div>
                 </div>
                 </div>
+
+                {/* Bump to Verify */}
+                {verificationEnabled && encounterIds?.has(person.id) && (
+                  <div className="px-4 pb-3 -mt-1">
+                    <BumpToVerify
+                      encounterId={encounterIds.get(person.id)!}
+                      otherPersonName={person.profiles.display_name}
+                    />
+                  </div>
+                )}
+
+                {/* Verification badge */}
+                {verificationEnabled && verifiedEncounters?.has(encounterIds?.get(person.id) ?? "") && (
+                  <div className="px-4 pb-2">
+                    <VerificationBadge verified={true} />
+                  </div>
+                )}
               </div>
             </MobileCard>
           );
