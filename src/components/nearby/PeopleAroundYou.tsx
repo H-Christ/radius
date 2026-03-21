@@ -3,6 +3,8 @@ import { Chip } from "@/components/ui/Chip";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { Users, Sparkles, Zap } from "lucide-react";
 import { useConnectionScores, scoreToColor } from "@/hooks/use-connection-scores";
+import { BumpToVerify } from "@/components/nearby/BumpToVerify";
+import { VerificationBadge } from "@/components/nearby/VerificationBadge";
 
 interface NearbyPerson {
   id: string;
