@@ -26,9 +26,14 @@ export default function Index() {
   const glow = useMemo(() => getGlowColors(hour), [hour]);
   const isNight = hour >= 20 || hour < 5;
   const [radiusOn, setRadiusOn] = useState(false);
+  const [showRipple, setShowRipple] = useState(false);
 
   const handleRadiusToggle = useCallback(async () => {
     const next = !radiusOn;
+    if (next) {
+      setShowRipple(true);
+      setTimeout(() => setShowRipple(false), 900);
+    }
     setRadiusOn(next);
     if (next) {
       const { data: { user } } = await supabase.auth.getUser();
@@ -37,7 +42,6 @@ export default function Index() {
         navigate("/auth");
         return;
       }
-      // Check if onboarding has been completed
       const onboarded = localStorage.getItem("radius-onboarded");
       if (!onboarded) {
         setRadiusOn(false);
