@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SocialIcons } from "./SocialIcons";
-import { ConnectivityScale } from "./ConnectivityScale";
+
 import { ConnectionScore, hasSharedIntent } from "@/hooks/use-connection-scores";
 import { Target, Sparkles, Bookmark, BookmarkCheck } from "lucide-react";
 
@@ -341,10 +341,7 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
 
       </div>
 
-      {/* Connectivity Scale Legend - absolute overlay, right side */}
-      <div className="absolute top-2 right-2 z-10">
-        <ConnectivityScale />
-      </div>
+
 
       {/* Selected Profile Popup */}
       <AnimatePresence>

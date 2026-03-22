@@ -19,6 +19,7 @@ import { SparkConnectionSection } from "@/components/nearby/SparkConnectionSecti
 import { RadarFilters, RADAR_FILTERS } from "@/components/nearby/RadarFilters";
 import { SharedIntentBanner } from "@/components/nearby/SharedIntentBanner";
 import { RadiusToggleButton } from "@/components/nearby/RadiusToggleButton";
+import { ConnectivityScale } from "@/components/nearby/ConnectivityScale";
 import { useConnectionScores, hasSharedIntent, scoreToColor } from "@/hooks/use-connection-scores";
 import { useSavedContacts } from "@/hooks/use-saved-contacts";
 import { NearbyOnboardingOverlay } from "@/components/nearby/NearbyOnboardingOverlay";
@@ -282,6 +283,13 @@ export default function Nearby() {
           <div className="flex justify-center">
             <ViewToggle view={viewMode} onViewChange={setViewMode} />
           </div>
+
+          {/* Spark Score — horizontal, shown in radar mode */}
+          {radiusOn && viewMode === "radar" && (
+            <div className="flex justify-center">
+              <ConnectivityScale />
+            </div>
+          )}
         </div>
 
         {/* People List */}

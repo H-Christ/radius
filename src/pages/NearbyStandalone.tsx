@@ -16,6 +16,7 @@ import { PeopleAroundYou } from "@/components/nearby/PeopleAroundYou";
 import { useDemoMode } from "@/contexts/DemoModeContext";
 import { useBluetoothProximity } from "@/hooks/use-bluetooth-proximity";
 import { useConnectionScores } from "@/hooks/use-connection-scores";
+import { ConnectivityScale } from "@/components/nearby/ConnectivityScale";
 import { useSavedContacts } from "@/hooks/use-saved-contacts";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -260,6 +261,13 @@ export default function NearbyStandalone() {
           <div className="flex justify-center">
             <ViewToggle view={viewMode} onViewChange={setViewMode} />
           </div>
+
+          {/* Spark Score — horizontal, shown in radar mode */}
+          {radiusOn && viewMode === "radar" && (
+            <div className="flex justify-center">
+              <ConnectivityScale />
+            </div>
+          )}
         </div>
 
         {/* Radar or List View */}
