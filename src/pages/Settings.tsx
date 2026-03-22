@@ -5,12 +5,23 @@ import { MobileButton } from "@/components/ui/MobileButton";
 import { MobileInput } from "@/components/ui/MobileInput";
 import {
   User, Bell, Palette, HelpCircle, LogOut, ChevronRight, ArrowLeft,
-  Sun, Moon, Save, Camera
+  Sun, Moon, Save, Camera, ShieldOff, AlertTriangle
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import {
   Accordion,
   AccordionContent,
@@ -32,6 +43,21 @@ export default function Settings() {
   })();
   const [panel, setPanel] = useState<Panel>(initialPanel);
   const [signingOut, setSigningOut] = useState(false);
+  const [revoking, setRevoking] = useState(false);
+
+  const handleRevokeConsent = async () => {
+    setRevoking(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("revoke-consent");
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      toast.success(data?.message || "Consent revoked. You are now hidden from discovery.");
+    } catch (err) {
+      toast.error(getUserFriendlyError(err));
+    } finally {
+      setRevoking(false);
+    }
+  };
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -126,6 +152,50 @@ export default function Settings() {
             </div>
           ))}
         </div>
+
+        {/* Revoke Consent */}
+        <MobileCard className="p-4 space-y-3 border-destructive/20">
+          <div className="flex items-start gap-3">
+            <div className="p-2 rounded-lg bg-destructive/10 flex-shrink-0">
+              <ShieldOff className="w-5 h-5 text-destructive" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-medium text-foreground">Revoke Consent</h3>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                Withdraw consent for all active events. You'll be immediately hidden from discovery and all proximity tracking will stop.
+              </p>
+            </div>
+          </div>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <MobileButton
+                variant="ghost"
+                className="w-full justify-center text-destructive hover:text-destructive hover:bg-destructive/10 border border-destructive/20"
+                loading={revoking}
+              >
+                <AlertTriangle className="w-4 h-4 mr-2" />
+                Revoke All Consent
+              </MobileButton>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Revoke All Consent?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This will immediately remove you from discovery in all active events. Other attendees will no longer be able to see your profile. A revocation record will be added to the consent ledger. You can re-enable by checking in to an event again.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={handleRevokeConsent}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                >
+                  Yes, Revoke Consent
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </MobileCard>
 
         <MobileCard className="p-4">
           <MobileButton
