@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SocialIcons } from "./SocialIcons";
-import { ConnectivityScale } from "./ConnectivityScale";
+
 import { ConnectionScore, hasSharedIntent } from "@/hooks/use-connection-scores";
 import { Target, Sparkles, Bookmark, BookmarkCheck } from "lucide-react";
 
