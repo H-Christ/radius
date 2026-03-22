@@ -161,7 +161,7 @@ export default function Events() {
         <div className="flex justify-center">
           <button
             onClick={() => navigate("/nearby")}
-            className="group relative overflow-hidden rounded-full bg-charcoal active:scale-[0.98] transition-transform touch-target shadow-sm animate-glow-pulse"
+            className="group relative overflow-hidden rounded-full bg-charcoal active:scale-[0.98] transition-transform touch-target shadow-sm"
           >
             <div className="relative flex items-center justify-center gap-2.5 rounded-full bg-charcoal px-6 py-3 overflow-hidden">
               {/* Stone/leather texture overlay */}
