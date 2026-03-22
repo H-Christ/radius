@@ -1,3 +1,4 @@
+import React from "react";
 import { motion, type Variants } from "framer-motion";
 import { MapPin, Users, MessageCircle } from "lucide-react";
 
