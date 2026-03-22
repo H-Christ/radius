@@ -11,7 +11,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { VerificationBadge } from "@/components/nearby/VerificationBadge";
 
 interface NearbyPerson {
   id: string;
