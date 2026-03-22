@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { RadiusLogo } from "@/components/RadiusLogo";
+import { RadiusToggleButton } from "@/components/nearby/RadiusToggleButton";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileButton } from "@/components/ui/MobileButton";
 import { MobileCard } from "@/components/ui/MobileCard";
@@ -91,46 +92,10 @@ export default function Index() {
 
         <div className="space-y-3 animate-fade-up stagger-2">
           <div className="grid grid-cols-2 gap-3">
-            <div
-              className={cn(
-                "w-full flex flex-col items-center justify-center gap-2 h-auto py-4 rounded-xl touch-target active:scale-[0.97] transition-all duration-200 cursor-pointer",
-                radiusOn
-                  ? "bg-card border border-border"
-                  : "bg-charcoal border border-charcoal"
-              )}
-              onClick={handleRadiusToggle}
-            >
-              {/* Mini On/Off pill toggle */}
-              <div className={cn(
-                "inline-flex items-center rounded-full p-0.5 transition-all duration-200",
-                radiusOn ? "bg-muted/60 border border-border/50" : "bg-white/10 border border-white/15"
-              )}>
-                <span
-                  className={cn(
-                    "px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider transition-all duration-200",
-                    radiusOn
-                      ? "bg-foreground text-background shadow-sm"
-                      : "text-white/50"
-                  )}
-                >
-                  On
-                </span>
-                <span
-                  className={cn(
-                    "px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider transition-all duration-200",
-                    !radiusOn
-                      ? "bg-charcoal-foreground text-charcoal shadow-sm"
-                      : "text-muted-foreground"
-                  )}
-                >
-                  Off
-                </span>
-              </div>
-              <div className="flex items-center gap-1">
-                <span className={cn("text-sm font-semibold", radiusOn ? "text-foreground" : "text-charcoal-foreground")}>See Your</span>
-                <RadiusLogo size="sm" className={cn("translate-y-[3px] !text-xl", radiusOn ? "text-foreground" : "text-charcoal-foreground")} />
-              </div>
-            </div>
+            <RadiusToggleButton
+              radiusOn={radiusOn}
+              onToggle={handleRadiusToggle}
+            />
             <MobileButton
               variant="outline"
               size="lg"
