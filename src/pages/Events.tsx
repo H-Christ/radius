@@ -128,6 +128,12 @@ export default function Events() {
     setJoiningEvent(true);
     
     try {
+      // Demo event — always available, no DB lookup needed
+      if (trimmedCode.toUpperCase() === "WED026") {
+        navigate(`/event/a1b2c3d4-e5f6-7890-abcd-ef1234567890/checkin`);
+        return;
+      }
+
       // Use secure RPC function for event code lookup
       const { data: events, error } = await supabase
         .rpc("get_event_by_code", { p_code: trimmedCode });
