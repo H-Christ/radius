@@ -58,12 +58,6 @@ export function RadiusToggleButton({ radiusOn, onToggle, className }: RadiusTogg
               : "bg-charcoal"
           )}
         >
-          {/* Active state pulse ring */}
-          {radiusOn && (
-            <div className="absolute inset-0 z-0 pointer-events-none">
-              <div className="absolute inset-0 bg-primary/5 animate-pulse" />
-            </div>
-          )}
           <div className={cn(
             "relative flex items-center gap-3 rounded-full px-5 py-2.5 overflow-hidden",
             radiusOn ? "bg-background" : "bg-charcoal"
