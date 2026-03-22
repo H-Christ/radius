@@ -186,7 +186,7 @@ export function PeopleAroundYou({ people, radiusOn, verificationEnabled, encount
                               <span>{sparkScore.score}</span>
                             </div>
                           </TooltipTrigger>
-                          <TooltipContent side="bottom" className="max-w-[200px] text-center">
+                          <TooltipContent side="top" className="max-w-[200px] text-center">
                             <p className="text-xs font-medium">Spark Score: {sparkScore.score}</p>
                             <p className="text-[10px] text-muted-foreground mt-0.5">
                               How compatible you are based on shared interests &amp; intent
