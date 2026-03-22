@@ -134,11 +134,11 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
   };
 
   return (
-    <div className={`relative ${className}`} style={{ minHeight: 'calc(100vh - 260px)' }}>
+    <div className={`relative overflow-hidden ${className}`} style={{ minHeight: 'calc(100vh - 260px)' }}>
       {/* Radar Container — fills remaining screen, edge-to-edge */}
-      <div className="relative w-full" style={{ minHeight: 'calc(100vh - 260px)' }}>
+      <div className="relative w-full overflow-hidden" style={{ height: 'calc(100vh - 260px)' }}>
         <svg
-          viewBox="0 0 100 100"
+          viewBox="5 5 90 90"
           preserveAspectRatio="xMidYMid slice"
           className="absolute inset-0 w-full h-full"
           style={{ filter: "drop-shadow(0 0 20px hsl(var(--primary) / 0.2))" }}
@@ -183,6 +183,9 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
             </filter>
           </defs>
 
+          {/* Full background fill */}
+          <rect x="0" y="0" width="100" height="100" fill="hsl(220 15% 10% / 0.15)" />
+
           {/* Single combined background circle */}
           <circle cx="50" cy="50" r="45" fill="url(#radarBg)" />
 
@@ -200,9 +203,9 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
             />
           ))}
 
-          {/* Cross lines */}
-          <line x1="50" y1="5" x2="50" y2="95" stroke="hsl(var(--primary) / 0.25)" strokeWidth="0.3" />
-          <line x1="5" y1="50" x2="95" y2="50" stroke="hsl(var(--primary) / 0.25)" strokeWidth="0.3" />
+          {/* Cross lines — extend beyond circle */}
+          <line x1="50" y1="0" x2="50" y2="100" stroke="hsl(var(--primary) / 0.25)" strokeWidth="0.3" />
+          <line x1="0" y1="50" x2="100" y2="50" stroke="hsl(var(--primary) / 0.25)" strokeWidth="0.3" />
 
           {/* Sweep */}
           <g transform={`rotate(${sweepAngle} 50 50)`}>
