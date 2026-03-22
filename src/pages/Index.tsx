@@ -168,5 +168,6 @@ export default function Index() {
         </MobileCard>
       </div>
     </MobileLayout>
+    </>
   );
 }
