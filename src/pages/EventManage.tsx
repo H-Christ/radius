@@ -467,45 +467,7 @@ export default function EventManage() {
 
           {/* Stats Tab */}
           <TabsContent value="stats" className="space-y-4 mt-4">
-            {event.status === "wrapped" ? (
-              <div className="space-y-4">
-                <MobileCard variant="elevated" className="text-center py-6 space-y-3">
-                  <span className="text-4xl">🎊</span>
-                  <h3 className="text-lg font-semibold">What a night!</h3>
-                  <p className="text-sm text-muted-foreground">Here's how your event performed</p>
-                </MobileCard>
-                <div className="grid grid-cols-2 gap-3">
-                  <MobileCard variant="glass" className="text-center py-4">
-                    <p className="text-3xl font-bold text-foreground">{guests.length}</p>
-                    <p className="text-xs text-muted-foreground">Total Guests</p>
-                  </MobileCard>
-                  <MobileCard variant="glass" className="text-center py-4">
-                    <p className="text-3xl font-bold text-success">{checkedInCount}</p>
-                    <p className="text-xs text-muted-foreground">Checked In</p>
-                  </MobileCard>
-                  <MobileCard variant="glass" className="text-center py-4">
-                    <p className="text-3xl font-bold text-primary">{analytics?.connections_made || 0}</p>
-                    <p className="text-xs text-muted-foreground">Connections</p>
-                  </MobileCard>
-                  <MobileCard variant="glass" className="text-center py-4">
-                    <p className="text-3xl font-bold text-warning">
-                      {guests.length > 0 ? Math.round((checkedInCount / guests.length) * 100) : 0}%
-                    </p>
-                    <p className="text-xs text-muted-foreground">Attendance</p>
-                  </MobileCard>
-                </div>
-                <MobileButton variant="primary" size="lg" className="w-full" onClick={() => navigate("/host/create")}>
-                  <Sparkles className="w-5 h-5" /> Host Another Event
-                </MobileButton>
-              </div>
-            ) : (
-              <MobileCard variant="glass" className="text-center py-10">
-                <BarChart3 className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
-                <p className="text-sm text-muted-foreground">
-                  Stats will be available after your event wraps
-                </p>
-              </MobileCard>
-            )}
+            <EventStatsPanel />
           </TabsContent>
         </Tabs>
       </div>
