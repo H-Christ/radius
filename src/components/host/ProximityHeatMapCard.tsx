@@ -91,23 +91,49 @@ export function ProximityHeatMapCard({ data }: { data: ZoneData[] }) {
                           background: `linear-gradient(90deg, ${zone.zone_color}${Math.round(intensity * 30 + 5).toString(16).padStart(2, '0')} 0%, transparent ${Math.round(intensity * 100)}%)`,
                         }}
                       />
-                      <div className="relative flex items-center justify-between p-3">
-                        <div className="flex items-center gap-2.5">
-                          <div
-                            className="w-3 h-3 rounded-full shrink-0"
-                            style={{ backgroundColor: zone.zone_color, opacity: 0.3 + intensity * 0.7 }}
-                          />
-                          <div>
-                            <p className="text-sm font-medium">{zone.zone_label || zone.zone_name}</p>
-                            <p className="text-[10px] text-muted-foreground">
-                              {formatDuration(zone.total_duration_seconds)} proximity
-                            </p>
+                      <div className="relative p-3 space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2.5">
+                            <div
+                              className="w-3 h-3 rounded-full shrink-0"
+                              style={{ backgroundColor: zone.zone_color, opacity: 0.3 + intensity * 0.7 }}
+                            />
+                            <div>
+                              <p className="text-sm font-medium">{zone.zone_label || zone.zone_name}</p>
+                              <p className="text-[10px] text-muted-foreground">
+                                {formatDuration(zone.total_duration_seconds)} proximity
+                              </p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm font-bold tabular-nums">{zone.total_encounters}</p>
+                            <p className="text-[10px] text-muted-foreground">encounters</p>
                           </div>
                         </div>
-                        <div className="text-right">
-                          <p className="text-sm font-bold tabular-nums">{zone.total_encounters}</p>
-                          <p className="text-[10px] text-muted-foreground">encounters</p>
-                        </div>
+                        {zone.time_series.length > 1 && (
+                          <div className="h-8 w-full">
+                            <ResponsiveContainer width="100%" height="100%">
+                              <AreaChart data={zone.time_series} margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
+                                <defs>
+                                  <linearGradient id={`spark-${zone.zone_id}`} x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stopColor={zone.zone_color} stopOpacity={0.4} />
+                                    <stop offset="100%" stopColor={zone.zone_color} stopOpacity={0.05} />
+                                  </linearGradient>
+                                </defs>
+                                <Area
+                                  type="monotone"
+                                  dataKey="encounter_count"
+                                  stroke={zone.zone_color}
+                                  strokeWidth={1.5}
+                                  fill={`url(#spark-${zone.zone_id})`}
+                                  dot={false}
+                                  isAnimationActive={true}
+                                  animationDuration={800}
+                                />
+                              </AreaChart>
+                            </ResponsiveContainer>
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
