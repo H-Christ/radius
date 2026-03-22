@@ -5,6 +5,13 @@ import { Users, Sparkles, Zap } from "lucide-react";
 import { useConnectionScores, scoreToColor } from "@/hooks/use-connection-scores";
 import { BumpToVerify } from "@/components/nearby/BumpToVerify";
 import { VerificationBadge } from "@/components/nearby/VerificationBadge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { VerificationBadge } from "@/components/nearby/VerificationBadge";
 
 interface NearbyPerson {
   id: string;
