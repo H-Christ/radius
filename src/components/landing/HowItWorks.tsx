@@ -103,7 +103,7 @@ export function HowItWorks({ isNight = false }: { isNight?: boolean }) {
                 initial="idle"
               >
                 {/* Animated icon container */}
-                <div className="relative mb-3">
+                <div className="relative mb-3 flex-shrink-0">
                   {/* Icon background */}
                   <motion.div
                     className={`relative w-12 h-12 rounded-full ${step.color} flex items-center justify-center shadow-sm`}
@@ -119,12 +119,14 @@ export function HowItWorks({ isNight = false }: { isNight?: boolean }) {
                 </div>
 
                 {/* Text content */}
-                <h3 className={`text-sm font-semibold ${headingColor} mb-0.5`}>
-                  {step.title}
-                </h3>
-                <p className={`text-xs ${subColor} text-center leading-tight`}>
-                  {step.description}
-                </p>
+                <div className="min-h-[2.5rem] flex flex-col items-center justify-start">
+                  <h3 className={`text-sm font-semibold ${headingColor} mb-0.5`}>
+                    {step.title}
+                  </h3>
+                  <p className={`text-xs ${subColor} text-center leading-tight`}>
+                    {step.description}
+                  </p>
+                </div>
               </motion.div>
 
               {/* Connector arrow (not after last item) */}
