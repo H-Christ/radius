@@ -134,12 +134,12 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
   };
 
   return (
-    <div className={`relative overflow-hidden ${className}`} style={{ minHeight: 'calc(100vh - 260px)' }}>
+    <div className={`relative ${className}`} style={{ height: 'calc(100vh - 340px)' }}>
       {/* Radar Container — fills remaining screen, edge-to-edge */}
-      <div className="relative w-full overflow-hidden" style={{ height: 'calc(100vh - 260px)' }}>
+      <div className="relative w-full h-full">
         <svg
           viewBox="5 5 90 90"
-          preserveAspectRatio="xMidYMid slice"
+          preserveAspectRatio="xMidYMid meet"
           className="absolute inset-0 w-full h-full"
           style={{ filter: "drop-shadow(0 0 20px hsl(var(--primary) / 0.2))" }}
         >
@@ -341,8 +341,10 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
 
       </div>
 
-      {/* Connectivity Scale Legend - right side */}
-      <ConnectivityScale />
+      {/* Connectivity Scale Legend - absolute overlay, right side */}
+      <div className="absolute top-2 right-2 z-10">
+        <ConnectivityScale />
+      </div>
 
       {/* Selected Profile Popup */}
       <AnimatePresence>
