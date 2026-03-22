@@ -16,6 +16,7 @@ import { PeopleAroundYou } from "@/components/nearby/PeopleAroundYou";
 import { useDemoMode } from "@/contexts/DemoModeContext";
 import { useBluetoothProximity } from "@/hooks/use-bluetooth-proximity";
 import { useConnectionScores } from "@/hooks/use-connection-scores";
+import { ConnectivityScale } from "@/components/nearby/ConnectivityScale";
 import { useSavedContacts } from "@/hooks/use-saved-contacts";
 import { AnimatePresence, motion } from "framer-motion";
 
