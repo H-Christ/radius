@@ -134,7 +134,7 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
   };
 
   return (
-    <div className={`relative ${className}`} style={{ height: 'calc(100vh - 260px)' }}>
+    <div className={`relative ${className}`} style={{ height: 'calc(100vh - 340px)' }}>
       {/* Radar Container — fills remaining screen, edge-to-edge */}
       <div className="relative w-full h-full">
         <svg
