@@ -53,7 +53,35 @@ export default function Index() {
   }, [radiusOn, navigate]);
 
   return (
-    <MobileLayout>
+    <>
+      {/* Full-screen heavenly ripple — rendered outside MobileLayout to avoid transform clipping */}
+      {showRipple && (
+        <div className="fixed inset-0 z-[100] pointer-events-none overflow-hidden">
+          <div
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{
+              width: '200vmax',
+              height: '200vmax',
+              background: 'radial-gradient(circle, hsla(201,89%,50%,0.18) 0%, hsla(201,89%,50%,0.06) 30%, transparent 60%)',
+              animation: 'ripple-expand 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: 'linear-gradient(120deg, transparent 20%, hsla(0,0%,100%,0.25) 40%, hsla(201,89%,80%,0.15) 50%, hsla(0,0%,100%,0.25) 60%, transparent 80%)',
+              animation: 'shimmer-sweep 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+            }}
+          />
+          <div
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/20"
+            style={{
+              animation: 'ring-expand 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+            }}
+          />
+        </div>
+      )}
+      <MobileLayout>
       <div className="px-5 py-6 space-y-8 max-w-lg mx-auto">
         {/* Hero Section */}
         <div className="text-center pt-6 animate-fade-up">
