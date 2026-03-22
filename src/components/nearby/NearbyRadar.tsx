@@ -341,8 +341,10 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
 
       </div>
 
-      {/* Connectivity Scale Legend - right side */}
-      <ConnectivityScale />
+      {/* Connectivity Scale Legend - absolute overlay, right side */}
+      <div className="absolute top-2 right-2 z-10">
+        <ConnectivityScale />
+      </div>
 
       {/* Selected Profile Popup */}
       <AnimatePresence>
