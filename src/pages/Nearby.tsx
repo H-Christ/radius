@@ -229,6 +229,7 @@ export default function Nearby() {
 
   return (
     <MobileLayout>
+      {radiusOn && !loading && filteredNearby.length > 0 && <NearbyOnboardingOverlay />}
       <div className="px-5 py-6 space-y-5 max-w-lg mx-auto">
         {/* Header row: back + badges */}
         <div className="space-y-3">
