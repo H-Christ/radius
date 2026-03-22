@@ -43,6 +43,21 @@ export default function Settings() {
   })();
   const [panel, setPanel] = useState<Panel>(initialPanel);
   const [signingOut, setSigningOut] = useState(false);
+  const [revoking, setRevoking] = useState(false);
+
+  const handleRevokeConsent = async () => {
+    setRevoking(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("revoke-consent");
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      toast.success(data?.message || "Consent revoked. You are now hidden from discovery.");
+    } catch (err) {
+      toast.error(getUserFriendlyError(err));
+    } finally {
+      setRevoking(false);
+    }
+  };
 
   const handleSignOut = async () => {
     setSigningOut(true);
