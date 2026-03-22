@@ -73,12 +73,6 @@ export function RadiusToggleButton({ radiusOn, onToggle, className }: RadiusTogg
               <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'n\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23n)\'/%3E%3C/svg%3E")', backgroundSize: '128px 128px' }} />
             )}
 
-            {/* Shimmer - only when off */}
-            {!radiusOn && (
-              <div className="absolute inset-0 z-10 pointer-events-none">
-                <div className="absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/8 to-transparent -skew-x-20 animate-shimmer" style={{ animationDuration: '4s' }} />
-              </div>
-            )}
 
             {/* Radius label */}
             <RadiusLogo size="sm" className={cn("relative z-20 leading-none self-center translate-y-[4px]", radiusOn ? "text-foreground" : "text-charcoal-foreground")} />
