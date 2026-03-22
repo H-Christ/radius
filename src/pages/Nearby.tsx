@@ -283,6 +283,13 @@ export default function Nearby() {
           <div className="flex justify-center">
             <ViewToggle view={viewMode} onViewChange={setViewMode} />
           </div>
+
+          {/* Spark Score — horizontal, shown in radar mode */}
+          {radiusOn && viewMode === "radar" && (
+            <div className="flex justify-center">
+              <ConnectivityScale />
+            </div>
+          )}
         </div>
 
         {/* People List */}
