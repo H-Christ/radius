@@ -164,3 +164,83 @@ export const demoTopConnectors = [
   { name: "DJ Raj", connections: 6, group: "Vendor" },
   { name: "Sophia L.", connections: 5, group: "Family" },
 ];
+
+// ─── Key Event Stats (registration, attendance, capacity) ───
+
+export const demoEventStats = {
+  eventName: "Sarah & Michael's Wedding",
+  eventDate: "2025-06-14",
+  venue: "The Grand Terrace",
+  venueCapacity: 200,
+
+  // Registration funnel
+  invitationsSent: 185,
+  invitationsOpened: 168,
+  rsvpYes: 142,
+  rsvpNo: 18,
+  rsvpMaybe: 12,
+  rsvpPending: 13,
+
+  // Attendance
+  totalRegistered: 142,
+  actualAttendees: 118,
+  noShows: 24,
+
+  // Derived
+  get attendanceRate() { return Math.round((this.actualAttendees / this.totalRegistered) * 100); },
+  get capacityUtilization() { return Math.round((this.actualAttendees / this.venueCapacity) * 100); },
+  get cancellationRate() { return Math.round(((this.rsvpYes - this.actualAttendees + this.noShows) / this.rsvpYes) * 100); },
+  get openRate() { return Math.round((this.invitationsOpened / this.invitationsSent) * 100); },
+
+  // Check-in timeline (cumulative arrivals over event hours)
+  checkInTimeline: [
+    { time: "3:00 PM", label: "Doors Open", arrivals: 8, cumulative: 8 },
+    { time: "3:30 PM", label: "", arrivals: 22, cumulative: 30 },
+    { time: "4:00 PM", label: "Ceremony", arrivals: 38, cumulative: 68 },
+    { time: "4:30 PM", label: "", arrivals: 18, cumulative: 86 },
+    { time: "5:00 PM", label: "Cocktails", arrivals: 14, cumulative: 100 },
+    { time: "5:30 PM", label: "", arrivals: 8, cumulative: 108 },
+    { time: "6:00 PM", label: "Dinner", arrivals: 6, cumulative: 114 },
+    { time: "6:30 PM", label: "", arrivals: 3, cumulative: 117 },
+    { time: "7:00 PM", label: "Party", arrivals: 1, cumulative: 118 },
+  ],
+
+  // RSVP response timeline (cumulative over days before event)
+  rsvpTimeline: [
+    { daysOut: 60, responses: 12 },
+    { daysOut: 45, responses: 38 },
+    { daysOut: 30, responses: 78 },
+    { daysOut: 21, responses: 105 },
+    { daysOut: 14, responses: 128 },
+    { daysOut: 7,  responses: 148 },
+    { daysOut: 3,  responses: 160 },
+    { daysOut: 1,  responses: 168 },
+    { daysOut: 0,  responses: 172 },
+  ],
+
+  // Guest source breakdown
+  guestSources: [
+    { source: "Manual", count: 62 },
+    { source: "CSV Import", count: 78 },
+    { source: "Link Invite", count: 30 },
+    { source: "LinkedIn", count: 15 },
+  ],
+
+  // Relation group breakdown (for attendees)
+  relationBreakdown: [
+    { group: "Bride's Side", invited: 52, attended: 44 },
+    { group: "Groom's Side", invited: 48, attended: 38 },
+    { group: "Couple Friends", invited: 22, attended: 20 },
+    { group: "Family", invited: 30, attended: 28 },
+    { group: "Colleagues", invited: 18, attended: 12 },
+    { group: "Vendors", invited: 12, attended: 10 },
+  ],
+
+  // Invite channel performance
+  inviteChannels: [
+    { channel: "Email", sent: 120, opened: 112, rsvpd: 98 },
+    { channel: "SMS", sent: 40, opened: 38, rsvpd: 32 },
+    { channel: "In-App", sent: 15, opened: 14, rsvpd: 10 },
+    { channel: "Link", sent: 10, opened: 4, rsvpd: 2 },
+  ],
+};
