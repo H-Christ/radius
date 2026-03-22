@@ -2,6 +2,7 @@ import { MobileCard } from "@/components/ui/MobileCard";
 import { Chip } from "@/components/ui/Chip";
 import { MapPin, Radio, Users } from "lucide-react";
 import { motion } from "framer-motion";
+import { AreaChart, Area, ResponsiveContainer } from "recharts";
 
 type ZoneData = {
   zone_id: string;
