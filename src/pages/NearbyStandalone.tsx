@@ -312,7 +312,7 @@ export default function NearbyStandalone() {
                     onSaveContact={saveContact}
                     isSaved={isSaved}
                     isSaving={isSaving}
-                    className="mt-2"
+                    className="-mx-5 -mb-6"
                   />
                 </div>
               </div>
