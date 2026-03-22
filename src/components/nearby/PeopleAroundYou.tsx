@@ -95,18 +95,30 @@ export function PeopleAroundYou({ people, radiusOn, verificationEnabled, encount
               <div className="flex items-stretch">
                 {/* Vertical distance meter — left edge */}
                 {distanceFt != null && (
-                  <div className="w-[6px] flex-shrink-0 flex items-stretch py-1">
-                    <div className="w-full rounded-full bg-muted/30 relative overflow-hidden">
-                      <div
-                        className="absolute bottom-0 left-0 w-full rounded-full"
-                        style={{
-                          height: `${((30 - (distanceFt || 0)) / 30) * 100}%`,
-                          background: `linear-gradient(to top, hsl(270, 40%, 60%), hsl(300, 50%, 65%))`,
-                          opacity: 0.85,
-                        }}
-                      />
-                    </div>
-                  </div>
+                  <TooltipProvider delayDuration={200}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <div className="w-[6px] flex-shrink-0 flex items-stretch py-1 cursor-help">
+                          <div className="w-full rounded-full bg-muted/30 relative overflow-hidden">
+                            <div
+                              className="absolute bottom-0 left-0 w-full rounded-full"
+                              style={{
+                                height: `${((30 - (distanceFt || 0)) / 30) * 100}%`,
+                                background: `linear-gradient(to top, hsl(270, 40%, 60%), hsl(300, 50%, 65%))`,
+                                opacity: 0.85,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </TooltipTrigger>
+                      <TooltipContent side="right" className="max-w-[180px] text-center">
+                        <p className="text-xs font-medium">Proximity Meter</p>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                          Shows how close this person is — fuller bar means nearer to you
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 )}
 
                 <div className="flex items-start gap-3 p-4 flex-1 min-w-0">
