@@ -1,3 +1,4 @@
+import React from "react";
 import { motion, type Variants } from "framer-motion";
 import { MapPin, Users, MessageCircle } from "lucide-react";
 
@@ -92,70 +93,53 @@ export function HowItWorks({ isNight = false }: { isNight?: boolean }) {
         </motion.h2>
 
         {/* Steps container */}
-        <div className="flex items-center justify-between gap-2">
+        <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-start gap-0">
           {steps.map((step, index) => (
-            <div key={step.title} className="flex items-center flex-1">
+            <React.Fragment key={step.title}>
               {/* Step item */}
               <motion.div
-                className="flex flex-col items-center flex-1"
+                className="flex flex-col items-center"
                 variants={stepVariants}
                 whileHover="hover"
                 initial="idle"
               >
                 {/* Animated icon container */}
                 <div className="relative mb-3 flex-shrink-0">
-                  {/* Icon background */}
                   <motion.div
                     className={`relative w-12 h-12 rounded-full ${step.color} flex items-center justify-center shadow-sm`}
                     variants={iconVariants}
                   >
                     <step.icon className="w-5 h-5" />
                   </motion.div>
-
-                  {/* Step number badge */}
                   <div className={`absolute -top-1 -right-1 w-5 h-5 rounded-full ${stepColor} flex items-center justify-center shadow-sm`}>
                     <span className={`text-xs font-semibold ${headingColor}`}>{index + 1}</span>
                   </div>
                 </div>
 
                 {/* Text content */}
-                <div className="min-h-[2.5rem] flex flex-col items-center justify-start">
-                  <h3 className={`text-sm font-semibold ${headingColor} mb-0.5`}>
-                    {step.title}
-                  </h3>
-                  <p className={`text-xs ${subColor} text-center leading-tight`}>
-                    {step.description}
-                  </p>
-                </div>
+                <h3 className={`text-sm font-semibold ${headingColor} mb-0.5 text-center`}>
+                  {step.title}
+                </h3>
+                <p className={`text-xs ${subColor} text-center leading-tight`}>
+                  {step.description}
+                </p>
               </motion.div>
 
-              {/* Connector arrow (not after last item) */}
+              {/* Connector arrow */}
               {index < steps.length - 1 && (
-                <motion.div 
-                  className="flex items-center justify-center w-8 -mt-8"
+                <motion.div
+                  className="flex items-center justify-center h-12 px-1"
                   variants={connectorVariants}
                 >
                   <div className="flex items-center">
                     <div className="w-4 h-px bg-border" />
-                    <svg 
-                      width="8" 
-                      height="8" 
-                      viewBox="0 0 8 8" 
-                      className="text-muted-foreground"
-                    >
-                      <path 
-                        d="M1 1L4 4L1 7" 
-                        stroke="currentColor" 
-                        strokeWidth="1.5" 
-                        strokeLinecap="round" 
-                        strokeLinejoin="round"
-                        fill="none"
-                      />
+                    <svg width="8" height="8" viewBox="0 0 8 8" className="text-muted-foreground">
+                      <path d="M1 1L4 4L1 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
                     </svg>
                   </div>
                 </motion.div>
               )}
-            </div>
+            </React.Fragment>
           ))}
         </div>
       </motion.div>
