@@ -134,9 +134,9 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
   };
 
   return (
-    <div className={`relative flex items-start gap-2 ${className}`}>
-      {/* Radar Container */}
-      <div className="relative aspect-square w-full max-w-[400px] mx-auto flex-1">
+    <div className={`relative flex items-start gap-2 ${className}`} style={{ minHeight: 'calc(100vh - 280px)' }}>
+      {/* Radar Container — fills remaining screen height */}
+      <div className="relative w-full mx-auto flex-1" style={{ minHeight: 'calc(100vh - 300px)' }}>
         <svg
           viewBox="0 0 100 100"
           className="w-full h-full"
