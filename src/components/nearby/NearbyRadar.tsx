@@ -139,8 +139,9 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
       <div className="relative w-full mx-auto flex-1" style={{ minHeight: 'calc(100vh - 300px)' }}>
         <svg
           viewBox="0 0 100 100"
+          preserveAspectRatio="xMidYMid meet"
           className="w-full h-full"
-          style={{ filter: "drop-shadow(0 0 20px hsl(var(--primary) / 0.2))" }}
+          style={{ filter: "drop-shadow(0 0 20px hsl(var(--primary) / 0.2))", minHeight: 'calc(100vh - 300px)' }}
         >
           <defs>
             {/* Radar sweep gradient */}
