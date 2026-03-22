@@ -55,7 +55,7 @@ export function RadiusToggleButton({ radiusOn, onToggle, className }: RadiusTogg
             "group relative overflow-hidden rounded-full active:scale-[0.98] transition-all touch-target shadow-sm",
             radiusOn
               ? "bg-background border border-border"
-              : "bg-charcoal animate-glow-pulse"
+              : "bg-charcoal"
           )}
         >
           {/* Active state pulse ring */}
