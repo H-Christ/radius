@@ -147,9 +147,6 @@ export default function Auth() {
 
         {/* Logo & Tagline */}
         <div className="text-center mb-10 animate-fade-up">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-gradient-card border border-primary/30 mb-4 animate-pulse-glow">
-            <Shield className="w-10 h-10 text-primary" />
-          </div>
           <RadiusLogo size="xl" className="text-brand mb-2" />
           <p className="text-foreground/70 drop-shadow-sm">
             Connect instantly at your next event
