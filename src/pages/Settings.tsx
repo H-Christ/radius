@@ -5,12 +5,23 @@ import { MobileButton } from "@/components/ui/MobileButton";
 import { MobileInput } from "@/components/ui/MobileInput";
 import {
   User, Bell, Palette, HelpCircle, LogOut, ChevronRight, ArrowLeft,
-  Sun, Moon, Save, Camera
+  Sun, Moon, Save, Camera, ShieldOff, AlertTriangle
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import {
   Accordion,
   AccordionContent,
