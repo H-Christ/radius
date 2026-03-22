@@ -21,6 +21,7 @@ import { SharedIntentBanner } from "@/components/nearby/SharedIntentBanner";
 import { RadiusToggleButton } from "@/components/nearby/RadiusToggleButton";
 import { useConnectionScores, hasSharedIntent, scoreToColor } from "@/hooks/use-connection-scores";
 import { useSavedContacts } from "@/hooks/use-saved-contacts";
+import { NearbyOnboardingOverlay } from "@/components/nearby/NearbyOnboardingOverlay";
 import { useDemoMode } from "@/contexts/DemoModeContext";
 import { useBluetoothProximity } from "@/hooks/use-bluetooth-proximity";
 
