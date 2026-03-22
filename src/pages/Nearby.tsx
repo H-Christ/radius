@@ -21,6 +21,7 @@ import { SharedIntentBanner } from "@/components/nearby/SharedIntentBanner";
 import { RadiusToggleButton } from "@/components/nearby/RadiusToggleButton";
 import { useConnectionScores, hasSharedIntent, scoreToColor } from "@/hooks/use-connection-scores";
 import { useSavedContacts } from "@/hooks/use-saved-contacts";
+import { NearbyOnboardingOverlay } from "@/components/nearby/NearbyOnboardingOverlay";
 import { useDemoMode } from "@/contexts/DemoModeContext";
 import { useBluetoothProximity } from "@/hooks/use-bluetooth-proximity";
 
@@ -228,6 +229,7 @@ export default function Nearby() {
 
   return (
     <MobileLayout>
+      {radiusOn && !loading && filteredNearby.length > 0 && <NearbyOnboardingOverlay />}
       <div className="px-5 py-6 space-y-5 max-w-lg mx-auto">
         {/* Header row: back + badges */}
         <div className="space-y-3">
