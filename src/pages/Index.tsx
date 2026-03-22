@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { RadiusLogo } from "@/components/RadiusLogo";
+import { RadiusToggleButton } from "@/components/nearby/RadiusToggleButton";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileButton } from "@/components/ui/MobileButton";
 import { MobileCard } from "@/components/ui/MobileCard";
