@@ -163,14 +163,25 @@ export function PeopleAroundYou({ people, radiusOn, verificationEnabled, encount
                       </div>
                     )}
                     {sparkScore && (
-                      <div
-                        className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold text-white shadow-sm ml-auto"
-                        style={{ backgroundColor: sparkScore.color }}
-                        title={`Spark Score: ${sparkScore.score}`}
-                      >
-                        <Zap className="w-2.5 h-2.5" />
-                        <span>{sparkScore.score}</span>
-                      </div>
+                      <TooltipProvider delayDuration={200}>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <div
+                              className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold text-white shadow-sm ml-auto cursor-help"
+                              style={{ backgroundColor: sparkScore.color }}
+                            >
+                              <Zap className="w-2.5 h-2.5" />
+                              <span>{sparkScore.score}</span>
+                            </div>
+                          </TooltipTrigger>
+                          <TooltipContent side="bottom" className="max-w-[200px] text-center">
+                            <p className="text-xs font-medium">Spark Score: {sparkScore.score}</p>
+                            <p className="text-[10px] text-muted-foreground mt-0.5">
+                              How compatible you are based on shared interests &amp; intent
+                            </p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
                     )}
                   </div>
                 </div>
