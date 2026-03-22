@@ -90,7 +90,7 @@ export default function Index() {
         {/* How It Works Section */}
         <HowItWorks isNight={isNight} />
 
-        <div className="space-y-3 animate-fade-up stagger-2">
+        <div className="space-y-5 animate-fade-up stagger-2">
           <RadiusToggleButton
             radiusOn={radiusOn}
             onToggle={handleRadiusToggle}
