@@ -91,11 +91,11 @@ export default function Index() {
         <HowItWorks isNight={isNight} />
 
         <div className="space-y-3 animate-fade-up stagger-2">
+          <RadiusToggleButton
+            radiusOn={radiusOn}
+            onToggle={handleRadiusToggle}
+          />
           <div className="grid grid-cols-2 gap-3">
-            <RadiusToggleButton
-              radiusOn={radiusOn}
-              onToggle={handleRadiusToggle}
-            />
             <MobileButton
               variant="outline"
               size="lg"
@@ -105,16 +105,16 @@ export default function Index() {
               <Crown className="w-6 h-6" />
               <span className="text-sm font-semibold">I'm Hosting</span>
             </MobileButton>
+            <MobileButton
+              variant="outline"
+              size="lg"
+              className="w-full flex-col gap-1 h-auto py-4"
+              onClick={() => navigate("/events")}
+            >
+              <Search className="w-6 h-6" />
+              <span className="text-sm font-semibold">Search Events</span>
+            </MobileButton>
           </div>
-          <MobileButton
-            variant="outline"
-            size="lg"
-            className="w-full"
-            onClick={() => navigate("/events")}
-          >
-            <Search className="w-4 h-4" />
-            Search Events
-          </MobileButton>
         </div>
 
 
