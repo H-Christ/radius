@@ -116,13 +116,15 @@ export function HowItWorks({ isNight = false }: { isNight?: boolean }) {
                   </div>
                 </div>
 
-                {/* Text content */}
-                <h3 className={`text-sm font-semibold ${headingColor} mb-0.5 text-center`}>
-                  {step.title}
-                </h3>
-                <p className={`text-xs ${subColor} text-center leading-tight`}>
-                  {step.description}
-                </p>
+                {/* Text content — fixed height so all steps align regardless of line count */}
+                <div className="min-h-[40px] flex flex-col items-center justify-start">
+                  <h3 className={`text-sm font-semibold ${headingColor} mb-0.5 text-center`}>
+                    {step.title}
+                  </h3>
+                  <p className={`text-xs ${subColor} text-center leading-tight`}>
+                    {step.description}
+                  </p>
+                </div>
               </motion.div>
 
               {/* Connector arrow */}
