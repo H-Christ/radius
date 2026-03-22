@@ -68,57 +68,57 @@ export function ConnectivityScale() {
   }, []);
 
   return (
-    <div className="relative flex flex-col items-center gap-1.5 py-3 px-2">
-      {/* Interactive area */}
+    <div className="relative">
+      {/* Interactive area — horizontal layout */}
       <div
-        className="flex flex-col items-center gap-1.5 cursor-pointer"
+        className="flex items-center gap-2 cursor-pointer px-1"
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onClick={handleClick}
       >
         {/* Title with spark fizz */}
-        <div className="relative">
+        <div className="relative flex-shrink-0">
           <div className="absolute inset-x-0 -top-1 h-4 pointer-events-none">
             {particles.map((p, i) => (
               <BubbleParticle key={i} {...p} />
             ))}
           </div>
           <p
-            className="text-[11px] font-semibold tracking-wide text-foreground"
+            className="text-[11px] font-semibold tracking-wide text-foreground whitespace-nowrap"
             style={{ fontFamily: "'Cormorant Garamond', serif" }}
           >
             Spark Score
           </p>
         </div>
 
-        {/* Labels */}
-        <div className="flex flex-col items-center text-[9px] font-mono" style={{ marginTop: -2 }}>
-          <span style={{ color: scoreToColor(100) }}>High</span>
-        </div>
+        {/* Low label */}
+        <span className="text-[9px] font-mono flex-shrink-0" style={{ color: scoreToColor(0) }}>
+          Low
+        </span>
 
-        {/* Gradient bar */}
+        {/* Horizontal gradient bar */}
         <div
-          className="w-3 rounded-full"
+          className="h-2.5 rounded-full flex-1 min-w-[100px] max-w-[200px]"
           style={{
-            height: 120,
-            background: `linear-gradient(to bottom, ${scoreToColor(100)}, ${scoreToColor(75)}, ${scoreToColor(50)}, ${scoreToColor(25)}, ${scoreToColor(0)})`,
+            background: `linear-gradient(to right, ${scoreToColor(0)}, ${scoreToColor(25)}, ${scoreToColor(50)}, ${scoreToColor(75)}, ${scoreToColor(100)})`,
           }}
         />
 
-        <div className="flex flex-col items-center text-[9px] font-mono" style={{ marginTop: -2 }}>
-          <span style={{ color: scoreToColor(0) }}>Low</span>
-        </div>
+        {/* High label */}
+        <span className="text-[9px] font-mono flex-shrink-0" style={{ color: scoreToColor(100) }}>
+          High
+        </span>
       </div>
 
       {/* Explainer Tooltip */}
       <AnimatePresence>
         {showTooltip && (
           <motion.div
-            initial={{ opacity: 0, x: 10, scale: 0.95 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: 10, scale: 0.95 }}
+            initial={{ opacity: 0, y: -5, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -5, scale: 0.95 }}
             transition={{ type: "spring", damping: 25, stiffness: 350 }}
-            className="absolute right-full top-2 mr-2 w-48 rounded-xl p-3 shadow-lg border border-border/50 z-20"
+            className="absolute left-0 right-0 top-full mt-1.5 rounded-xl p-3 shadow-lg border border-border/50 z-20"
             style={{
               background: "hsl(var(--card) / 0.95)",
               backdropFilter: "blur(12px)",
