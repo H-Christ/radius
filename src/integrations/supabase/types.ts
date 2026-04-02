@@ -744,6 +744,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_join_active_event: { Args: { p_event_id: string }; Returns: boolean }
       can_view_profile_in_proximity: {
         Args: { target_user_id: string }
         Returns: boolean
