@@ -227,6 +227,7 @@ export function RadarVisualization({
         >
           {radius}ft
         </text>
+        </g>
       </svg>
 
       {/* Legend */}
