@@ -105,15 +105,14 @@ export function RadarVisualization({
           </filter>
         </defs>
 
-        {/* Background grid */}
+        {/* Background */}
         <rect
           x="0"
           y="0"
           width="100"
           height="100"
           fill="hsl(0 0% 2%)"
-          stroke="hsl(120 60% 15%)"
-          strokeWidth="0.5"
+          stroke="none"
         />
 
         {/* Radar rings */}
