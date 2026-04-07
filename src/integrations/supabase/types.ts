@@ -501,6 +501,47 @@ export type Database = {
           },
         ]
       }
+      participant_locations: {
+        Row: {
+          accuracy: number | null
+          event_id: string
+          heading: number | null
+          id: string
+          latitude: number
+          longitude: number
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          accuracy?: number | null
+          event_id: string
+          heading?: number | null
+          id?: string
+          latitude: number
+          longitude: number
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          accuracy?: number | null
+          event_id?: string
+          heading?: number | null
+          id?: string
+          latitude?: number
+          longitude?: number
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "participant_locations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string | null
