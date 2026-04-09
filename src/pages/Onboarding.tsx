@@ -52,7 +52,7 @@ export default function Onboarding() {
       if (!user) { navigate("/auth"); return; }
       const { data } = await supabase
         .from("profiles")
-        .select("display_name, short_bio, interests, intent")
+        .select("display_name, short_bio, interests, intent, photo_url")
         .eq("id", user.id)
         .maybeSingle();
       if (data) {
