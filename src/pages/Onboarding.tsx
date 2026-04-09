@@ -34,6 +34,8 @@ export default function Onboarding() {
   const [displayName, setDisplayName] = useState("");
   const [shortBio, setShortBio] = useState("");
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   // Step 2: Intent
   const [intent, setIntent] = useState("");
