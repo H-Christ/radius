@@ -34,6 +34,8 @@ export default function Onboarding() {
   const [displayName, setDisplayName] = useState("");
   const [shortBio, setShortBio] = useState("");
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   // Step 2: Intent
   const [intent, setIntent] = useState("");
@@ -50,7 +52,7 @@ export default function Onboarding() {
       if (!user) { navigate("/auth"); return; }
       const { data } = await supabase
         .from("profiles")
-        .select("display_name, short_bio, interests, intent")
+        .select("display_name, short_bio, interests, intent, photo_url")
         .eq("id", user.id)
         .maybeSingle();
       if (data) {
@@ -58,6 +60,7 @@ export default function Onboarding() {
         setShortBio(data.short_bio || "");
         setSelectedInterests(data.interests || []);
         setIntent(data.intent || "");
+        setPhotoUrl(data.photo_url || null);
       }
     })();
   }, [navigate]);
@@ -68,6 +71,55 @@ export default function Onboarding() {
         ? prev.filter(i => i !== interest)
         : prev.length < 8 ? [...prev, interest] : prev
     );
+  };
+
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be under 5MB");
+      return;
+    }
+
+    setUploadingPhoto(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("Not authenticated");
+
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${user.id}/avatar.${ext}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(path, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage
+        .from("avatars")
+        .getPublicUrl(path);
+
+      const publicUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+      setPhotoUrl(publicUrl);
+
+      await supabase.from("profiles").upsert({
+        id: user.id,
+        display_name: displayName.trim() || "Anonymous",
+        photo_url: publicUrl,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "id" });
+
+      toast.success("Photo uploaded!");
+    } catch (err) {
+      toast.error(getUserFriendlyError(err));
+    } finally {
+      setUploadingPhoto(false);
+    }
   };
 
   const handleSave = async () => {
@@ -89,6 +141,7 @@ export default function Onboarding() {
         short_bio: shortBio.trim() || null,
         interests: selectedInterests,
         intent: intent.trim() || null,
+        photo_url: photoUrl,
         updated_at: new Date().toISOString(),
       }, { onConflict: "id" });
 
@@ -167,16 +220,31 @@ export default function Onboarding() {
             >
               {step === 0 && (
                 <>
-                  {/* Avatar placeholder */}
+                  {/* Avatar upload */}
                   <div className="flex justify-center">
-                    <div className="relative">
-                      <div className="w-20 h-20 rounded-full bg-primary/10 border-2 border-primary/20 flex items-center justify-center">
-                        <User className="w-8 h-8 text-primary" />
+                    <label className="relative cursor-pointer group">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handlePhotoUpload}
+                        disabled={uploadingPhoto}
+                      />
+                      <div className="w-20 h-20 rounded-full bg-primary/10 border-2 border-primary/20 flex items-center justify-center overflow-hidden group-hover:border-primary/40 transition-colors">
+                        {photoUrl ? (
+                          <img src={photoUrl} alt="Avatar" className="w-full h-full object-cover" />
+                        ) : (
+                          <User className="w-8 h-8 text-primary" />
+                        )}
                       </div>
                       <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
-                        <Camera className="w-3.5 h-3.5" />
+                        {uploadingPhoto ? (
+                          <div className="w-3.5 h-3.5 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
+                        ) : (
+                          <Camera className="w-3.5 h-3.5" />
+                        )}
                       </div>
-                    </div>
+                    </label>
                   </div>
 
                   <MobileCard className="space-y-4">
