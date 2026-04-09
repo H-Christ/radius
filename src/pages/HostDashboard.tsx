@@ -94,8 +94,8 @@ export default function HostDashboard() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold font-display">Your Events</h1>
-            <p className="text-sm text-foreground/70 mt-1 drop-shadow-sm">Manage and create events</p>
+            <h1 className="text-2xl font-bold font-display text-white drop-shadow-md">Your Events</h1>
+            <p className="text-sm text-white/70 mt-1 drop-shadow-sm">Manage and create events</p>
           </div>
           <MobileButton
             variant="primary"
