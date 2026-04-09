@@ -60,6 +60,7 @@ export default function Onboarding() {
         setShortBio(data.short_bio || "");
         setSelectedInterests(data.interests || []);
         setIntent(data.intent || "");
+        setPhotoUrl(data.photo_url || null);
       }
     })();
   }, [navigate]);
