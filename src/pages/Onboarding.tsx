@@ -141,6 +141,7 @@ export default function Onboarding() {
         short_bio: shortBio.trim() || null,
         interests: selectedInterests,
         intent: intent.trim() || null,
+        photo_url: photoUrl,
         updated_at: new Date().toISOString(),
       }, { onConflict: "id" });
 
