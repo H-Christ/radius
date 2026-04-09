@@ -219,16 +219,31 @@ export default function Onboarding() {
             >
               {step === 0 && (
                 <>
-                  {/* Avatar placeholder */}
+                  {/* Avatar upload */}
                   <div className="flex justify-center">
-                    <div className="relative">
-                      <div className="w-20 h-20 rounded-full bg-primary/10 border-2 border-primary/20 flex items-center justify-center">
-                        <User className="w-8 h-8 text-primary" />
+                    <label className="relative cursor-pointer group">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handlePhotoUpload}
+                        disabled={uploadingPhoto}
+                      />
+                      <div className="w-20 h-20 rounded-full bg-primary/10 border-2 border-primary/20 flex items-center justify-center overflow-hidden group-hover:border-primary/40 transition-colors">
+                        {photoUrl ? (
+                          <img src={photoUrl} alt="Avatar" className="w-full h-full object-cover" />
+                        ) : (
+                          <User className="w-8 h-8 text-primary" />
+                        )}
                       </div>
                       <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
-                        <Camera className="w-3.5 h-3.5" />
+                        {uploadingPhoto ? (
+                          <div className="w-3.5 h-3.5 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
+                        ) : (
+                          <Camera className="w-3.5 h-3.5" />
+                        )}
                       </div>
-                    </div>
+                    </label>
                   </div>
 
                   <MobileCard className="space-y-4">
