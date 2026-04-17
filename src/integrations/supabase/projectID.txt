@@ -1,0 +1,9 @@
+joghwbsdlyqqfcceifog
+
+
+npx supabase gen types typescript --project-id joghwbsdlyqqfcceifog > src/integrations/supabase/types.ts
+
+
+
+
+npx supabase gen types --lang=typescript --project-id joghwbsdlyqqfcceifog > src/integrations/supabase/types.ts

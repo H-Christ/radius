@@ -129,15 +129,12 @@ export default function CheckIn() {
       if (profileError) throw profileError;
 
       // Create or update participant record (handles re-check-in)
-      console.log("[CheckIn] Looking for existing participant:", { eventId, userId: user.id });
-      const { data: existing, error: lookupError } = await supabase
+      const { data: existing } = await supabase
         .from("event_participants")
         .select("id")
         .eq("event_id", eventId!)
         .eq("user_id", user.id)
         .maybeSingle();
-      
-      console.log("[CheckIn] Lookup result:", { existing, lookupError, willInsert: !existing });
 
       let participant;
       if (existing) {

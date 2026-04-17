@@ -19,6 +19,7 @@ type Event = {
   date: string;
   venue: string | null;
   is_active: boolean;
+  status: string | null;
 };
 
 type Participant = {
@@ -298,13 +299,14 @@ export default function Events() {
                 <MobileCard
                   key={event.id}
                   variant="elevated"
-                  onClick={() =>
+                  onClick={() => {
+                    if (event.status === "wrapped" || event.status === "archived") return;
                     navigate(
                       checkedIn
                         ? `/event/${event.id}/nearby`
                         : `/event/${event.id}/checkin`
-                    )
-                  }
+                    );
+                  }}
                   className="space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -319,7 +321,9 @@ export default function Events() {
                         </span>
                       </div>
                     </div>
-                    {checkedIn ? (
+                    {event.status === "wrapped" || event.status === "archived" ? (
+                      <Chip variant="default" size="sm">Ended</Chip>
+                    ) : checkedIn ? (
                       <Chip variant="success" size="sm">
                         <span className="flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />

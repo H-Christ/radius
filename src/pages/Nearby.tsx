@@ -1,30 +1,63 @@
-import { useEffect, useState, useMemo } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import { MobileLayout } from "@/components/MobileLayout";
-import { MobileCard } from "@/components/ui/MobileCard";
-import { Chip } from "@/components/ui/Chip";
-import { ArrowLeft, Radio, Users, Shield, Sparkles, Timer, FlaskConical, ChevronDown, ChevronUp, Target, Zap, Bookmark, BookmarkCheck, Bluetooth, BluetoothOff } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
-import { getUserFriendlyError } from "@/lib/errorHandler";
-import { useProximity } from "@/hooks/use-proximity";
-import { ProximityTimer } from "@/components/ProximityTimer";
-import { getSimulatedNearbyParticipants, TEST_EVENT, SIMULATED_PROFILES } from "@/data/simulatedNearby";
-import { NearbyRadar } from "@/components/nearby/NearbyRadar";
-import { ViewToggle } from "@/components/nearby/ViewToggle";
-import { SocialIcons } from "@/components/nearby/SocialIcons";
-import { ExpandedProfileCard } from "@/components/nearby/ExpandedProfileCard";
-import { SparkConnectionSection } from "@/components/nearby/SparkConnectionSection";
-import { RadarFilters, RADAR_FILTERS } from "@/components/nearby/RadarFilters";
-import { SharedIntentBanner } from "@/components/nearby/SharedIntentBanner";
-import { RadiusToggleButton } from "@/components/nearby/RadiusToggleButton";
-import { ConnectivityScale } from "@/components/nearby/ConnectivityScale";
-import { useConnectionScores, hasSharedIntent, scoreToColor } from "@/hooks/use-connection-scores";
-import { useSavedContacts } from "@/hooks/use-saved-contacts";
-import { NearbyOnboardingOverlay } from "@/components/nearby/NearbyOnboardingOverlay";
-import { useDemoMode } from "@/contexts/DemoModeContext";
-import { useBluetoothProximity } from "@/hooks/use-bluetooth-proximity";
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+	ArrowLeft,
+	Bluetooth,
+	BluetoothOff,
+	Bookmark,
+	BookmarkCheck,
+	ChevronDown,
+	ChevronUp,
+	FlaskConical,
+	Radio,
+	Shield,
+	Sparkles,
+	Square,
+	Target,
+	Timer,
+	Users,
+	Zap,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'sonner';
+
+import { MobileLayout } from '@/components/MobileLayout';
+import { ConnectivityScale } from '@/components/nearby/ConnectivityScale';
+import { ExpandedProfileCard } from '@/components/nearby/ExpandedProfileCard';
+import { NearbyOnboardingOverlay } from '@/components/nearby/NearbyOnboardingOverlay';
+import { NearbyRadar } from '@/components/nearby/NearbyRadar';
+import { RADAR_FILTERS, RadarFilters } from '@/components/nearby/RadarFilters';
+import { RadiusToggleButton } from '@/components/nearby/RadiusToggleButton';
+import { SharedIntentBanner } from '@/components/nearby/SharedIntentBanner';
+import { SocialIcons } from '@/components/nearby/SocialIcons';
+import { SparkConnectionSection } from '@/components/nearby/SparkConnectionSection';
+import { ViewToggle } from '@/components/nearby/ViewToggle';
+import { ProximityTimer } from '@/components/ProximityTimer';
+import { Chip } from '@/components/ui/Chip';
+import { MobileCard } from '@/components/ui/MobileCard';
+import { useDemoMode } from '@/contexts/DemoModeContext';
+import {
+	getSimulatedNearbyParticipants,
+	SIMULATED_PROFILES,
+	TEST_EVENT,
+} from '@/data/simulatedNearby';
+import {
+	hasSharedIntent,
+	scoreToColor,
+	useConnectionScores,
+} from '@/hooks/use-connection-scores';
+import { useProximity } from '@/hooks/use-proximity';
+import { useSavedContacts } from '@/hooks/use-saved-contacts';
+import { useBleAdvertiser } from '@/hooks/useBleAdvertiser';
+import { useCompass } from '@/hooks/useCompass';
+import { useDirectionResolver } from '@/hooks/useDirectionResolver';
+import { useLocationSharing } from '@/hooks/useLocationSharing';
+import { useNativeBLE } from '@/hooks/useNativeBLE';
+import { useUwbRanging } from '@/hooks/useUwbRanging';
+import { useWifiRtt } from '@/hooks/useWifiRtt';
+import { supabase } from '@/integrations/supabase/client';
+import { getUserFriendlyError } from '@/lib/errorHandler';
+import { calculateGpsDistance } from '@/lib/geo';
 
 export default function Nearby() {
   const { isDemoMode } = useDemoMode();
@@ -34,6 +67,7 @@ export default function Nearby() {
   const [event, setEvent] = useState<any>(null);
   const [authorized, setAuthorized] = useState(false);
   const [currentParticipantId, setCurrentParticipantId] = useState<string | undefined>();
+  const [currentUserId, setCurrentUserId] = useState<string | undefined>();
   const [isSimulatedData, setIsSimulatedData] = useState(false);
   const [radiusOn, setRadiusOn] = useState(true);
   const [viewMode, setViewMode] = useState<"list" | "radar">("list");
@@ -51,20 +85,85 @@ export default function Nearby() {
     });
   };
 
-  const filteredNearby = useMemo(() => {
-    let result = nearby;
-    if (activeFilters.size > 0) {
-      const matchInterests = new Set<string>();
-      RADAR_FILTERS.forEach(f => {
-        if (activeFilters.has(f.id)) f.matchInterests.forEach(i => matchInterests.add(i.toLowerCase()));
-      });
-      result = result.filter(person => {
-        const interests: string[] = person.profiles?.interests || [];
-        return interests.some(i => matchInterests.has(i.toLowerCase()));
-      });
-    }
-    return result;
-  }, [nearby, activeFilters]);
+    // BLE proximity — only active in live mode when radius is on
+const { devices, isScanning, initialized, startScan, stopScan } = useNativeBLE();
+
+const { isAdvertising, startAdvertising, stopAdvertising } = useBleAdvertiser(currentUserId);
+// UWB ranging — high-precision distance + direction
+const { uwbSupported, uwbPeers, startPeerRanging, stopAllRanging } = useUwbRanging(currentUserId, radiusOn && !isDemoMode);
+// WiFi RTT — supplementary indoor distance (Android only, 802.11mc APs)
+const { supported: wifiRttSupported, accessPoints: rttAccessPoints } = useWifiRtt(radiusOn && !isDemoMode);
+// GPS location sharing for directionality
+const { location: myLocation } = useLocationSharing(eventId, currentUserId, radiusOn && !isDemoMode);
+// Pass UWB peer data to direction resolver as Tier 0
+const uwbDirectionData = useMemo(() => {
+  const map = new Map<string, { azimuth: number; distance: number; confidence: number; timestamp: number }>();
+  uwbPeers.forEach((data, userId) => {
+    map.set(userId, {
+      azimuth: data.azimuth,
+      distance: data.distance,
+      confidence: data.confidence,
+      timestamp: data.timestamp,
+    });
+  });
+  return map;
+}, [uwbPeers]);
+const { getDirection, recordRssiObservation, peerLocations, offsetDeg, adjustOffset, resetOffset } = useDirectionResolver(eventId, myLocation, radiusOn && !isDemoMode, uwbDirectionData);
+const { heading: compassHeading, headingRef, permissionGranted: compassPermission, requestPermission: requestCompassPermission } = useCompass();
+const compassOnlineRef = useRef<number>(0); // REVERT NOTE: added 2026-04-12 for adaptive direction interval
+
+
+const eventEnded = event?.status === 'wrapped' || event?.status === 'archived';
+
+const filteredNearby = useMemo(() => {
+  let result = nearby;
+  if (activeFilters.size > 0) {
+    const matchInterests = new Set<string>();
+    RADAR_FILTERS.forEach(f => {
+      if (activeFilters.has(f.id)) f.matchInterests.forEach(i => matchInterests.add(i.toLowerCase()));
+    });
+    result = result.filter(person => {
+      const interests: string[] = person.profiles?.interests || [];
+      return interests.some(i => matchInterests.has(i.toLowerCase()));
+    });
+  }
+  return result;
+}, [nearby, activeFilters]);
+
+
+
+
+// Start/stop advertising alongside scanning
+// Effect 1: Only handle scanning
+useEffect(() => {
+  if (!isDemoMode && radiusOn && !eventEnded && initialized) {
+    startScan();
+  }
+  return () => {
+    stopScan();
+  };
+}, [isDemoMode, radiusOn, eventEnded, initialized]);
+
+
+// Effect 2: Only handle advertising
+useEffect(() => {
+  if (!isDemoMode && radiusOn && !eventEnded && currentUserId) {
+    startAdvertising();
+  }
+  return () => {
+    stopAdvertising();
+  };
+}, [isDemoMode, radiusOn, eventEnded, currentUserId]);
+
+useEffect(() => {
+  if (eventId) {
+    checkAuthorizationAndFetch();
+  } else {
+    navigate('/events');
+  }
+}, [eventId]);
+
+
 
   // Maintain proximity status - pings every 30s while on this page
   useProximity(eventId, currentParticipantId);
@@ -90,89 +189,77 @@ export default function Nearby() {
       return next;
     });
   };
+const fetchNearbyPeople = useCallback(async () => {
+  try {
+    const eventResult = await supabase
+      .from("events")
+      .select("*")
+      .eq("id", eventId)
+      .maybeSingle();
 
-  useEffect(() => {
-    if (eventId) {
-      checkAuthorizationAndFetch();
-    } else {
-      navigate('/events');
+    if (eventResult.data) setEvent(eventResult.data);
+
+    if (eventId === TEST_EVENT.id) {
+      const simulatedData = getSimulatedNearbyParticipants();
+      setNearby(simulatedData);
+      setIsSimulatedData(true);
+      setLoading(false);
+      return;
     }
-  }, [eventId]);
 
-  const checkAuthorizationAndFetch = async () => {
-    try {
-      // First verify current user is authenticated
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        navigate('/auth');
-        return;
-      }
+    const { data: visibleProfiles, error: rpcError } = await supabase
+      .rpc('get_visible_profiles_for_event', { p_event_id: eventId });
 
-      // Check if user is a checked-in participant
-      const { data: participation, error: participationError } = await supabase
-        .from('event_participants')
-        .select('id, checked_in_at')
-        .eq('event_id', eventId)
-        .eq('user_id', user.id)
-        .maybeSingle();
+    if (rpcError) throw rpcError;
 
-      if (participationError) throw participationError;
+    const participantsWithProfiles = (visibleProfiles || []).filter((row: Record<string, unknown>) => row.user_id !== currentUserId).map((row: Record<string, unknown>) => {
+      const bleDevice = [...devices.values()].find(
+        (d) => d.userId === row.user_id
+      );
 
-      if (!participation) {
-        toast.error('You must check in to this event first');
-        navigate('/events');
-        return;
-      }
-
-      if (!participation.checked_in_at) {
-        toast.error('Please complete check-in to view nearby attendees');
-        navigate(`/event/${eventId}/checkin`);
-        return;
-      }
-
-      setCurrentParticipantId(participation.id);
-      setAuthorized(true);
-      await fetchNearbyPeople();
-    } catch (error) {
-      toast.error(getUserFriendlyError(error));
-      navigate('/events');
-    }
-  };
-
-  const fetchNearbyPeople = async () => {
-    try {
-      // Fetch event info
-      const eventResult = await supabase
-        .from("events")
-        .select("*")
-        .eq("id", eventId)
-        .maybeSingle();
-
-      if (eventResult.data) setEvent(eventResult.data);
-
-      // For test event, always use simulated data
-      if (eventId === TEST_EVENT.id) {
-        const simulatedData = getSimulatedNearbyParticipants();
-        setNearby(simulatedData);
-        setIsSimulatedData(true);
-        setLoading(false);
-        return;
-      }
-
-      // For real events, use server-side visibility masking RPC
-      const { data: visibleProfiles, error: rpcError } = await supabase
-        .rpc('get_visible_profiles_for_event', { p_event_id: eventId });
-
-      if (rpcError) throw rpcError;
-
-      // Map RPC results to the shape expected by the UI
-      const participantsWithProfiles = (visibleProfiles || []).map((row: any) => ({
+      return {
         id: row.participant_id,
         user_id: row.user_id,
         relation_to_couple: row.relation_to_couple,
         table_number: row.table_number,
         last_proximity_at: row.last_proximity_at,
         checked_in_at: row.checked_in_at,
+        distance: (() => {
+  // UWB distance is highest priority (cm-accurate)
+  const uwbPeer = uwbPeers.get(row.user_id as string);
+  if (uwbPeer && Date.now() - uwbPeer.timestamp < 2000) {
+    return Math.min(uwbPeer.distance / 9.144, 1);
+  }
+  const bleDist = bleDevice ? Math.min(bleDevice.distance / 9.144, 1) : null;
+  const peerLoc = peerLocations.get(row.user_id as string);
+  // Only use GPS distance if the peer's location is fresh (< 15s old)
+  const peerLocAge = peerLoc?.updated_at ? Date.now() - new Date(peerLoc.updated_at as string).getTime() : null;
+  const peerLocFresh = peerLocAge !== null && peerLocAge < 15_000;
+  if (myLocation && peerLoc && peerLocFresh) {
+    const gpsDist = Math.min(
+      calculateGpsDistance(
+        myLocation.latitude, myLocation.longitude,
+        peerLoc.latitude, peerLoc.longitude
+      ) / 9.144, 1
+    );
+    // Both available: BLE better under ~5m (0.55 normalized), GPS better above
+    if (bleDist != null) {
+      return bleDist < 0.55 ? bleDist : gpsDist;
+    }
+    return gpsDist;
+  }
+  return bleDist;
+})(),
+bleDistance: (() => {
+  // List view distance: UWB > BLE > null (falls back to blended `distance`)
+  const uwbPeer = uwbPeers.get(row.user_id as string);
+  if (uwbPeer && Date.now() - uwbPeer.timestamp < 2000) {
+    return Math.min(uwbPeer.distance / 9.144, 1);
+  }
+  return bleDevice ? Math.min(bleDevice.distance / 9.144, 1) : null;
+})(),
+rssi: bleDevice?.rssi ?? null,
+bleDetected: !!bleDevice,
         profiles: {
           display_name: row.display_name,
           first_name: row.first_name,
@@ -181,6 +268,7 @@ export default function Nearby() {
           interests: row.interests,
           photo_url: row.photo_url,
           intent: row.intent,
+          social_links: row.social_links,
         },
         visibility_settings: [{
           show_full_name: row.show_full_name,
@@ -191,23 +279,151 @@ export default function Nearby() {
           show_table: row.show_table,
           ghost_mode: row.ghost_mode,
         }],
-      }));
+      };
+    });
 
-      setNearby(participantsWithProfiles);
-      setIsSimulatedData(false);
-    } catch (error) {
-      // If there's an error and this is the test event, fall back to simulated data
-      if (eventId === TEST_EVENT.id) {
-        const simulatedData = getSimulatedNearbyParticipants();
-        setNearby(simulatedData);
-        setIsSimulatedData(true);
-      } else {
-        toast.error(getUserFriendlyError(error));
+    setNearby(participantsWithProfiles);
+    setIsSimulatedData(false);
+  } catch (error) {
+    if (eventId === TEST_EVENT.id) {
+      const simulatedData = getSimulatedNearbyParticipants();
+      setNearby(simulatedData);
+      setIsSimulatedData(true);
+    } else {
+      toast.error(getUserFriendlyError(error));
+    }
+  } finally {
+    setLoading(false);
+  }
+}, [eventId, devices, peerLocations, myLocation, uwbPeers, currentUserId]);
+
+const checkAuthorizationAndFetch = async () => {
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      navigate('/auth');
+      return;
+    }
+
+     setCurrentUserId(user.id); 
+
+    const { data: participation, error: participationError } = await supabase
+      .from('event_participants')
+      .select('id, checked_in_at')
+      .eq('event_id', eventId)
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (participationError) throw participationError;
+
+    if (!participation) {
+      toast.error('You must check in to this event first');
+      navigate('/events');
+      return;
+    }
+
+    if (!participation.checked_in_at) {
+      toast.error('Please complete check-in to view nearby attendees');
+      navigate(`/event/${eventId}/checkin`);
+      return;
+    }
+
+    setCurrentParticipantId(participation.id);
+    setAuthorized(true);
+    await fetchNearbyPeople();
+  } catch (error) {
+    toast.error(getUserFriendlyError(error));
+    navigate('/events');
+  }
+};
+
+
+useEffect(() => {
+  if (authorized && !isDemoMode && devices.size > 0) {
+    fetchNearbyPeople();
+  }
+}, [devices.size, authorized, isDemoMode, fetchNearbyPeople]);
+
+// Periodically re-fetch to pick up BLE distance changes and clear stale dots
+useEffect(() => {
+  if (!authorized || isDemoMode) return;
+  const interval = setInterval(() => {
+    fetchNearbyPeople();
+  }, 3000);
+  return () => clearInterval(interval);
+}, [authorized, isDemoMode, fetchNearbyPeople]);
+
+// Initiate UWB ranging with BLE-discovered peers that support UWB
+useEffect(() => {
+  if (!radiusOn || isDemoMode || !uwbSupported) return;
+  devices.forEach((device) => {
+    if (device.userId && device.uwbInfo?.supported) {
+      startPeerRanging(device.userId, device.uwbInfo);
+    }
+  });
+}, [radiusOn, isDemoMode, uwbSupported, devices, startPeerRanging]);
+
+// Feed RSSI + compass data into direction resolver
+// REVERT NOTE (2026-04-12): Changed interval from fixed 1000ms to adaptive —
+// 300ms for first 5s after compass activates, then 1000ms. Also added immediate
+// burst when compass first comes online. Revert by restoring fixed 1000ms setInterval
+// and removing the compassOnlineRef / burst logic.
+useEffect(() => {
+  if (!radiusOn || isDemoMode) return;
+  let logCount = 0;
+
+  // Immediately feed observations if compass is already online (e.g., re-entry)
+  const initialHeading = headingRef.current;
+  if (initialHeading !== null && devices.size > 0) {
+    if (!compassOnlineRef.current) {
+      compassOnlineRef.current = Date.now();
+      console.log(`[Direction] Compass online — immediate burst for ${devices.size} devices`);
+    }
+    devices.forEach((device) => {
+      if (device.userId) {
+        recordRssiObservation(device.userId, device.rssi, initialHeading);
       }
-    } finally {
-      setLoading(false);
+    });
+  }
+
+  // Adaptive interval: fast (300ms) for first 5s after compass comes online, then normal (1000ms)
+  // If compass has been online for >5s already, start at normal speed
+  const alreadyOnline = compassOnlineRef.current && Date.now() - compassOnlineRef.current > 5000;
+  let currentIntervalMs = alreadyOnline ? 1000 : 300;
+  let intervalId: ReturnType<typeof setInterval>;
+
+  const tick = () => {
+    const currentHeading = headingRef.current;
+    if (logCount++ % 10 === 0) {
+      console.log(`[Direction] heading=${currentHeading?.toFixed(1) ?? 'null'}, devices=${devices.size}, compassPerm=${compassPermission}`);
+    }
+    if (currentHeading === null) return;
+
+    // Track when compass first comes online
+    if (!compassOnlineRef.current) {
+      compassOnlineRef.current = Date.now();
+      console.log('[Direction] Compass just came online — using fast interval (300ms)');
+    }
+
+    devices.forEach((device) => {
+      if (device.userId) {
+        recordRssiObservation(device.userId, device.rssi, currentHeading);
+      }
+    });
+
+    // After 5s of compass being online, slow down to normal 1000ms interval
+    if (currentIntervalMs === 300 && compassOnlineRef.current && Date.now() - compassOnlineRef.current > 5000) {
+      console.log('[Direction] Switching to normal interval (1000ms)');
+      currentIntervalMs = 1000;
+      clearInterval(intervalId);
+      intervalId = setInterval(tick, 1000);
     }
   };
+
+  intervalId = setInterval(tick, currentIntervalMs);
+  return () => clearInterval(intervalId);
+}, [radiusOn, isDemoMode, devices, headingRef, recordRssiObservation, compassPermission]);
+
 
   const getInitials = (name: string) => {
     return name
@@ -258,10 +474,27 @@ export default function Nearby() {
                 <span>BLE</span>
               </div>
             )}
+            {!isDemoMode && radiusOn && uwbSupported && uwbPeers.size > 0 && (
+              <div className="flex items-center gap-1.5 text-emerald-600 text-xs font-medium bg-emerald-500/10 px-2 py-1 rounded-full">
+                <Radio className="w-3 h-3" />
+                <span>UWB</span>
+              </div>
+            )}
+            {!isDemoMode && radiusOn && wifiRttSupported && rttAccessPoints.length > 0 && (
+              <div className="flex items-center gap-1.5 text-violet-600 text-xs font-medium bg-violet-500/10 px-2 py-1 rounded-full">
+                <Zap className="w-3 h-3" />
+                <span>RTT</span>
+              </div>
+            )}
           </div>
 
           {/* Radius Toggle — top-level */}
-          <RadiusToggleButton radiusOn={radiusOn} onToggle={() => setRadiusOn(prev => !prev)} />
+          <RadiusToggleButton radiusOn={radiusOn} onToggle={() => {
+            const next = !radiusOn;
+            setRadiusOn(next);
+            // Request compass permission on iOS when turning Radius on (requires user gesture)
+            if (next && !compassPermission) requestCompassPermission();
+          }} />
 
           {/* Subtitle + scanning indicator */}
           <div className="flex items-center justify-center gap-2">
@@ -290,11 +523,55 @@ export default function Nearby() {
               <ConnectivityScale />
             </div>
           )}
+
+          {/* Direction calibration — manual offset tuner, radar mode only */}
+          {radiusOn && !isDemoMode && viewMode === "radar" && (
+            <div className="flex items-center justify-center gap-2 text-xs text-foreground/60">
+              <span>Calibrate direction:</span>
+              <button
+                onClick={() => adjustOffset(-5)}
+                className="w-7 h-7 rounded-full border border-foreground/20 hover:bg-foreground/10 active:scale-95 transition flex items-center justify-center"
+                aria-label="Rotate dots counter-clockwise"
+              >
+                −
+              </button>
+              <span className="font-mono tabular-nums w-10 text-center">{Math.round(offsetDeg)}°</span>
+              <button
+                onClick={() => adjustOffset(5)}
+                className="w-7 h-7 rounded-full border border-foreground/20 hover:bg-foreground/10 active:scale-95 transition flex items-center justify-center"
+                aria-label="Rotate dots clockwise"
+              >
+                +
+              </button>
+              <button
+                onClick={resetOffset}
+                className="ml-1 underline underline-offset-2 hover:text-foreground/90"
+              >
+                reset
+              </button>
+            </div>
+          )}
         </div>
 
         {/* People List */}
         <AnimatePresence mode="wait">
-          {!radiusOn ? (
+          {eventEnded ? (
+            <motion.div
+              key="event-ended"
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
+            >
+              <MobileCard variant="default" className="text-center py-16">
+                <Square className="w-12 h-12 mx-auto mb-4 text-muted-foreground/40" />
+                <h3 className="font-semibold text-lg mb-2 text-foreground">Event Has Ended</h3>
+                <p className="text-sm text-muted-foreground px-4">
+                  The host has wrapped this event. Thanks for attending!
+                </p>
+              </MobileCard>
+            </motion.div>
+          ) : !radiusOn ? (
             <motion.div
               key="radius-off"
               initial={{ opacity: 0, scale: 0.95 }}
@@ -321,7 +598,7 @@ export default function Nearby() {
             >
               <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin" />
             </motion.div>
-          ) : filteredNearby.length === 0 ? (
+          ) : (viewMode === "radar" ? filteredNearby.filter(p => p.distance != null) : filteredNearby).length === 0 ? (
             <motion.div
               key="empty"
               initial={{ opacity: 0, y: 8 }}
@@ -331,9 +608,9 @@ export default function Nearby() {
             >
               <MobileCard variant="default" className="text-center py-12">
                 <Users className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                <h3 className="font-semibold text-lg mb-2 text-foreground">{activeFilters.size > 0 ? "No Matches" : "No One Nearby Yet"}</h3>
+                <h3 className="font-semibold text-lg mb-2 text-foreground">{activeFilters.size > 0 ? "No Matches" : viewMode === "radar" && filteredNearby.length > 0 ? "No One in Range" : "No One Nearby Yet"}</h3>
                 <p className="text-sm text-muted-foreground px-4">
-                  {activeFilters.size > 0 ? "Try removing some filters" : "As people check in, they'll appear here"}
+                  {activeFilters.size > 0 ? "Try removing some filters" : viewMode === "radar" && filteredNearby.length > 0 ? "People are checked in but none detected nearby yet" : "As people check in, they'll appear here"}
                 </p>
               </MobileCard>
             </motion.div>
@@ -346,7 +623,16 @@ export default function Nearby() {
               transition={{ duration: 0.25 }}
               className="-mx-5 -mb-6"
             >
-              <NearbyRadar participants={filteredNearby} connectionScores={connectionScores} highlightBlipId={highlightBlipId} onSaveContact={saveContact} isSaved={isSaved} isSaving={isSaving} />
+              <NearbyRadar
+                participants={filteredNearby.filter(p => p.distance != null)}
+                connectionScores={connectionScores}
+                highlightBlipId={highlightBlipId}
+                onSaveContact={saveContact}
+                isSaved={isSaved}
+                isSaving={isSaving}
+                getDirection={getDirection}
+                myHeading={myLocation?.heading ?? compassHeading}
+              />
             </motion.div>
           ) : (
             <motion.div
@@ -363,7 +649,9 @@ export default function Nearby() {
               const starter = getConversationStarter(profile?.interests);
               const isExpanded = expandedCards.has(person.id);
               const sparkScore = connectionScores.get(person.id);
-              const distanceFt = person.distance != null ? Math.round(person.distance * 30) : null;
+              // List view: prefer BLE distance (more accurate) over GPS-blended distance
+              const listDist = person.bleDistance ?? person.distance;
+              const distanceFt = listDist != null ? Math.round(listDist * 30) : null;
 
               return (
                 <MobileCard

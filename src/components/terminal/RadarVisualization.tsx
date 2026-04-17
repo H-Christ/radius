@@ -89,11 +89,6 @@ export function RadarVisualization({
         style={{ filter: "drop-shadow(0 0 10px hsl(120 100% 50% / 0.3))" }}
       >
         <defs>
-          {/* Clip to circle */}
-          <clipPath id="radarClip">
-            <circle cx="50" cy="50" r="45" />
-          </clipPath>
-
           {/* Radar sweep gradient */}
           <linearGradient id="radarGradient" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="hsl(120 100% 50% / 0)" />
@@ -110,14 +105,15 @@ export function RadarVisualization({
           </filter>
         </defs>
 
-        <g clipPath="url(#radarClip)">
-        {/* Background circle */}
-        <circle
-          cx="50"
-          cy="50"
-          r="45"
+        {/* Background grid */}
+        <rect
+          x="0"
+          y="0"
+          width="100"
+          height="100"
           fill="hsl(0 0% 2%)"
-          stroke="none"
+          stroke="hsl(120 60% 15%)"
+          strokeWidth="0.5"
         />
 
         {/* Radar rings */}
@@ -227,7 +223,6 @@ export function RadarVisualization({
         >
           {radius}ft
         </text>
-        </g>
       </svg>
 
       {/* Legend */}

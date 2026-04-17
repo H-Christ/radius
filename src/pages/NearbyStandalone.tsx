@@ -1,24 +1,39 @@
-import { useState, useEffect, useMemo, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
-import { MobileLayout } from "@/components/MobileLayout";
-import { MobileCard } from "@/components/ui/MobileCard";
-import { MobileButton } from "@/components/ui/MobileButton";
-import { Chip } from "@/components/ui/Chip";
-import { Users, MapPin, Calendar, Radio, ArrowLeft, Shield, Radar, Bluetooth, BluetoothOff, Wifi } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
-import { ViewToggle } from "@/components/nearby/ViewToggle";
-import { NearbyRadar } from "@/components/nearby/NearbyRadar";
-import { RadarFilters, RADAR_FILTERS } from "@/components/nearby/RadarFilters";
-import { RadiusToggleButton } from "@/components/nearby/RadiusToggleButton";
-import { getSimulatedNearbyParticipants } from "@/data/simulatedNearby";
-import { PeopleAroundYou } from "@/components/nearby/PeopleAroundYou";
-import { useDemoMode } from "@/contexts/DemoModeContext";
-import { useBluetoothProximity } from "@/hooks/use-bluetooth-proximity";
-import { useConnectionScores } from "@/hooks/use-connection-scores";
-import { ConnectivityScale } from "@/components/nearby/ConnectivityScale";
-import { useSavedContacts } from "@/hooks/use-saved-contacts";
-import { AnimatePresence, motion } from "framer-motion";
+
+
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+	ArrowLeft,
+	Bluetooth,
+	BluetoothOff,
+	Calendar,
+	MapPin,
+	Radar,
+	Radio,
+	Shield,
+	Users,
+	Wifi,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+
+import { MobileLayout } from '@/components/MobileLayout';
+import { ConnectivityScale } from '@/components/nearby/ConnectivityScale';
+import { NearbyRadar } from '@/components/nearby/NearbyRadar';
+import { PeopleAroundYou } from '@/components/nearby/PeopleAroundYou';
+import { RADAR_FILTERS, RadarFilters } from '@/components/nearby/RadarFilters';
+import { RadiusToggleButton } from '@/components/nearby/RadiusToggleButton';
+import { ViewToggle } from '@/components/nearby/ViewToggle';
+import { Chip } from '@/components/ui/Chip';
+import { MobileButton } from '@/components/ui/MobileButton';
+import { MobileCard } from '@/components/ui/MobileCard';
+import { useDemoMode } from '@/contexts/DemoModeContext';
+import { getSimulatedNearbyParticipants } from '@/data/simulatedNearby';
+import { useConnectionScores } from '@/hooks/use-connection-scores';
+import { useSavedContacts } from '@/hooks/use-saved-contacts';
+import { useBleAdvertiser } from '@/hooks/useBleAdvertiser';
+import { useNativeBLE } from '@/hooks/useNativeBLE';
+import { supabase } from '@/integrations/supabase/client';
 
 interface CheckedInEvent {
   id: string;
@@ -43,12 +58,9 @@ export default function NearbyStandalone() {
     setRadiusOn(prev => !prev);
   }, []);
 
-  // BLE proximity hook — only active in live mode when radius is on
-  const ble = useBluetoothProximity(
-    !isDemoMode && radiusOn,
-    activeEventId,
-    currentUserId,
-  );
+  const { devices, isScanning, initialized, startScan, stopScan } = useNativeBLE();
+  const { isAdvertising, startAdvertising, stopAdvertising } = useBleAdvertiser(currentUserId);
+
 
   // Simulated nearby people for demo mode
   const simulatedNearby = useMemo(() => getSimulatedNearbyParticipants(), []);
@@ -90,29 +102,82 @@ export default function NearbyStandalone() {
   }, []);
 
   // In live mode, periodically fetch nearby from backend
-  useEffect(() => {
-    if (isDemoMode || !radiusOn) return;
-
-    const fetchLive = async () => {
-      const participants = await ble.fetchNearbyFromBackend();
-      setLiveNearby(participants);
-    };
-
-    fetchLive();
-    const interval = setInterval(fetchLive, 10000);
-    return () => clearInterval(interval);
-  }, [isDemoMode, radiusOn, ble.fetchNearbyFromBackend]);
-
-  // Trigger initial BLE scan when going live
-  useEffect(() => {
-    if (!isDemoMode && radiusOn && ble.isSupported) {
-      // Show toast about BLE
-      toast.info("Bluetooth proximity active — scanning for nearby Radius users", {
-        duration: 3000,
-        icon: <Bluetooth className="w-4 h-4" />,
-      });
+// Start/stop BLE when radius toggles
+useEffect(() => {
+  if (!isDemoMode && radiusOn) {
+    startScan();
+    if (currentUserId) {
+      startAdvertising();
     }
-  }, [isDemoMode, radiusOn, ble.isSupported]);
+  } else {
+    stopScan();
+    stopAdvertising();
+  }
+  return () => {
+    stopScan();
+    stopAdvertising();
+  };
+}, [isDemoMode, radiusOn, currentUserId, startScan, stopScan, startAdvertising, stopAdvertising]);
+
+// In live mode, periodically fetch nearby from backend
+useEffect(() => {
+  if (isDemoMode || !radiusOn || !activeEventId) return;
+
+  const fetchLive = async () => {
+    try {
+      const { data: visibleProfiles, error } = await supabase
+        .rpc('get_visible_profiles_for_event', { p_event_id: activeEventId });
+
+      if (error) throw error;
+
+      const participants = (visibleProfiles || []).map((row: any) => {
+        const bleDevice = [...devices.values()].find(
+          (d) => d.userId === row.user_id
+        );
+
+        return {
+          id: row.participant_id,
+          user_id: row.user_id,
+          relation_to_couple: row.relation_to_couple,
+          table_number: row.table_number,
+          last_proximity_at: row.last_proximity_at,
+          checked_in_at: row.checked_in_at,
+          distance: bleDevice ? Math.min(bleDevice.distance / 9.144, 1) : null,
+          rssi: bleDevice?.rssi ?? null,
+          bleDetected: !!bleDevice,
+          profiles: {
+            display_name: row.display_name,
+            first_name: row.first_name,
+            phonetic_name: row.phonetic_name,
+            short_bio: row.short_bio,
+            interests: row.interests,
+            photo_url: row.photo_url,
+            intent: row.intent,
+            social_links: row.social_links,
+          },
+          visibility_settings: [{
+            show_full_name: row.show_full_name,
+            show_bio: row.show_bio,
+            show_interests: row.show_interests,
+            show_photo: row.show_photo,
+            show_relation: row.show_relation,
+            show_table: row.show_table,
+            ghost_mode: row.ghost_mode,
+          }],
+        };
+      });
+
+      setLiveNearby(participants);
+    } catch (error) {
+      console.error("Failed to fetch nearby from backend:", error);
+    }
+  };
+
+  fetchLive();
+  const interval = setInterval(fetchLive, 10000);
+  return () => clearInterval(interval);
+}, [isDemoMode, radiusOn, activeEventId, devices]);
+
 
   useEffect(() => {
     fetchCheckedInEvents();
@@ -196,17 +261,9 @@ export default function NearbyStandalone() {
             </div>
             {/* BLE Status Badge (live mode only) */}
             {!isDemoMode && radiusOn && (
-              <div className={`flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-full ${
-                ble.isSupported 
-                  ? "text-primary bg-primary/10" 
-                  : "text-muted-foreground bg-muted"
-              }`}>
-                {ble.isSupported ? (
-                  <Bluetooth className="w-3 h-3" />
-                ) : (
-                  <BluetoothOff className="w-3 h-3" />
-                )}
-                <span>{ble.isSupported ? "BLE" : "No BLE"}</span>
+              <div className="flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-full text-primary bg-primary/10">
+                <Bluetooth className="w-3 h-3" />
+                <span>{isScanning ? "Scanning" : "BLE"}</span>
               </div>
             )}
           </div>
@@ -232,31 +289,6 @@ export default function NearbyStandalone() {
             )}
           </div>
 
-          {/* Live mode: BLE scan button */}
-          {!isDemoMode && radiusOn && ble.isSupported && (
-            <div className="flex justify-center">
-              <MobileButton
-                variant="outline"
-                size="sm"
-                onClick={() => ble.performScan()}
-                className="text-xs"
-              >
-                <Bluetooth className="w-3.5 h-3.5 mr-1.5" />
-                {ble.isScanning ? "Scanning..." : "Scan for Nearby"}
-              </MobileButton>
-            </div>
-          )}
-
-          {/* BLE not supported warning in live mode */}
-          {!isDemoMode && radiusOn && !ble.isSupported && (
-            <div className="bg-warning/10 border border-warning/20 rounded-lg px-3 py-2 text-center">
-              <p className="text-xs text-warning font-medium">
-                <Wifi className="w-3 h-3 inline mr-1" />
-                Bluetooth not available — using server-based proximity
-              </p>
-            </div>
-          )}
-
           {/* View Toggle — same area */}
           <div className="flex justify-center">
             <ViewToggle view={viewMode} onViewChange={setViewMode} />
@@ -269,6 +301,9 @@ export default function NearbyStandalone() {
             </div>
           )}
         </div>
+
+
+        
 
         {/* Radar or List View */}
         <AnimatePresence mode="wait">

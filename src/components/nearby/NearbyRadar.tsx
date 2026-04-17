@@ -1,9 +1,13 @@
-import { useEffect, useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { SocialIcons } from "./SocialIcons";
+import { AnimatePresence, motion } from 'framer-motion';
+import { Bookmark, BookmarkCheck, Sparkles, Target } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { ConnectionScore, hasSharedIntent } from "@/hooks/use-connection-scores";
-import { Target, Sparkles, Bookmark, BookmarkCheck } from "lucide-react";
+import {
+	ConnectionScore,
+	hasSharedIntent,
+} from '@/hooks/use-connection-scores';
+
+import { SocialIcons } from './SocialIcons';
 
 type BlipStatus = "normal" | "warning" | "critical";
 
@@ -15,19 +19,23 @@ type RadarBlip = {
   distance: number;
   status: BlipStatus;
   timeRemaining?: number;
-  socialLinks?: { platform: "linkedin" | "instagram"; url: string }[];
+  socialLinks?: { platform: "linkedin" | "instagram"; url: string }[] | null;
+  participant?: Record<string, unknown>;
 };
 
+
 interface NearbyRadarProps {
-  participants: any[];
+  participants: Record<string, unknown>[];
   connectionScores?: Map<string, ConnectionScore>;
   currentUserIntent?: string;
-  onBlipClick?: (participant: any) => void;
+  onBlipClick?: (participant: Record<string, unknown>) => void;
   highlightBlipId?: string | null;
-  onSaveContact?: (participant: any) => void;
+  onSaveContact?: (participant: Record<string, unknown>) => void;
   isSaved?: (userId: string) => boolean;
   isSaving?: (userId: string) => boolean;
   className?: string;
+  getDirection?: (targetUserId: string, currentHeading: number | null) => { angle: number; source: string; confidence: number };
+  myHeading?: number | null;
 }
 
 function getTimeRemaining(lastProximityAt: string | null): number {
@@ -53,61 +61,159 @@ function getInitials(name: string): string {
     .slice(0, 2);
 }
 
-export function NearbyRadar({ participants, connectionScores, currentUserIntent = "Networking with founders", onBlipClick, highlightBlipId, onSaveContact, isSaved, isSaving, className = "" }: NearbyRadarProps) {
+export function NearbyRadar({ participants, connectionScores, currentUserIntent = "Networking with founders", onBlipClick, highlightBlipId, onSaveContact, isSaved, isSaving, className = "", getDirection, myHeading }: NearbyRadarProps) {
   const [sweepAngle, setSweepAngle] = useState(0);
   const [highlightedBlips, setHighlightedBlips] = useState<Set<string>>(new Set());
   const [selectedBlip, setSelectedBlip] = useState<RadarBlip | null>(null);
 
-  // Convert participants to radar blips
-  const blips: RadarBlip[] = useMemo(() => {
-    return participants.map((p, index) => {
-      const profile = p.profiles;
-      const timeRemaining = getTimeRemaining(p.last_proximity_at);
-      // Distribute blips in a circular pattern
-      const angle = (index * (360 / participants.length) + 15) % 360;
-      const distance = 0.3 + Math.random() * 0.5; // Random distance between 0.3 and 0.8
-      
-      return {
-        id: p.id,
-        name: profile?.display_name || "Unknown",
-        initials: getInitials(profile?.display_name || "?"),
-        angle,
-        distance,
-        status: getStatus(timeRemaining),
-        timeRemaining,
-        participant: p,
-        socialLinks: profile?.social_links || null,
-      };
-    });
+  // ✅ Tick every second so time-based values (status, timeRemaining) update
+const [tick, setTick] = useState(0);
+useEffect(() => {
+  const id = setInterval(() => setTick((t) => t + 1), 1000);
+  return () => clearInterval(id);
+}, []);
+
+useEffect(() => {
+  const id = setInterval(() => setSweepAngle(a => (a + 2) % 360), 30);
+  return () => clearInterval(id);
+}, []);
+
+  // ✅ Stable random distances: seeded per-blip ID, stored in a ref
+  const distanceMapRef = useRef<Map<string, number>>(new Map());
+
+const distanceHistoryRef = useRef<Map<string, number[]>>(new Map());
+const lockedDistanceRef = useRef<Map<string, number>>(new Map());
+
+const getStableDistance = (id: string, bleDistance?: number): number => {
+  if (bleDistance != null && bleDistance > 0 && bleDistance < 1) {
+    const history = distanceHistoryRef.current.get(id) || [];
+    history.push(bleDistance);
+    if (history.length > 20) history.shift();
+    distanceHistoryRef.current.set(id, history);
+
+    // Check if distance is stable (variance is low)
+    if (history.length >= 4) {
+      const sorted = [...history].sort((a, b) => a - b);
+      const median = sorted[Math.floor(sorted.length / 2)];
+      const variance = history.reduce((sum, v) => sum + Math.pow(v - median, 2), 0) / history.length;
+
+      if (variance < 0.03) {
+        // Stable — lock the distance
+        lockedDistanceRef.current.set(id, median);
+        distanceMapRef.current.set(id, median);
+        return median;
+      }
+    }
+
+    // Not stable — smooth toward median with heavy damping
+    const sorted = [...history].sort((a, b) => a - b);
+    const median = sorted[Math.floor(sorted.length / 2)];
+    const prev = distanceMapRef.current.get(id);
+    if (prev != null) {
+      const smoothed = prev + (median - prev) * 0.06;
+      distanceMapRef.current.set(id, smoothed);
+      return smoothed;
+    }
+    distanceMapRef.current.set(id, median);
+    return median;
+  }
+
+  // No BLE distance — check for locked value
+  const locked = lockedDistanceRef.current.get(id);
+  if (locked != null) return locked;
+
+  if (!distanceMapRef.current.has(id)) {
+    distanceMapRef.current.set(id, 0.3 + Math.random() * 0.5);
+  }
+  return distanceMapRef.current.get(id)!;
+};
+
+// ✅ Angle smoothing — prevents angular jitter on the radar
+const angleMapRef = useRef<Map<string, number>>(new Map());
+const lockedAngleRef = useRef<Map<string, { angle: number; since: number }>>(new Map());
+
+const getStableAngle = (id: string, rawAngle: number, source: string, confidence: number): number => {
+  const prev = angleMapRef.current.get(id);
+
+  // For random source, don't smooth — it's already deterministic
+  if (source === 'random') {
+    angleMapRef.current.set(id, rawAngle);
+    return rawAngle;
+  }
+
+  if (prev == null) {
+    angleMapRef.current.set(id, rawAngle);
+    return rawAngle;
+  }
+
+  // Angular difference (shortest path)
+  let diff = rawAngle - prev;
+  if (diff > 180) diff -= 360;
+  if (diff < -180) diff += 360;
+
+  // Small jitter (< 5°) — lock in place
+  if (Math.abs(diff) < 5) {
+    const lock = lockedAngleRef.current.get(id);
+    if (lock && Date.now() - lock.since < 10000) {
+      return lock.angle;
+    }
+    lockedAngleRef.current.set(id, { angle: prev, since: Date.now() });
+    return prev;
+  }
+
+  // Clear lock on meaningful movement
+  lockedAngleRef.current.delete(id);
+
+  // Damping factor based on confidence: high confidence = more responsive
+  const alpha = source === 'uwb' ? 0.3 : (0.04 + confidence * 0.08);
+  const smoothed = ((prev + diff * alpha) % 360 + 360) % 360;
+  angleMapRef.current.set(id, smoothed);
+  return smoothed;
+};
+
+  // ✅ Clean up stale refs for participants that are no longer present
+  useEffect(() => {
+    const currentIds = new Set(participants.map((p) => p.id));
+    for (const key of distanceMapRef.current.keys()) {
+      if (!currentIds.has(key)) {
+        distanceMapRef.current.delete(key);
+        distanceHistoryRef.current.delete(key);
+        lockedDistanceRef.current.delete(key);
+        angleMapRef.current.delete(key);
+        lockedAngleRef.current.delete(key);
+      }
+    }
   }, [participants]);
 
-  // Animate sweep
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSweepAngle((prev) => (prev + 1.5) % 360);
-    }, 50);
-    return () => clearInterval(interval);
-  }, []);
+  // ✅ Recomputes every second (tick) so status/timeRemaining stay fresh
+const blips: RadarBlip[] = useMemo(() => {
+  return participants.map((p, index) => {
+    const profile = p.profiles as any;
+    const timeRemaining = getTimeRemaining(p.last_proximity_at as string);
+    const direction = getDirection?.(p.user_id as string, myHeading);
+    const rawAngle = direction ? direction.angle : (index * (360 / participants.length) + 15) % 360;
+    const angle = getStableAngle(
+      p.id as string,
+      rawAngle,
+      direction?.source ?? 'random',
+      direction?.confidence ?? 0
+    );
+    const distance = getStableDistance(p.id as string, p.distance as number);
+    return {
+      id: p.id as string,
+      name: profile?.display_name || "Unknown",
+      initials: getInitials(profile?.display_name || "?"),
+      angle,
+      distance,
+      status: getStatus(timeRemaining),
+      timeRemaining,
+      participant: p,
+      socialLinks: profile?.social_links || null,
+    };
+  });
+}, [participants, tick, getDirection, myHeading]);// <-- tick forces recompute every second
 
-  // Highlight blips as sweep passes
-  useEffect(() => {
-    const newHighlighted = new Set<string>();
-    blips.forEach((blip) => {
-      const angleDiff = Math.abs(sweepAngle - blip.angle);
-      if (angleDiff < 20 || angleDiff > 340) {
-        newHighlighted.add(blip.id);
-      }
-    });
-    setHighlightedBlips(newHighlighted);
-  }, [sweepAngle, blips]);
-
-  // Auto-select blip when highlightBlipId changes
-  useEffect(() => {
-    if (!highlightBlipId) return;
-    const blip = blips.find((b) => b.id === highlightBlipId);
-    if (blip) setSelectedBlip(blip);
-  }, [highlightBlipId, blips]);
-
+  // blipPositions derives from blips, so it also updates every second
   const blipPositions = useMemo(() => {
     return blips.map((blip) => {
       const radians = (blip.angle - 90) * (Math.PI / 180);
@@ -229,7 +335,8 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
         <motion.circle
           cx="50"
           cy="50"
-          r="5.5"
+          r={5.5}
+          initial={{ r: 5.5 }}
           fill="none"
           stroke="hsl(var(--primary) / 0.3)"
           strokeWidth="0.5"
@@ -252,7 +359,7 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
           {/* Blips */}
           <AnimatePresence>
             {blipPositions.map((blip) => {
-              const score = getBlipScore(blip.id);
+              const score = getBlipScore(blip.id) || 0;
               const participant = (blip as any).participant;
               const isIntentMatch = hasSharedIntent(currentUserIntent, participant?.profiles?.intent);
               // Higher spark = bigger pulse, faster animation, more opacity
@@ -265,17 +372,19 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
               <motion.g
                 key={blip.id}
                 initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
+                animate={{ scale: 1, opacity: 1, x: blip.x - 50, y: blip.y - 50 }}
                 exit={{ scale: 0, opacity: 0 }}
-                style={{ cursor: "pointer" }}
+                transition={{ x: { type: "tween", duration: 1.2, ease: "easeOut" }, y: { type: "tween", duration: 1.2, ease: "easeOut" } }}
+                style={{ cursor: "pointer", transformOrigin: "50px 50px" }}
                 onClick={() => handleBlipClick(blip)}
               >
                 {/* Shared intent ring — dashed golden ring for intent matches */}
                 {isIntentMatch && (
                   <motion.circle
-                    cx={blip.x}
-                    cy={blip.y}
+                    cx={50}
+                    cy={50}
                     r={dotRadius + 2.5}
+                    initial={{ r: dotRadius + 2.5 }}
                     fill="none"
                     stroke="hsl(45, 90%, 55%)"
                     strokeWidth={0.5}
@@ -290,9 +399,10 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
 
                 {/* Pulse ring — intensity scales with Spark score */}
                 <motion.circle
-                  cx={blip.x}
-                  cy={blip.y}
+                  cx={50}
+                  cy={50}
                   r={3}
+                  initial={{ r: 3 }}
                   fill="none"
                   stroke={getBlipColor(blip.id)}
                   strokeWidth={0.3 + (score / 100) * 0.4}
@@ -305,8 +415,8 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
 
                 {/* Blip dot */}
                 <motion.circle
-                  cx={blip.x}
-                  cy={blip.y}
+                  cx={50}
+                  cy={50}
                   r={dotRadius}
                   fill={getBlipColor(blip.id)}
                   filter="url(#modernGlow)"
@@ -319,8 +429,8 @@ export function NearbyRadar({ participants, connectionScores, currentUserIntent 
 
                 {/* Initials label */}
                 <text
-                  x={blip.x}
-                  y={blip.y - 5}
+                  x={50}
+                  y={50 - 5}
                   textAnchor="middle"
                   fontSize="2.5"
                   fontWeight="600"
