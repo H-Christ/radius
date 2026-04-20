@@ -215,13 +215,53 @@ const blips: RadarBlip[] = useMemo(() => {
 
   // blipPositions derives from blips, so it also updates every second
   const blipPositions = useMemo(() => {
-    return blips.map((blip) => {
+    const positioned = blips.map((blip) => {
       const radians = (blip.angle - 90) * (Math.PI / 180);
       const maxRadius = 42;
       const x = 50 + Math.cos(radians) * blip.distance * maxRadius;
       const y = 50 + Math.sin(radians) * blip.distance * maxRadius;
       return { ...blip, x, y };
     });
+
+    // Label collision resolution.
+    // Natural label sits 3.2 units above the dot. If two labels overlap
+    // (same horizontal band, close x), nudge the lower-priority one above
+    // or below by an extra step. Approx label box: width = 1.2 * length, h ~ 2.4.
+    type Pos = (typeof positioned)[number] & { labelDx: number; labelDy: number };
+    const withLabels: Pos[] = positioned.map((b) => ({ ...b, labelDx: 0, labelDy: -3.2 }));
+
+    // Sort so higher-up labels (smaller y) get placed first; ties broken by id for stability.
+    const order = withLabels
+      .map((_, i) => i)
+      .sort((a, b) => withLabels[a].y - withLabels[b].y || withLabels[a].id.localeCompare(withLabels[b].id));
+
+    const placed: { x: number; y: number; halfW: number; halfH: number }[] = [];
+    const halfH = 1.4;
+    const offsets = [-3.2, -6.0, 3.6, -8.8, 6.4, -11.6]; // try above first, then below
+
+    for (const i of order) {
+      const b = withLabels[i];
+      const halfW = Math.max(2.5, b.label.length * 0.65);
+      let chosenDy = offsets[0];
+      for (const dy of offsets) {
+        const cx = b.x;
+        const cy = b.y + dy;
+        const collides = placed.some(
+          (p) =>
+            Math.abs(p.x - cx) < p.halfW + halfW + 0.4 &&
+            Math.abs(p.y - cy) < p.halfH + halfH + 0.3,
+        );
+        if (!collides) {
+          chosenDy = dy;
+          break;
+        }
+        chosenDy = dy; // fall through to last offset if all collide
+      }
+      b.labelDy = chosenDy;
+      placed.push({ x: b.x, y: b.y + chosenDy, halfW, halfH });
+    }
+
+    return withLabels;
   }, [blips]);
 
   const getBlipColor = (blipId: string) => {
