@@ -427,12 +427,12 @@ const blips: RadarBlip[] = useMemo(() => {
                 />
 
 
-                {/* Initials label */}
+                {/* Name label: First name + last initial */}
                 <text
                   x={50}
-                  y={50 - 5}
+                  y={50 - 3.2}
                   textAnchor="middle"
-                  fontSize="2.5"
+                  fontSize="2"
                   fontWeight="600"
                   fill={getBlipColor(blip.id)}
                   className="select-none"
@@ -440,7 +440,7 @@ const blips: RadarBlip[] = useMemo(() => {
                     fontFamily: "system-ui, sans-serif",
                   }}
                 >
-                  {blip.initials}
+                  {blip.label}
                 </text>
               </motion.g>
               );
