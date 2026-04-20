@@ -116,12 +116,6 @@ export default function Index() {
           </div>
         </div>
 
-        {/* Bento Value Grid Section */}
-        <BentoValueGrid isNight={isNight} />
-
-        {/* How It Works Section */}
-        <HowItWorks isNight={isNight} />
-
         <div className="space-y-5 animate-fade-up stagger-2">
           <RadiusToggleButton
             radiusOn={radiusOn}
@@ -148,6 +142,12 @@ export default function Index() {
             </MobileButton>
           </div>
         </div>
+
+        {/* Bento Value Grid Section */}
+        <BentoValueGrid isNight={isNight} />
+
+        {/* How It Works Section */}
+        <HowItWorks isNight={isNight} />
 
 
         {/* Bottom CTA */}
