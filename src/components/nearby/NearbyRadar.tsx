@@ -223,42 +223,59 @@ const blips: RadarBlip[] = useMemo(() => {
       return { ...blip, x, y };
     });
 
-    // Label collision resolution.
-    // Natural label sits 3.2 units above the dot. If two labels overlap
-    // (same horizontal band, close x), nudge the lower-priority one above
-    // or below by an extra step. Approx label box: width = 1.2 * length, h ~ 2.4.
+    // Label collision resolution. Dots stay at exact position; only labels move.
+    // Try a ring of candidate offsets (above/below/sides/diagonals at increasing
+    // radii) and pick the first one that doesn't overlap any already-placed label.
     type Pos = (typeof positioned)[number] & { labelDx: number; labelDy: number };
     const withLabels: Pos[] = positioned.map((b) => ({ ...b, labelDx: 0, labelDy: -3.2 }));
 
-    // Sort so higher-up labels (smaller y) get placed first; ties broken by id for stability.
+    // Place denser/lower dots first so outliers find slots more easily.
     const order = withLabels
       .map((_, i) => i)
       .sort((a, b) => withLabels[a].y - withLabels[b].y || withLabels[a].id.localeCompare(withLabels[b].id));
 
     const placed: { x: number; y: number; halfW: number; halfH: number }[] = [];
     const halfH = 1.4;
-    const offsets = [-3.2, -6.0, 3.6, -8.8, 6.4, -11.6]; // try above first, then below
+
+    // Candidate offsets in (dx, dy) — prefer above, then below, then sides,
+    // then diagonals at increasing distance from the dot.
+    const candidates: { dx: number; dy: number }[] = [
+      { dx: 0, dy: -3.2 },
+      { dx: 0, dy: 3.6 },
+      { dx: 0, dy: -5.6 },
+      { dx: 0, dy: 6.0 },
+    ];
+    // Add ring of side/diagonal offsets at increasing radii
+    for (const r of [4.5, 6.5, 8.5, 11, 14]) {
+      for (const a of [-30, 30, -60, 60, -90, 90, -120, 120, -150, 150, 180]) {
+        const rad = (a - 90) * (Math.PI / 180);
+        candidates.push({ dx: Math.cos(rad) * r, dy: Math.sin(rad) * r });
+      }
+    }
 
     for (const i of order) {
       const b = withLabels[i];
       const halfW = Math.max(2.5, b.label.length * 0.65);
-      let chosenDy = offsets[0];
-      for (const dy of offsets) {
-        const cx = b.x;
-        const cy = b.y + dy;
+      let chosen = candidates[0];
+      for (const c of candidates) {
+        const cx = b.x + c.dx;
+        const cy = b.y + c.dy;
+        // Keep label inside the visible viewBox area (5..95 with small margin)
+        if (cx - halfW < 6 || cx + halfW > 94 || cy - halfH < 6 || cy + halfH > 94) continue;
         const collides = placed.some(
           (p) =>
-            Math.abs(p.x - cx) < p.halfW + halfW + 0.4 &&
-            Math.abs(p.y - cy) < p.halfH + halfH + 0.3,
+            Math.abs(p.x - cx) < p.halfW + halfW + 0.5 &&
+            Math.abs(p.y - cy) < p.halfH + halfH + 0.4,
         );
         if (!collides) {
-          chosenDy = dy;
+          chosen = c;
           break;
         }
-        chosenDy = dy; // fall through to last offset if all collide
+        chosen = c; // remember last as fallback
       }
-      b.labelDy = chosenDy;
-      placed.push({ x: b.x, y: b.y + chosenDy, halfW, halfH });
+      b.labelDx = chosen.dx;
+      b.labelDy = chosen.dy;
+      placed.push({ x: b.x + chosen.dx, y: b.y + chosen.dy, halfW, halfH });
     }
 
     return withLabels;
