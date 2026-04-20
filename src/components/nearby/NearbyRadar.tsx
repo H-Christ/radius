@@ -202,7 +202,7 @@ const blips: RadarBlip[] = useMemo(() => {
     return {
       id: p.id as string,
       name: profile?.display_name || "Unknown",
-      initials: getInitials(profile?.display_name || "?"),
+      label: getDisplayLabel(profile?.display_name || "?"),
       angle,
       distance,
       status: getStatus(timeRemaining),
