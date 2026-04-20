@@ -52,13 +52,13 @@ function getStatus(timeRemaining: number): BlipStatus {
   return "normal";
 }
 
-function getInitials(name: string): string {
-  return name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
+function getDisplayLabel(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  const first = parts[0];
+  if (parts.length === 1) return first;
+  const lastInitial = parts[parts.length - 1][0]?.toUpperCase() ?? "";
+  return `${first} ${lastInitial}`;
 }
 
 export function NearbyRadar({ participants, connectionScores, currentUserIntent = "Networking with founders", onBlipClick, highlightBlipId, onSaveContact, isSaved, isSaving, className = "", getDirection, myHeading }: NearbyRadarProps) {
