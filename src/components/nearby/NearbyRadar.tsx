@@ -14,7 +14,7 @@ type BlipStatus = "normal" | "warning" | "critical";
 type RadarBlip = {
   id: string;
   name: string;
-  initials: string;
+  label: string;
   angle: number;
   distance: number;
   status: BlipStatus;
@@ -52,13 +52,13 @@ function getStatus(timeRemaining: number): BlipStatus {
   return "normal";
 }
 
-function getInitials(name: string): string {
-  return name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
+function getDisplayLabel(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  const first = parts[0];
+  if (parts.length === 1) return first;
+  const lastInitial = parts[parts.length - 1][0]?.toUpperCase() ?? "";
+  return `${first} ${lastInitial}`;
 }
 
 export function NearbyRadar({ participants, connectionScores, currentUserIntent = "Networking with founders", onBlipClick, highlightBlipId, onSaveContact, isSaved, isSaving, className = "", getDirection, myHeading }: NearbyRadarProps) {
@@ -202,7 +202,7 @@ const blips: RadarBlip[] = useMemo(() => {
     return {
       id: p.id as string,
       name: profile?.display_name || "Unknown",
-      initials: getInitials(profile?.display_name || "?"),
+      label: getDisplayLabel(profile?.display_name || "?"),
       angle,
       distance,
       status: getStatus(timeRemaining),
@@ -366,7 +366,7 @@ const blips: RadarBlip[] = useMemo(() => {
               const pulseMaxR = 3 + (score / 100) * 4; // 3-7
               const pulseDuration = 3 - (score / 100) * 1.5; // 3s (low) → 1.5s (high)
               const pulseOpacity = 0.2 + (score / 100) * 0.6; // 0.2-0.8
-              const dotRadius = 1.5 + (score / 100) * 1; // 1.5-2.5
+              const dotRadius = 1.0 + (score / 100) * 0.8; // 1.0-1.8 (smaller)
 
               return (
               <motion.g
@@ -427,12 +427,12 @@ const blips: RadarBlip[] = useMemo(() => {
                 />
 
 
-                {/* Initials label */}
+                {/* Name label: First name + last initial */}
                 <text
                   x={50}
-                  y={50 - 5}
+                  y={50 - 3.2}
                   textAnchor="middle"
-                  fontSize="2.5"
+                  fontSize="2"
                   fontWeight="600"
                   fill={getBlipColor(blip.id)}
                   className="select-none"
@@ -440,7 +440,7 @@ const blips: RadarBlip[] = useMemo(() => {
                     fontFamily: "system-ui, sans-serif",
                   }}
                 >
-                  {blip.initials}
+                  {blip.label}
                 </text>
               </motion.g>
               );
@@ -476,7 +476,7 @@ const blips: RadarBlip[] = useMemo(() => {
             </button>
             <div className="flex items-center gap-3 mb-3">
               <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                <span className="text-lg font-bold text-primary">{selectedBlip.initials}</span>
+                <span className="text-sm font-bold text-primary text-center px-1 leading-tight">{selectedBlip.label}</span>
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2">
