@@ -366,7 +366,7 @@ const blips: RadarBlip[] = useMemo(() => {
               const pulseMaxR = 3 + (score / 100) * 4; // 3-7
               const pulseDuration = 3 - (score / 100) * 1.5; // 3s (low) → 1.5s (high)
               const pulseOpacity = 0.2 + (score / 100) * 0.6; // 0.2-0.8
-              const dotRadius = 1.5 + (score / 100) * 1; // 1.5-2.5
+              const dotRadius = 1.0 + (score / 100) * 0.8; // 1.0-1.8 (smaller)
 
               return (
               <motion.g
