@@ -14,7 +14,7 @@ type BlipStatus = "normal" | "warning" | "critical";
 type RadarBlip = {
   id: string;
   name: string;
-  initials: string;
+  label: string;
   angle: number;
   distance: number;
   status: BlipStatus;
