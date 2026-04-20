@@ -125,20 +125,26 @@ export default function Index() {
             <MobileButton
               variant="outline"
               size="lg"
-              className="w-full flex-col gap-1 h-auto py-4"
+              className="w-full flex-col gap-1.5 h-auto py-4 relative group transition-transform active:scale-[0.98] hover:-translate-y-0.5 shadow-sm hover:shadow-md border-2"
               onClick={() => navigate("/host")}
             >
               <Crown className="w-6 h-6" />
-              <span className="text-sm font-semibold">I'm Hosting</span>
+              <span className="text-sm font-semibold inline-flex items-center gap-1">
+                I'm Hosting
+                <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
             </MobileButton>
             <MobileButton
               variant="outline"
               size="lg"
-              className="w-full flex-col gap-1 h-auto py-4"
+              className="w-full flex-col gap-1.5 h-auto py-4 relative group transition-transform active:scale-[0.98] hover:-translate-y-0.5 shadow-sm hover:shadow-md border-2"
               onClick={() => navigate("/events")}
             >
               <Search className="w-6 h-6" />
-              <span className="text-sm font-semibold">Search Events</span>
+              <span className="text-sm font-semibold inline-flex items-center gap-1">
+                Search Events
+                <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
             </MobileButton>
           </div>
         </div>
