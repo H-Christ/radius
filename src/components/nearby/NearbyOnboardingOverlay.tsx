@@ -82,7 +82,7 @@ export function NearbyOnboardingOverlay() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
-          className="fixed inset-0 z-[100] flex items-end justify-center"
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto p-4 pb-24"
           style={{ background: "hsla(0, 0%, 0%, 0.6)", backdropFilter: "blur(4px)" }}
           onClick={dismiss}
         >
@@ -92,7 +92,7 @@ export function NearbyOnboardingOverlay() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 40, scale: 0.95 }}
             transition={{ type: "spring", damping: 28, stiffness: 350 }}
-            className="w-full max-w-sm mx-4 mb-8 rounded-2xl border border-border/50 p-6 shadow-2xl"
+            className="relative w-full max-w-sm my-auto rounded-2xl border border-border/50 p-6 shadow-2xl"
             style={{
               background: "hsl(var(--card))",
             }}
