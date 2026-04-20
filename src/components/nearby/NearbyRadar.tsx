@@ -484,22 +484,33 @@ const blips: RadarBlip[] = useMemo(() => {
                 />
 
 
-                {/* Connector line when label is displaced from default position */}
-                {Math.abs((blip as any).labelDy + 3.2) > 0.1 && (
-                  <line
-                    x1={50}
-                    y1={50 - dotRadius}
-                    x2={50}
-                    y2={50 + (blip as any).labelDy + ((blip as any).labelDy < 0 ? 1.2 : -1.2)}
-                    stroke={getBlipColor(blip.id)}
-                    strokeWidth={0.18}
-                    strokeOpacity={0.5}
-                  />
-                )}
+                {/* Connector line from dot to displaced label */}
+                {(() => {
+                  const dx = (blip as any).labelDx ?? 0;
+                  const dy = (blip as any).labelDy ?? -3.2;
+                  const displaced = Math.abs(dx) > 0.1 || Math.abs(dy + 3.2) > 0.1;
+                  if (!displaced) return null;
+                  // Stop the line ~1.3 units short of the label center toward the dot
+                  const len = Math.hypot(dx, dy) || 1;
+                  const ux = dx / len;
+                  const uy = dy / len;
+                  const labelGap = 1.5;
+                  return (
+                    <line
+                      x1={50 + ux * dotRadius}
+                      y1={50 + uy * dotRadius}
+                      x2={50 + dx - ux * labelGap}
+                      y2={50 + dy - uy * labelGap}
+                      stroke={getBlipColor(blip.id)}
+                      strokeWidth={0.18}
+                      strokeOpacity={0.55}
+                    />
+                  );
+                })()}
 
                 {/* Name label: First name + last initial */}
                 <text
-                  x={50}
+                  x={50 + ((blip as any).labelDx ?? 0)}
                   y={50 + ((blip as any).labelDy ?? -3.2)}
                   textAnchor="middle"
                   fontSize="2"
