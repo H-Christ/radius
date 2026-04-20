@@ -467,10 +467,23 @@ const blips: RadarBlip[] = useMemo(() => {
                 />
 
 
+                {/* Connector line when label is displaced from default position */}
+                {Math.abs((blip as any).labelDy + 3.2) > 0.1 && (
+                  <line
+                    x1={50}
+                    y1={50 - dotRadius}
+                    x2={50}
+                    y2={50 + (blip as any).labelDy + ((blip as any).labelDy < 0 ? 1.2 : -1.2)}
+                    stroke={getBlipColor(blip.id)}
+                    strokeWidth={0.18}
+                    strokeOpacity={0.5}
+                  />
+                )}
+
                 {/* Name label: First name + last initial */}
                 <text
                   x={50}
-                  y={50 - 3.2}
+                  y={50 + ((blip as any).labelDy ?? -3.2)}
                   textAnchor="middle"
                   fontSize="2"
                   fontWeight="600"
