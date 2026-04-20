@@ -125,26 +125,22 @@ export default function Index() {
             <MobileButton
               variant="outline"
               size="lg"
-              className="w-full flex-col gap-1.5 h-auto py-4 relative group transition-transform active:scale-[0.98] hover:-translate-y-0.5 shadow-sm hover:shadow-md border-2"
+              className="w-full flex-col gap-1.5 h-auto py-4 border-2 border-primary/30 bg-gradient-to-b from-white to-slate-100 text-foreground active:translate-y-[2px] active:shadow-[0_1px_0_0_hsl(var(--primary)/0.4)] transition-all"
+              style={{ boxShadow: '0 3px 0 0 hsl(var(--primary) / 0.35), 0 4px 10px -2px hsl(var(--primary) / 0.15)' }}
               onClick={() => navigate("/host")}
             >
-              <Crown className="w-6 h-6" />
-              <span className="text-sm font-semibold inline-flex items-center gap-1">
-                I'm Hosting
-                <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-              </span>
+              <Crown className="w-6 h-6 text-primary" />
+              <span className="text-sm font-bold tracking-wide">I'm Hosting</span>
             </MobileButton>
             <MobileButton
               variant="outline"
               size="lg"
-              className="w-full flex-col gap-1.5 h-auto py-4 relative group transition-transform active:scale-[0.98] hover:-translate-y-0.5 shadow-sm hover:shadow-md border-2"
+              className="w-full flex-col gap-1.5 h-auto py-4 border-2 border-primary/30 bg-gradient-to-b from-white to-slate-100 text-foreground active:translate-y-[2px] active:shadow-[0_1px_0_0_hsl(var(--primary)/0.4)] transition-all"
+              style={{ boxShadow: '0 3px 0 0 hsl(var(--primary) / 0.35), 0 4px 10px -2px hsl(var(--primary) / 0.15)' }}
               onClick={() => navigate("/events")}
             >
-              <Search className="w-6 h-6" />
-              <span className="text-sm font-semibold inline-flex items-center gap-1">
-                Search Events
-                <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-              </span>
+              <Search className="w-6 h-6 text-primary" />
+              <span className="text-sm font-bold tracking-wide">Search Events</span>
             </MobileButton>
           </div>
         </div>
