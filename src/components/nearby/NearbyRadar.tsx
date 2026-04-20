@@ -476,7 +476,7 @@ const blips: RadarBlip[] = useMemo(() => {
             </button>
             <div className="flex items-center gap-3 mb-3">
               <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
-                <span className="text-lg font-bold text-primary">{selectedBlip.initials}</span>
+                <span className="text-sm font-bold text-primary text-center px-1 leading-tight">{selectedBlip.label}</span>
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2">
