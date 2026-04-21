@@ -101,15 +101,7 @@ export type Database = {
           user_agent?: string | null
           user_id?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "consent_ledger_participant_id_fkey"
-            columns: ["participant_id"]
-            isOneToOne: false
-            referencedRelation: "event_participants"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       conversation_starters: {
         Row: {
