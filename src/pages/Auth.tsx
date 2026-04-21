@@ -130,7 +130,7 @@ export default function Auth() {
         }
         if (error) throw error;
         toast.success("Account created! Welcome to Radius.");
-        navigate("/events");
+        // onAuthStateChange will route to /onboarding for new profiles
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -138,7 +138,7 @@ export default function Auth() {
         });
         if (error) throw error;
         toast.success("Welcome back!");
-        navigate("/events");
+        // onAuthStateChange will route based on profile completeness
       }
     } catch (error) {
       toast.error(getUserFriendlyError(error));
