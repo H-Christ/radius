@@ -25,19 +25,34 @@ export default function Auth() {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (session) {
-        // Check if this is a new OAuth signup - enrich profile
         if (event === "SIGNED_IN") {
           const provider = session.user.app_metadata?.provider;
           if (provider === "google") {
             await enrichProfileFromOAuth(session.user);
           }
         }
-        navigate("/events");
+        const isNew = await isNewProfile(session.user.id);
+        navigate(isNew ? "/onboarding" : "/events");
       }
     });
 
     return () => subscription.unsubscribe();
   }, [navigate]);
+
+  // A profile is "new" if it has no real content yet (default trigger inserts display_name='Guest')
+  const isNewProfile = async (userId: string): Promise<boolean> => {
+    const { data } = await supabase
+      .from("profiles")
+      .select("display_name, short_bio, interests, intent")
+      .eq("id", userId)
+      .maybeSingle();
+    if (!data) return true;
+    const hasName = data.display_name && data.display_name.trim() !== "" && data.display_name !== "Guest";
+    const hasBio = !!data.short_bio?.trim();
+    const hasInterests = (data.interests?.length ?? 0) > 0;
+    const hasIntent = !!data.intent?.trim();
+    return !(hasName && (hasBio || hasInterests || hasIntent));
+  };
 
   const enrichProfileFromOAuth = async (user: any) => {
     try {
@@ -115,7 +130,7 @@ export default function Auth() {
         }
         if (error) throw error;
         toast.success("Account created! Welcome to Radius.");
-        navigate("/events");
+        // onAuthStateChange will route to /onboarding for new profiles
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -123,7 +138,7 @@ export default function Auth() {
         });
         if (error) throw error;
         toast.success("Welcome back!");
-        navigate("/events");
+        // onAuthStateChange will route based on profile completeness
       }
     } catch (error) {
       toast.error(getUserFriendlyError(error));
