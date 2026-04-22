@@ -1,6 +1,6 @@
 interface RadiusLogoProps {
   className?: string;
-  size?: "sm" | "md" | "lg" | "xl";
+  size?: "sm" | "md" | "lg" | "xl" | "2xl";
   color?: string;
 }
 
@@ -10,6 +10,7 @@ export function RadiusLogo({ className = "", size = "lg", color }: RadiusLogoPro
     md: "text-4xl",
     lg: "text-5xl",
     xl: "text-7xl",
+    "2xl": "text-[6.21rem]",
   };
 
   return (
