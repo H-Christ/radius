@@ -69,7 +69,10 @@ export function useDirectionResolver(
       const saved = localStorage.getItem(OFFSET_STORAGE_KEY);
       if (saved !== null) {
         const val = parseFloat(saved);
-        if (!Number.isNaN(val)) return ((val % 360) + 360) % 360;
+        // Number.isFinite rejects NaN, +Infinity, and -Infinity. `Infinity % 360`
+        // silently returns NaN and would poison every getDirection call, freezing
+        // the radar — seen when localStorage gets corrupted with "Infinity".
+        if (Number.isFinite(val)) return ((val % 360) + 360) % 360;
       }
     } catch { /* ignore */ }
     return platformDefault;
