@@ -47,19 +47,8 @@ function isBLESupported(): boolean {
   return typeof navigator !== "undefined" && "bluetooth" in navigator;
 }
 
-// Extend Navigator type for Web Bluetooth API
-declare global {
-  interface Navigator {
-    bluetooth?: {
-      requestDevice(options: {
-        filters?: Array<{ services?: string[]; name?: string; namePrefix?: string }>;
-        optionalServices?: string[];
-        acceptAllDevices?: boolean;
-      }): Promise<BluetoothDeviceCompat>;
-      getAvailability?(): Promise<boolean>;
-    };
-  }
-}
+// Navigator.bluetooth is typed via @types/web-bluetooth (already a dependency).
+// A previous custom `declare global` block conflicted with those types; removed.
 
 interface BluetoothDeviceCompat {
   id: string;
@@ -145,7 +134,7 @@ export function useBluetoothProximity(
       if (device) {
         const bleDevice: BLEDevice = {
           id: device.id,
-          name: device.name,
+          name: device.name ?? null,
           rssi: -65, // Default RSSI estimate when not available from requestDevice
           distance: rssiToDistance(-65),
           lastSeen: Date.now(),

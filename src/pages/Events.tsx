@@ -18,7 +18,7 @@ type Event = {
   name: string;
   date: string;
   venue: string | null;
-  is_active: boolean;
+  is_active: boolean | null;
   status: string | null;
 };
 

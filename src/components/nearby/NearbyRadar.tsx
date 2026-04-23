@@ -190,7 +190,7 @@ const blips: RadarBlip[] = useMemo(() => {
   return participants.map((p, index) => {
     const profile = p.profiles as any;
     const timeRemaining = getTimeRemaining(p.last_proximity_at as string);
-    const direction = getDirection?.(p.user_id as string, myHeading);
+    const direction = getDirection?.(p.user_id as string, myHeading ?? null);
     const rawAngle = direction ? direction.angle : (index * (360 / participants.length) + 15) % 360;
     const angle = getStableAngle(
       p.id as string,

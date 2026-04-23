@@ -70,8 +70,9 @@ export default function CheckIn() {
         return;
       }
 
+      // Route pattern `/event/:eventId/checkin` guarantees eventId is defined.
       const [eventResult, profileResult] = await Promise.all([
-        supabase.rpc("get_event_for_checkin", { p_event_id: eventId }),
+        supabase.rpc("get_event_for_checkin", { p_event_id: eventId! }),
         supabase.from("profiles").select("*").eq("id", user.id).maybeSingle()
       ]);
 
@@ -155,7 +156,7 @@ export default function CheckIn() {
         const { data, error: insertError } = await supabase
           .from("event_participants")
           .insert([{
-            event_id: eventId,
+            event_id: eventId!,
             user_id: user.id,
             relation_to_couple: relation ? (relation as any) : null,
             table_number: tableNumber || null,

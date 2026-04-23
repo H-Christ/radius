@@ -17,7 +17,7 @@ type HostEvent = {
   venue: string | null;
   event_type: string | null;
   status: string | null;
-  is_active: boolean;
+  is_active: boolean | null;
 };
 
 const statusConfig: Record<string, { label: string; variant: "success" | "primary" | "secondary" | "default" }> = {

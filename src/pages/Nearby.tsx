@@ -190,11 +190,13 @@ useEffect(() => {
     });
   };
 const fetchNearbyPeople = useCallback(async () => {
+  // Route pattern `/event/:eventId/nearby` guarantees eventId is defined when
+  // this component renders; the `!` assertions below encode that invariant.
   try {
     const eventResult = await supabase
       .from("events")
       .select("*")
-      .eq("id", eventId)
+      .eq("id", eventId!)
       .maybeSingle();
 
     if (eventResult.data) setEvent(eventResult.data);
@@ -208,7 +210,7 @@ const fetchNearbyPeople = useCallback(async () => {
     }
 
     const { data: visibleProfiles, error: rpcError } = await supabase
-      .rpc('get_visible_profiles_for_event', { p_event_id: eventId });
+      .rpc('get_visible_profiles_for_event', { p_event_id: eventId! });
 
     if (rpcError) throw rpcError;
 
@@ -310,7 +312,7 @@ const checkAuthorizationAndFetch = async () => {
     const { data: participation, error: participationError } = await supabase
       .from('event_participants')
       .select('id, checked_in_at')
-      .eq('event_id', eventId)
+      .eq('event_id', eventId!)
       .eq('user_id', user.id)
       .maybeSingle();
 

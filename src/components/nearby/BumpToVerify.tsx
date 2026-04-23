@@ -38,7 +38,7 @@ export function BumpToVerify({
     try {
       const { data, error } = await supabase.rpc("verify_encounter", {
         p_encounter_id: encounterId,
-        p_rssi: rssi ?? null,
+        p_rssi: rssi ?? undefined,
       });
 
       if (error) throw error;

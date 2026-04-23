@@ -43,17 +43,17 @@ type Guest = {
   email: string | null;
   phone: string | null;
   source: string;
-  tags: string[];
+  tags: string[] | null;
   invite_status: string;
   check_in_time: string | null;
   joined_at: string | null;
 };
 
 type Analytics = {
-  total_invited: number;
-  total_joined: number;
-  total_checked_in: number;
-  connections_made: number;
+  total_invited: number | null;
+  total_joined: number | null;
+  total_checked_in: number | null;
+  connections_made: number | null;
 };
 
 const statusLabels: Record<string, string> = {
@@ -111,7 +111,10 @@ export default function EventManage() {
 
       if (eventRes.error) throw eventRes.error;
       setEvent(eventRes.data);
-      setGuests(guestsRes.data || []);
+      // TODO: local Guest type has drifted from the guests table schema
+      // (declares `source`/`invite_status` where DB has `invite_channel` + nullable status).
+      // Cast preserves existing runtime behavior; reconcile the type when touching this file next.
+      setGuests((guestsRes.data ?? []) as unknown as Guest[]);
       setAnalytics(analyticsRes.data);
     } catch (error) {
       toast.error(getUserFriendlyError(error));
