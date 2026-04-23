@@ -30,7 +30,10 @@ export function useLocationSharing(
     lastPushRef.current = now;
 
     try {
-      await supabase
+      // Check BOTH thrown errors AND the supabase-client-returned `.error` field.
+      // Prior to this, returned errors (rate limits, RLS denials, network hiccups)
+      // were ignored entirely — user appeared stale on the radar with no signal.
+      const { error: upsertError } = await supabase
         .from('participant_locations')
         .upsert({
           event_id: eventId,
@@ -43,8 +46,13 @@ export function useLocationSharing(
         }, {
           onConflict: 'event_id,user_id'
         });
+      if (upsertError) throw upsertError;
+      // Clear any prior error after a successful push so stale messages don't linger.
+      setError(null);
     } catch (err) {
-      console.warn('Failed to push location:', err);
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn('[Location] push failed:', msg);
+      setError(msg);
     }
   }, [eventId, userId]);
 

@@ -94,7 +94,17 @@ const { uwbSupported, uwbPeers, startPeerRanging, stopAllRanging } = useUwbRangi
 // WiFi RTT — supplementary indoor distance (Android only, 802.11mc APs)
 const { supported: wifiRttSupported, accessPoints: rttAccessPoints } = useWifiRtt(radiusOn && !isDemoMode);
 // GPS location sharing for directionality
-const { location: myLocation } = useLocationSharing(eventId, currentUserId, radiusOn && !isDemoMode);
+const { location: myLocation, error: locationError } = useLocationSharing(eventId, currentUserId, radiusOn && !isDemoMode);
+
+// Surface location-sharing failures to the user. Previously the hook swallowed
+// upsert errors silently, so users looked stale on the radar with no feedback.
+// Effect fires only when `locationError` changes, so a persistent error doesn't
+// spam toasts every render.
+useEffect(() => {
+  if (locationError) {
+    toast.error(`Location sharing paused — ${locationError}`);
+  }
+}, [locationError]);
 // Pass UWB peer data to direction resolver as Tier 0
 const uwbDirectionData = useMemo(() => {
   const map = new Map<string, { azimuth: number; distance: number; confidence: number; timestamp: number }>();
