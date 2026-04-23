@@ -14,7 +14,18 @@ export default function HomeRoute() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    // Rejection must transition state to null (not leave it undefined) or the page
+    // stays blank forever on network glitches / session fetch failures.
+    (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        setSession(data.session);
+      } catch (err) {
+        console.error("[HomeRoute] getSession failed, falling back to splash:", err);
+        setSession(null);
+      }
+    })();
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (_event, newSession) => setSession(newSession),
     );

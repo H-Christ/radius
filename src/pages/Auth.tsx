@@ -31,7 +31,15 @@ export default function Auth() {
             await enrichProfileFromOAuth(session.user);
           }
         }
-        const isNew = await isNewProfile(session.user.id);
+        // If the profile check fails (DB error, permission, network), default to
+        // onboarding — it's the safer fallback; completing onboarding again is
+        // benign, whereas landing on /events with an incomplete profile isn't.
+        let isNew = true;
+        try {
+          isNew = await isNewProfile(session.user.id);
+        } catch (err) {
+          console.error("[Auth] isNewProfile check failed, defaulting to onboarding:", err);
+        }
         navigate(isNew ? "/onboarding" : "/events");
       }
     });
