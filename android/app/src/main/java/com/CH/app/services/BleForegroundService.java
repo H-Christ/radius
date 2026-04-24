@@ -97,6 +97,14 @@ public class BleForegroundService extends Service {
         switch (action) {
             case ACTION_START:
                 currentUserId = intent.getStringExtra(EXTRA_USER_ID);
+                if (currentUserId == null) {
+                    // Defensive: entering foreground-service state with no userId leaves
+                    // the service alive but unable to advertise. Cleaner to bail out than
+                    // to run an inert foreground service that holds a user-visible notification.
+                    Log.e(TAG, "ACTION_START received without EXTRA_USER_ID — stopping service");
+                    stopSelf();
+                    return START_NOT_STICKY;
+                }
                 startForeground(NOTIFICATION_ID, buildNotification());
                 beginAdvertising();
                 break;
@@ -222,6 +230,12 @@ public class BleForegroundService extends Service {
         }
 
         BluetoothManager btManager = (BluetoothManager) getSystemService(Context.BLUETOOTH_SERVICE);
+        if (btManager == null) {
+            // Rare Android configurations where BLUETOOTH_SERVICE isn't registered.
+            // Previously this would NPE at `btManager.getAdapter()` below.
+            Log.e(TAG, "BluetoothManager not available from system service");
+            return;
+        }
         BluetoothAdapter adapter = btManager.getAdapter();
 
         if (adapter == null || !adapter.isEnabled()) {

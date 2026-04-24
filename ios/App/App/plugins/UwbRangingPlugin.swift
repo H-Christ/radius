@@ -137,10 +137,18 @@ private class UwbSessionDelegate: NSObject, NISessionDelegate {
     }
 
     func session(_ session: NISession, didUpdate nearbyObjects: [NINearbyObject]) {
+        // If the plugin has been deallocated mid-session, bail out entirely.
+        // Previously `plugin?.getCurrentPeerId() ?? "unknown"` silently emitted
+        // position data with peerId="unknown", which the JS side couldn't route
+        // to any actual peer — data corruption rather than a crash.
+        guard let plugin = plugin else {
+            print("[UWB-iOS] didUpdate: plugin deallocated, dropping event")
+            return
+        }
         print("[UWB-iOS] didUpdate: \(nearbyObjects.count) objects")
         for obj in nearbyObjects {
             var data: [String: Any] = [
-                "peerId": plugin?.getCurrentPeerId() ?? "unknown",
+                "peerId": plugin.getCurrentPeerId(),
                 "type": "position",
                 "timestamp": Int(Date().timeIntervalSince1970 * 1000)
             ]
@@ -161,18 +169,22 @@ private class UwbSessionDelegate: NSObject, NISessionDelegate {
                 data["azimuthConfidence"] = 1.0
             }
 
-            plugin?.emitRangingResult(data)
+            plugin.emitRangingResult(data)
         }
     }
 
     func session(_ session: NISession, didRemove nearbyObjects: [NINearbyObject], reason: NINearbyObject.RemovalReason) {
+        guard let plugin = plugin else {
+            print("[UWB-iOS] didRemove: plugin deallocated, dropping event")
+            return
+        }
         print("[UWB-iOS] didRemove: reason=\(reason.rawValue)")
         let data: [String: Any] = [
-            "peerId": plugin?.getCurrentPeerId() ?? "unknown",
+            "peerId": plugin.getCurrentPeerId(),
             "type": "disconnected",
             "timestamp": Int(Date().timeIntervalSince1970 * 1000)
         ]
-        plugin?.emitRangingResult(data)
+        plugin.emitRangingResult(data)
     }
 
     func sessionWasSuspended(_ session: NISession) {
@@ -184,12 +196,16 @@ private class UwbSessionDelegate: NSObject, NISessionDelegate {
     }
 
     func session(_ session: NISession, didInvalidateWith error: Error) {
+        guard let plugin = plugin else {
+            print("[UWB-iOS] didInvalidateWith: plugin deallocated, dropping event")
+            return
+        }
         print("[UWB-iOS] Session INVALIDATED: \(error.localizedDescription)")
         let data: [String: Any] = [
-            "peerId": plugin?.getCurrentPeerId() ?? "unknown",
+            "peerId": plugin.getCurrentPeerId(),
             "type": "disconnected",
             "timestamp": Int(Date().timeIntervalSince1970 * 1000)
         ]
-        plugin?.emitRangingResult(data)
+        plugin.emitRangingResult(data)
     }
 }
