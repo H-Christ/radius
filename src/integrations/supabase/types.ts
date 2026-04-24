@@ -493,6 +493,53 @@ export type Database = {
           },
         ]
       }
+      match_summaries: {
+        Row: {
+          computed_at: string
+          event_id: string
+          expires_at: string | null
+          id: string
+          match_score: number | null
+          summary_text: string | null
+          target_profile_version: number
+          target_user_id: string
+          viewer_profile_version: number
+          viewer_user_id: string
+        }
+        Insert: {
+          computed_at?: string
+          event_id: string
+          expires_at?: string | null
+          id?: string
+          match_score?: number | null
+          summary_text?: string | null
+          target_profile_version: number
+          target_user_id: string
+          viewer_profile_version: number
+          viewer_user_id: string
+        }
+        Update: {
+          computed_at?: string
+          event_id?: string
+          expires_at?: string | null
+          id?: string
+          match_score?: number | null
+          summary_text?: string | null
+          target_profile_version?: number
+          target_user_id?: string
+          viewer_profile_version?: number
+          viewer_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_summaries_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       participant_locations: {
         Row: {
           accuracy: number | null
@@ -544,6 +591,7 @@ export type Database = {
           interests: string[] | null
           phonetic_name: string | null
           photo_url: string | null
+          profile_version: number
           short_bio: string | null
           updated_at: string | null
         }
@@ -556,6 +604,7 @@ export type Database = {
           interests?: string[] | null
           phonetic_name?: string | null
           photo_url?: string | null
+          profile_version?: number
           short_bio?: string | null
           updated_at?: string | null
         }
@@ -568,6 +617,7 @@ export type Database = {
           interests?: string[] | null
           phonetic_name?: string | null
           photo_url?: string | null
+          profile_version?: number
           short_bio?: string | null
           updated_at?: string | null
         }
