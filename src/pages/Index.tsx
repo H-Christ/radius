@@ -125,10 +125,6 @@ export default function Index() {
         </div>
 
         <div className="space-y-5 animate-fade-up stagger-2">
-          <RadiusToggleButton
-            radiusOn={radiusOn}
-            onToggle={handleRadiusToggle}
-          />
           <div className="grid grid-cols-2 gap-3">
             <MobileButton
               variant="outline"
