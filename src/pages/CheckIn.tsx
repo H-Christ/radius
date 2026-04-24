@@ -455,7 +455,7 @@ export default function CheckIn() {
             <MobileCard variant="glass" className="text-center">
               <p className="text-xs text-muted-foreground">
                 We never share your data outside this event. Read our{" "}
-                <a href="#" className="text-primary underline">
+                <a href="/legal/privacy" className="text-primary underline">
                   Privacy Policy
                 </a>{" "}
                 for details.

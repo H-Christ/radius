@@ -11,6 +11,8 @@ import CheckIn from "./pages/CheckIn";
 import Nearby from "./pages/Nearby";
 import NearbyStandalone from "./pages/NearbyStandalone";
 import TerminalPrototype from "./pages/TerminalPrototype";
+import LegalPrivacy from "./pages/LegalPrivacy";
+import LegalTerms from "./pages/LegalTerms";
 import Privacy from "./pages/Privacy";
 import Settings from "./pages/Settings";
 import SavedPeople from "./pages/SavedPeople";
@@ -38,6 +40,8 @@ const App = () => (
           <Route path="/nearby" element={<NearbyStandalone />} />
           <Route path="/terminal" element={<TerminalPrototype />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route path="/legal/privacy" element={<LegalPrivacy />} />
+          <Route path="/legal/terms" element={<LegalTerms />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/saved" element={<SavedPeople />} />
           <Route path="/host" element={<HostDashboard />} />
