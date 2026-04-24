@@ -1,3 +1,4 @@
+/// <reference types="web-bluetooth" />
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
