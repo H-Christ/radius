@@ -7,6 +7,7 @@ import { MobileButton } from "@/components/ui/MobileButton";
 import { MobileCard } from "@/components/ui/MobileCard";
 import { BentoValueGrid } from "@/components/landing/BentoValueGrid";
 import { HowItWorks } from "@/components/landing/HowItWorks";
+import { RadarDemoPreview } from "@/components/landing/RadarDemoPreview";
 import { Shield, Sparkles, ChevronRight, Radio, Crown, UserRound, Search } from "lucide-react";
 import { useMemo, useState, useCallback, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -147,6 +148,11 @@ export default function Index() {
 
         {/* How It Works Section */}
         <HowItWorks isNight={isNight} />
+
+        {/* Radar + profile cards demo preview */}
+        <div className="animate-fade-up">
+          <RadarDemoPreview />
+        </div>
 
         {/* Bento Value Grid Section */}
         <BentoValueGrid isNight={isNight} />
