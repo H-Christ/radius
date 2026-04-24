@@ -100,6 +100,10 @@ export function useNativeBLE() {
   const gattBusyRef = useRef(false); // Global GATT lock — one connection at a time on iOS
   const gattCooldownRef = useRef<Map<string, number>>(new Map()); // Per-device cooldown after failed GATT
   const gattQueueRef = useRef<string[]>([]); // Queue of device IDs needing GATT reads
+  // Tracks pending GATT-queue setTimeout IDs so they can be canceled on unmount.
+  // Without this, rapid Radius toggles leaked timers that later fired against
+  // refs belonging to an unmounted hook instance (use-after-unmount hazard).
+  const gattTimerRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
   const lastScanStartRef = useRef(0);
   const lastRenderRef = useRef(0);
 
@@ -211,9 +215,13 @@ useEffect(() => {
         }
       }
 
-      // Process next in queue
+      // Process next in queue — track timer ID so it can be canceled on unmount.
       if (gattQueueRef.current.length > 0) {
-        setTimeout(() => processGattQueue(), 500);
+        const timerId = setTimeout(() => {
+          gattTimerRef.current.delete(timerId);
+          processGattQueue();
+        }, 500);
+        gattTimerRef.current.add(timerId);
       }
     }
   }, []);
@@ -301,6 +309,15 @@ useEffect(() => {
       if (changed) setDevices(new Map(devicesRef.current));
     }, 2000);
     return () => clearInterval(interval);
+  }, []);
+
+  // Cancel any pending GATT-queue setTimeout on unmount.
+  useEffect(() => {
+    const timers = gattTimerRef.current;
+    return () => {
+      timers.forEach((id) => clearTimeout(id));
+      timers.clear();
+    };
   }, []);
 
   return { devices, isScanning, initialized, startScan, stopScan };
