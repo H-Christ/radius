@@ -83,16 +83,8 @@ export default function Index() {
       )}
       <MobileLayout>
       <div className="px-5 py-6 space-y-8 max-w-lg mx-auto">
-        {/* Radius Toggle - above hero */}
-        <div className="pt-2 animate-fade-up">
-          <RadiusToggleButton
-            radiusOn={radiusOn}
-            onToggle={handleRadiusToggle}
-          />
-        </div>
-
         {/* Hero Section */}
-        <div className="text-center pt-2 animate-fade-up">
+        <div className="text-center pt-6 animate-fade-up">
           <div className="relative inline-flex items-center justify-center w-20 h-20 mb-2 animate-[pulse_3s_ease-in-out_infinite]">
             <div className="absolute inset-0 rounded-full opacity-30 blur-xl scale-125" style={{ background: glow.outer }} />
             <div className="absolute inset-0 rounded-full opacity-20 blur-lg" style={{ background: glow.inner }} />
@@ -125,6 +117,10 @@ export default function Index() {
         </div>
 
         <div className="space-y-5 animate-fade-up stagger-2">
+          <RadiusToggleButton
+            radiusOn={radiusOn}
+            onToggle={handleRadiusToggle}
+          />
           <div className="grid grid-cols-2 gap-3">
             <MobileButton
               variant="outline"
