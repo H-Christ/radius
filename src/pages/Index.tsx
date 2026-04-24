@@ -5,7 +5,7 @@ import { RadiusToggleButton } from "@/components/nearby/RadiusToggleButton";
 import { MobileLayout } from "@/components/MobileLayout";
 import { MobileButton } from "@/components/ui/MobileButton";
 import { MobileCard } from "@/components/ui/MobileCard";
-import { BentoValueGrid } from "@/components/landing/BentoValueGrid";
+
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { RadarDemoPreview } from "@/components/landing/RadarDemoPreview";
 import { Shield, Sparkles, ChevronRight, Radio, Crown, UserRound, Search } from "lucide-react";
@@ -153,10 +153,6 @@ export default function Index() {
         <div className="animate-fade-up">
           <RadarDemoPreview />
         </div>
-
-        {/* Bento Value Grid Section */}
-        <BentoValueGrid isNight={isNight} />
-
 
         {/* Bottom CTA */}
         <MobileCard variant="elevated" className={cn("text-center py-6", isNight && "!bg-white/10 !border-white/15")}>
