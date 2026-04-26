@@ -1,73 +1,56 @@
-# Welcome to your Lovable project
+# Radius
 
-## Project info
+A proximity-based networking app that shows nearby people at events on a real-time radar. Cross-platform (iOS + Android) via Capacitor wrapping a React/TypeScript web app, with native Bluetooth Low Energy advertising/scanning, UWB ranging where supported, and GPS/compass sensor fusion for direction estimation.
 
-**URL**: https://lovable.dev/projects/325412b1-bf2f-4b89-b2b8-9a24b50b3c9f
+## Developer
 
-## How can I edit this code?
+**Christian Hennigan** &lt;cmhennigan@gmail.com&gt;
 
-There are several ways of editing your application.
+See `AUTHORS.md` for full attribution and `git log` for the authoritative commit history.
 
-**Use Lovable**
+## Tech stack
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/325412b1-bf2f-4b89-b2b8-9a24b50b3c9f) and start prompting.
+- React + TypeScript + Vite
+- Tailwind CSS + shadcn/ui
+- Capacitor 7 (iOS + Android wrappers)
+- Custom native plugins:
+  - BLE Advertiser — Android (Java) and iOS (Swift, `CBPeripheralManager`)
+  - UWB Ranging — Android (Kotlin, `androidx.core.uwb`) and iOS (Swift, `NearbyInteraction`)
+  - WiFi RTT — Android only (Java, `WifiRttManager`)
+- Android foreground service for BLE advertising with `AlarmManager`-based background timeouts
+- Particle filter direction resolution and Kalman-filtered RSSI for indoor distance estimation
+- Supabase (auth, Postgres with row-level security, realtime, edge functions)
+- Lovable.dev project URL: https://lovable.dev/projects/325412b1-bf2f-4b89-b2b8-9a24b50b3c9f
 
-Changes made via Lovable will be committed automatically to this repo.
+## Building
 
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Web (development server with hot reload):
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm install --legacy-peer-deps
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Android (requires Android Studio):
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```sh
+npm run build && npx cap sync android
+# then open android/ in Android Studio and run on a connected device
+```
 
-**Use GitHub Codespaces**
+iOS (requires Xcode on macOS):
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```sh
+npm run build && npm run cap:sync:ios
+# then open ios/App/App.xcworkspace in Xcode and run on a connected device
+```
 
-## What technologies are used for this project?
+The `cap:sync:ios` script (rather than plain `npx cap sync ios`) re-applies the `packageClassList` patch needed for the custom Swift plugins to register on iOS.
 
-This project is built with:
+## Architecture and conventions
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+For detailed architecture, build gotchas, known platform-specific issues, and conventions for working with this codebase (including BLE/UWB calibration constants, Android foreground service lifecycle, iOS plugin registration quirks, and Supabase edge function patterns), see `CLAUDE.md` at the project root.
 
-## How can I deploy this project?
+## Deployment
 
-Simply open [Lovable](https://lovable.dev/projects/325412b1-bf2f-4b89-b2b8-9a24b50b3c9f) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+The project deploys via Lovable. See https://lovable.dev/projects/325412b1-bf2f-4b89-b2b8-9a24b50b3c9f for the publish flow. Native iOS and Android binaries are built locally via Xcode and Android Studio respectively.
