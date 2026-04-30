@@ -42,7 +42,7 @@ Direction/Location Layer:
   src/hooks/useLocationSharing.ts    — browser Geolocation API → Supabase
   src/hooks/useDirectionResolver.ts  — particle filter direction resolution
   src/hooks/useCompass.ts            — browser DeviceOrientation API
-  src/lib/geo.ts                     — bearing/distance math (Haversine)
+  src/lib/geo.ts                     — bearing/distance math (Haversine); Haversine + GPS-accuracy reliability rule were ported from a Semilocal C source file (~/Desktop/Semilocal_Mobile_Software, predecessor project)
   src/lib/particleFilter.ts          — circular particle filter (von Mises likelihood)
 
 Backend:
